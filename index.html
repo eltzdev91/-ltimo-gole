@@ -2489,7 +2489,7 @@ CLIENTS.push(C('gordodj', 'Gordo DJ', { s: '#c89070', h: '#241812', st: 'short',
     thanks: ['Gelada no ponto. Fica o troco!', 'Aí sim! Toma a gorjeta, chefe.', 'Só faltou um flashback dos anos 80. Valeu!'] }, { marca: 'Heineken', tip: 5, idade: 34 }));
 
 // ---------- clima: noite de lampião ----------
-let CLIMA = true; try { CLIMA = localStorage.getItem('gole-clima') != 'off'; } catch {}
+let CLIMA = false; // filtro de terror sempre começa desligado
 const ruido = canvas(128, 128, g => { for (let x = 0; x < 128; x += 2) for (let y = 0; y < 128; y += 2) { const v = Math.random() * 255 | 0; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x, y, 2, 2); } }).toDataURL();
 document.head.insertAdjacentHTML('beforeend', `<style>
 body.clima canvas#${cv.id}{filter:sepia(.28) saturate(.8) contrast(1.18) brightness(.94)}
@@ -2833,8 +2833,10 @@ function gameOver(why) {
     why == 'morte' ? '<p>Na manhã seguinte acharam o boteco aberto, o rádio chiando e três máscaras sobre o balcão. Atrás dele, alguém com a tua cara perguntava: “O de sempre?”</p>' : '<p>Três queixas. O dono do ponto pegou a chave de volta antes do sol nascer.</p>',
     `Tu caiu na noite ${S.night}.`, '<button class="big" id="again">Tentar de novo</button><button id="menu">Menu</button>');
 }
+let zerou = false;
+const diretorLivre = () => { try { return zerou || !!localStorage.getItem('gole-zerou'); } catch { return zerou; } };
 function victory() {
-  phase = 'over';
+  phase = 'over'; if (!HARD) { if (!diretorLivre()) toast('🎬 Modo diretor desbloqueado!'); zerou = true; try { localStorage.setItem('gole-zerou', '1'); } catch {} }
   const nova = !temDourada(); ganhouDourada = true; try { localStorage.setItem('gole-dourada', '1'); } catch {}
   if (nova) toast('🏆 Escopeta dourada desbloqueada!');
   // final perfeito: 5/5 noites, mão inteira e pelo menos R$ 40 no caixa
@@ -2847,7 +2849,8 @@ function victory() {
 }
 function menu() {
   if (S) cleanup(); phase = 'menu'; $('#hud').style.display = 'none'; musicState('off'); R.lights = [[-2, 3, 62, 2, 1.4, .7], [2, 3, 62, 2, 1.4, .7], [3, 6, 55, 1, 1.2, 2]];
-  screen(`<div class="title"><small>RIO GRANDE DO SUL · 2003</small><h1>ÚLTIMO<br>GOLE</h1><p>Nem todo freguês é gente.</p></div><div class="mbtns"><button class="big" id="play">🍺 Abrir o boteco</button><button id="hard">💀 Modo difícil <small>começa na noite 3</small></button><button id="dir">🎬 Modo diretor</button><div class="duo"><button id="how">📖 Como jogar</button><button id="clim">Filtro de terror: ${CLIMA ? 'ligado' : 'desligado'}</button></div><small class="mut teclas">PC: números escolhem · V olha para trás · Esc volta · P pausa</small></div>`);
+  screen(`<div class="title"><small>RIO GRANDE DO SUL · 2003</small><h1>ÚLTIMO<br>GOLE</h1><p>Nem todo freguês é gente.</p></div><div class="mbtns"><button class="big" id="play">🍺 Abrir o boteco</button><button id="hard">💀 Modo difícil <small>começa na noite 3</small></button><button id="dir" ${diretorLivre() ? '' : 'disabled'}>${diretorLivre() ? '🎬 Modo diretor' : '🔒 Modo diretor <small>complete as 5 noites</small>'}</button><div class="duo"><button id="how">📖 Como jogar</button><button id="clim">Filtro de terror: ${CLIMA ? 'ligado' : 'desligado'}</button></div><small class="mut teclas">PC: números escolhem · V olha para trás · Esc volta · P pausa</small></div>`);
+  if (!diretorLivre()) { DESLIGADOS.clear(); SHOW_TESTE = false; }
   $('#dir').onclick = () => { audioInit(); diretor(); };
   $('#hard').onclick = () => { HARD = true; audioInit(); tutorial(true); };
   $('#clim').onclick = e => { CLIMA = !CLIMA; document.body.classList.toggle('clima', CLIMA); e.target.textContent = 'Filtro de terror: ' + (CLIMA ? 'ligado' : 'desligado'); try { localStorage.setItem('gole-clima', CLIMA ? 'on' : 'off'); } catch {} };
