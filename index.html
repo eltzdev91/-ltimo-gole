@@ -507,8 +507,6 @@ function buildBar() {
   // pé de prata, porongo bojudo, cinta de couro e bocal lavrado
   aro(.008, .15, .016, prata); [0, 2.1, 4.2].forEach(a => cuia.add(ball([Math.cos(a) * .065, .022, Math.sin(a) * .065], [.032, .032, .032], prata, { emis: .35 })));
   cuia.add(ball([0, .1, 0], [.185, .175, .185], '#7a4a1c', { emis: .12 }), ball([0, .085, 0], [.19, .1, .19], '#66380f', { emis: .12 }));
-  aro(.105, .19, .042, couro, .1); aro(.129, .191, .008, ouro); aro(.081, .191, .008, ouro);
-  for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; cuia.add(ball([Math.cos(a) * .095, .105, Math.sin(a) * .095], [.016, .016, .016], i % 2 ? prata : ouro, { emis: .5 })); }
   aro(.178, .132, .035, '#7a4a1c', .12); aro(.2, .158, .022, prata); aro(.213, .166, .008, ouro);
   // erva com o morrinho de um lado e água espumando do outro
   aro(.214, .14, .008, '#5c8a1e', .2); cuia.add(N({ geo: GEO.cone, p: [-.028, .237, 0], s: [.085, .05, .11], c: '#6a9a24', emis: .2 }), ball([.03, .218, .01], [.055, .012, .06], '#c8dc90', { emis: .4 }));
@@ -641,13 +639,17 @@ function drawFace(g, f, o = {}) {
 function drawPhoto(g, f, eye, x, y, w, roupa = '#555') {
   const face = canvas(256, 256); drawFace(face.getContext('2d'), f, { eye });
   const k = w / 100; g.save(); g.translate(x, y); g.scale(k, k);
-  g.fillStyle = '#9ab8c8'; g.fillRect(0, 0, 100, 120); g.fillStyle = f.s; g.fillRect(40, 92, 20, 18); g.fillStyle = '#00000030'; g.fillRect(40, 98, 20, 6);
+  g.fillStyle = '#9ab8c8'; g.fillRect(0, 0, 100, 120); g.fillStyle = f.s; g.fillRect(37, 84, 26, 28); g.fillStyle = '#00000030'; g.fillRect(40, 98, 20, 6);
   g.fillStyle = roupa; g.beginPath(); g.moveTo(4, 120); g.quadraticCurveTo(12, 102, 40, 103); g.lineTo(50, 114); g.lineTo(60, 103); g.quadraticCurveTo(88, 102, 96, 120); g.fill();
   g.strokeStyle = '#00000055'; g.lineWidth = 2; g.beginPath(); g.moveTo(38, 103); g.lineTo(50, 115); g.lineTo(62, 103); g.stroke();
   g.fillStyle = f.s; [21, 79].forEach(ex => { g.beginPath(); g.ellipse(ex, 66, 5, 9, 0, 0, 7); g.fill(); });
   const oval = (x, y, a, b) => { g.beginPath(); g.ellipse(x, y, a, b, 0, 0, 7); g.fill(); };
   g.fillStyle = f.h; if (f.st == 'long') { oval(50, 58, 37, 42); g.fillRect(13, 58, 74, 48); } if (f.st == 'bun') oval(50, 16, 16, 13); if (f.st == 'dread') for (let i = 0; i < 7; i++) { g.fillRect(12 + i * 11.5, 35, 8, 68); oval(16 + i * 11.5, 103, 4, 4); }
-  g.drawImage(face, 22, 26, 56, 76); g.fillStyle = f.h;
+  // rosto recortado em formato de cabeça, com sombra suave nas bordas
+  const contorno = () => { g.beginPath(); g.moveTo(22, 58); g.bezierCurveTo(22, 17, 78, 17, 78, 58); g.bezierCurveTo(78, 76, 72, 88, 63, 96); g.quadraticCurveTo(50, 106, 37, 96); g.bezierCurveTo(28, 88, 22, 76, 22, 58); g.closePath(); };
+  g.save(); contorno(); g.clip(); g.drawImage(face, 20, 26, 60, 78);
+  const som = g.createRadialGradient(50, 60, 20, 50, 62, 44); som.addColorStop(0, '#3a180800'); som.addColorStop(1, '#3a180866'); g.fillStyle = som; g.fillRect(18, 18, 64, 90); g.restore();
+  g.strokeStyle = '#3a180855'; g.lineWidth = .8; contorno(); g.stroke(); g.fillStyle = f.h;
   if (f.st == 'bald') { oval(21, 56, 5, 14); oval(79, 56, 5, 14); }
   else {
     g.beginPath(); g.moveTo(19, 56); g.bezierCurveTo(10, 4, 90, 4, 81, 56); g.quadraticCurveTo(76, 30, f.st == 'side' ? 30 : 58, 32); g.quadraticCurveTo(26, 34, 19, 56); g.fill();
@@ -971,14 +973,14 @@ function buildBench() {
   Bench.stream = r.add(box([0, 0, 0], [1, 1, 1], '#ffffff', { emis: .7, alpha: .9 })); Bench.stream.visible = false;
 }
 function benchLayout() {
-  const portrait = innerWidth < innerHeight, cols = portrait ? 5 : 7, garrafas = Object.keys(ING).filter(k => k != 'gelo'), total = garrafas.length, rows = Math.ceil(total / cols);
+  const portrait = innerWidth < innerHeight, cols = 5 + (portrait ? 0 : 2), garrafas = Object.keys(ING).filter(k => k != 'gelo'), total = garrafas.length, rows = Math.ceil(total / cols);
   Bench.root.kids = Bench.root.kids.filter(n => !(Bench.shelves || []).includes(n)); Bench.shelves = [];
-  const poe = (k, p) => { Bench.pos[k] = p; Bench.items[k].p = [...p]; Bench.items[k].r = [0, 0, 0]; Bench.items[k].s = [1.12, 1.12, 1.12]; };
+  const poe = (k, p) => { Bench.pos[k] = p; Bench.items[k].p = [...p]; Bench.items[k].r = [0, 0, 0]; const e = k == 'gelo' ? 1 : .78; Bench.items[k].s = [e, e, e]; };
   garrafas.forEach((k, i) => {
     const row = i / cols | 0, inRow = Math.min(cols, total - row * cols), col = i % cols, up = rows - 1 - row;
-    poe(k, [(col - (inRow - 1) / 2) * (portrait ? .345 : .4), .2 + up * (portrait ? .5 : ehPC() ? .56 : .46), -up * .34]);
+    poe(k, [(col - (inRow - 1) / 2) * (portrait ? .4 : .42), .34 + up * .54, -up * .34]);
     if (col) return;
-    const y = Bench.pos[k][1], z = Bench.pos[k][2], w = portrait ? 1.85 : 3;
+    const y = Bench.pos[k][1], z = Bench.pos[k][2], w = portrait ? 2.05 : 3.1;
     Bench.shelves.push(Bench.root.add(box([0, y - .03, z], [w, .055, .34], '#4a2a14')), Bench.root.add(box([0, y - .025, z + .175], [w, .022, .012], '#d8a848', { emis: .35 })));
     [-1, 1].forEach(d => Bench.shelves.push(Bench.root.add(box([d * (w / 2 - .04), y - .1, z], [.05, .1, .26], '#2a1408'))));
   });
@@ -1024,7 +1026,7 @@ let S, phase = 'menu', cust = null, monster = null, camTo = null, time = 0, twee
 const EXTRA = { ventania: 'Noite parada. Faz falta um vento pra girar a freguesia.', vagalume: 'Troquei três lâmpadas hoje. Mereço um descanso.', figueira: 'A safra foi boa. Hoje eu quero só sossego.', kauane: 'Meu pai disse que eu pareço mais nova. Exagero dele.', wellington: 'Dia puxado no... escritório. Coisa de adulto.', rafinha: 'Treinei o pedido o caminho inteiro e esqueci.', caua: 'Prometo que sou mais velho do que pareço.', dieguinho: 'Pode pedir o documento, eu até prefiro.' };
 function loadVisits() { try { return JSON.parse(localStorage.getItem('gole-visitas')) || {}; } catch { return {}; } }
 function newGame() {
-  S = { night: HARD ? 3 : 1, money: 45, bites: 0, complaints: 0, stock: {}, owned: {}, paint: 'madeira', min: 0, served: 0, earned: 0, caught: 0, juke: 'ok', jukeAt: rnd(45, 95), wait: 2, queue: [], said: {}, specials: SPECIALS.filter(d => d.id != 'radio').sort(() => Math.random() - .5), specialCame: false, mateNight: 0, seen: {}, amandaMode: Math.random() < .35 ? pick(['balcao', 'canto']) : null, amandaNight: pick([3, 4, 5]), visits: loadVisits(), masks: false, amanda: false, robAt: 0, stand: null, stayed: false, track: 0 };
+  S = { night: HARD ? 3 : 1, money: 45, bites: 0, complaints: 0, stock: {}, owned: {}, paint: 'madeira', min: 0, served: 0, earned: 0, caught: 0, juke: 'ok', jukeAt: rnd(45, 95), wait: 2, queue: [], said: {}, specials: SPECIALS.filter(d => d.id != 'radio').sort(() => Math.random() - .5), specialCame: false, mateNight: 0, seen: {}, amandaMode: pick(['balcao', 'canto']), amandaNight: pick([2, 3]), visits: loadVisits(), masks: false, amanda: false, robAt: 0, stand: null, stayed: false, track: 0 };
   trackIdx = 0;
   Object.keys(ING).forEach(k => S.stock[k] = 4);
   applyUpgrades();
@@ -1739,11 +1741,8 @@ async function pegaCopo(p, g, bebe) {
   await leva(boca, [.45, 1.28, .2], .55, u => p.body.r = [.08 * (1 - u), 0, 0]);
   await tween(.9, t => { const u = Math.sin(Math.min(1, t * 1.4) * Math.PI / 2); p.head.r = [-.38 * u + Math.sin(t * 25) * .025, 0, 0]; g.r = [-.9 * u, 0, 0]; });
   await tween(.3, t => { p.head.r = [-.38 * (1 - t), 0, 0]; g.r = [-.9 * (1 - t), 0, 0]; });
-  // copo vazio
   g.kids = g.kids.filter(n => !n.liq);
-  await leva(mesa, [.4, 1.1, .2], .5);
-  p.root.kids = p.root.kids.filter(n => n != g); g.p = [r[0] + G.h[0] * k - .06, 1.05, r[2] + G.h[2] * k]; scene.add(g); SFX.thump();
-  await tween(.35, t => { G.k = 1 - t; p.pose(); }); p.grab = null;
+  await leva(peito, [.42, 1.08, .06], .5); // leva o copo e o porta-copos embora
   await sleep(.25);
 }
 async function deliver() {
@@ -2699,6 +2698,131 @@ function loop(now) {
   step(dt); render(scene);
   requestAnimationFrame(loop);
 }
+// ===== melhoria gráfica e novos fregueses =====
+document.head.insertAdjacentHTML('beforeend',`<style>
+button{border-radius:8px;border-color:#c99a52;background:linear-gradient(#70451f,#3f230f 55%,#2a1608)}
+#say{border-radius:12px;background:linear-gradient(#fbf0d2,#e9d5a6)}
+#actions:not(:empty){background:#120a05cc;border:1px solid #c99a5288;border-radius:14px;padding:9px}
+.card,.mbtns{border:2px solid #c99a52;border-radius:18px;background:linear-gradient(#2b180b,#100804);box-shadow:inset 0 0 0 5px #0006,inset 0 0 0 6px #c99a5255,0 14px 34px #000c}
+.rec{grid-template-columns:44px 1fr auto;column-gap:9px;border:0;border-radius:8px;background:linear-gradient(#fbf0d2,#e6d0a0)}
+.rec small,.rec em{grid-column:2/4}.rec .copo{grid-row:1/4;align-self:center;height:58px;border:2px solid #5a7080;border-top:0;border-radius:2px 2px 10px 10px;display:flex;flex-direction:column-reverse;overflow:hidden;background:#fff6}
+.copo i{height:25%}.rec small i{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 3px 0 6px;border:1px solid #0006}
+#fumo{position:fixed;right:12%;bottom:90px;width:150px;height:16px;transform:rotate(28deg);background:linear-gradient(90deg,#ff5a10 0 5%,#999 5% 10%,#f4efe6 10% 70%,#d08a3a 70%);border-radius:5px;z-index:2;pointer-events:none}
+#fumo i{position:absolute;left:0;top:0;width:18px;height:18px;border-radius:50%;background:#ddd9;filter:blur(5px);animation:fum 2.4s infinite}
+@keyframes fum{to{transform:translate(-40px,-190px) scale(4);opacity:0}}
+</style>`);
+recipeHtml = () => DRINKS.map(d => `<div class="rec ${cust && d == cust.order ? 'sel' : ''}"><div class="copo">${d.i.map(k => `<i style="background:${ING[k].c}"></i>`).join('')}</div><b>${d.n}</b><span>R$ ${d.v}</span><small>${d.i.map(k => `<i style="background:${ING[k].c}"></i>${ING[k].n}`).join('')}</small><em>${d.d}</em></div>`).join('');
+
+const bar0 = buildBar;
+buildBar = () => { bar0(); const b = W.bar, wd = wood('#5a3418', 6), latao = '#d8a848';
+  const B = (p, s, c = '#ffffff', o = { tex: wd }) => b.add(box(p, s, c, o)), Y = (p, s, c, e = .2) => b.add(cyl(p, s, c, { emis: e }));
+  // frente do balcão em almofadas e apoio de latão
+  for (let x = -1.5; x <= 1.5; x += .75) { B([x, .5, .71], [.62, .66, .04]); B([x, .5, .685], [.48, .52, .03], '#3a200e', {}); }
+  B([0, .17, .62], [3.8, .035, .035], latao, { emis: .3 });
+  // porta-copos empilhados e guardanapeiro
+  for (let i = 0; i < 6; i++) Y([.55, 1.052 + i * .012, .88], [.17, .01, .17], i % 2 ? '#c89858' : '#8a1c14');
+  B([1.45, 1.11, .9], [.14, .12, .08], '#a8b0bc', { emis: .25 }); B([1.45, 1.19, .9], [.11, .06, .03], '#f4f0e6', { emis: .3 });
+  // estante de garrafas na parede esquerda
+  [1.25, 1.85, 2.45].forEach((y, r) => { B([-5.82, y, -4.6], [.32, .07, 2.6]); for (let i = 0; i < 9; i++) { const z = -5.7 + i * .27, c = ['#2a7a3a', '#a85a14', '#b8d8e8', '#7a1420'][(i + r) % 4];
+    Y([-5.8, y + .19, z], [.14, .3, .14], c, .35); Y([-5.8, y + .39, z], [.055, .11, .055], c, .35); Y([-5.8, y + .455, z], [.07, .03, .07], latao, .4); Y([-5.8, y + .18, z], [.146, .11, .146], '#f0e2bc', .35); } });
+  [-5.95, -3.25].forEach(z => B([-5.82, 1.8, z], [.36, 1.7, .08]));
+  // mesas e cadeiras
+  [[-3.8, -2.6], [3.9, -1.5]].forEach(([x, z]) => { Y([x, .76, z], [1, .07, 1], '#7a4a22'); Y([x, .4, z], [.12, .7, .12], '#2a1808'); Y([x, .04, z], [.55, .06, .55], '#2a1808'); Y([x + .15, .88, z], [.1, .16, .1], '#c8e0f0', .4);
+    [-1, 1].forEach(d => { const cz = z + d * .78; B([x, .48, cz], [.42, .06, .42]); [-.17, .17].forEach(dx => { [-.17, .17].forEach(dz => B([x + dx, .23, cz + dz], [.05, .46, .05])); B([x + dx, .76, cz + d * .18], [.05, .56, .05]); }); [.82, .99].forEach(y => B([x, y, cz + d * .18], [.4, .09, .04])); }); });
+  // banquetas
+  [-1.65, 1.65].forEach(x => { Y([x, .72, .25], [.38, .09, .38], '#8a1c14'); Y([x, .37, .25], [.08, .66, .08], '#a8b0bc'); Y([x, .25, .25], [.3, .03, .3], latao); });
+};
+
+const bot0 = bottle;
+bottle = k => { const g = bot0(k); if (k == 'gelo') return g;
+  g.add(cyl([0, .006, 0], [.2, .012, .14], '#1a0c04'), box([-.055, .17, .095], [.016, .24, .006], '#ffffff', { alpha: .45, emis: 1 }), box([.06, .2, .09], [.007, .15, .006], '#ffffff', { alpha: .3, emis: 1 }));
+  if (!['leite', 'energetico', 'tropical', 'erva'].includes(k)) { const y = Math.max(...g.kids.map(n => n.p[1])); g.add(cyl([0, y + .035, 0], [.028, .06, .028], '#d8dce6', { emis: .5 }), cyl([0, y - .06, 0], [.095, .02, .095], '#d8a848', { emis: .4 })); }
+  return g; };
+
+const lay0 = benchLayout;
+benchLayout = () => { lay0(); const ys = [...new Set(Object.keys(ING).filter(k => k != 'gelo').map(k => Bench.pos[k][1]))], w = innerWidth < innerHeight ? 2.05 : 3.1;
+  const add = n => Bench.shelves.push(Bench.root.add(n));
+  ys.forEach(y => { const p = Object.values(Bench.pos).find(q => q[1] == y), z = p[2];
+    add(box([0, y + .22, z - .2], [w - .1, .4, .02], '#2a1408', { emis: .15 }));
+    add(box([0, y - .062, z + .165], [w - .12, .012, .012], '#ffd080', { emis: 1 }));
+    add(box([0, y - .075, z + .17], [w, .03, .02], '#6a3a18'));
+    [-1, 1].forEach(d => { add(cyl([d * w / 2, y + .2, z], [.055, .5, .055], '#d8a848', { emis: .35 })); add(ball([d * w / 2, y + .46, z], [.09, .09, .09], '#f0c860', { emis: .5 })); });
+    for (let x = -w / 2 + .1; x < w / 2; x += .2) add(ball([x, y - .03, z + .185], [.018, .018, .012], '#f0c860', { emis: .5 }));
+  });
+  add(cyl([0, .02, .55], [.42, .016, .42], '#c89858')); add(cyl([0, .03, .55], [.33, .006, .33], '#8a1c14', { emis: .2 }));
+};
+
+// ao servir: fio com brilho, respingos e espuma
+const pour0 = pourStart;
+pourStart = (k, done) => { const drops = []; const limpa = () => { Bench.root.kids = Bench.root.kids.filter(n => !drops.includes(n)); };
+  pour0(k, () => { limpa(); done(); }); if (k == 'gelo') return; const a = Bench.anim;
+  Bench.anim = dt => { a(dt); if (Bench.stream.visible) { const d = Bench.root.add(ball([rnd(-.09, .09), .06 + Bench.liquid.kids.length * .075, .55 + rnd(-.09, .09)], [.022, .022, .022], k == 'cerveja' || k == 'leite' ? '#fff8e8' : ING[k].c, { emis: .9 })); drops.push(d); if (drops.length > 14) { const v = drops.shift(); Bench.root.kids = Bench.root.kids.filter(n => n != v); } } };
+};
+
+// o fio sai da boca da garrafa, que para bem em cima do copo
+const pour1 = pourStart;
+pourStart = (k, done) => { pour1(k, done); if (k == 'gelo') return;
+  const it = Bench.items[k], from = [...Bench.pos[k]], a = Bench.anim;
+  const H = Math.max(...it.kids.map(n => n.p[1] + (n.geo == GEO.ball || n.geo ? Math.abs(n.s[1]) / 2 : 0))) * it.s[1];
+  const boca = [-.03, .64, .55], to = [boca[0] - Math.sin(2) * H, boca[1] - Math.cos(2) * H, boca[2]];
+  let t = 0; const q = v => { v = Math.max(0, Math.min(1, v)); return v < .5 ? 2 * v * v : 1 - (-2 * v + 2) ** 2 / 2; };
+  Bench.anim = dt => { a(dt); t += dt; if (t > 1.55) return;
+    const m = q(t / .35) * (1 - q((t - 1.25) / .3)); it.p = from.map((v, i) => v + (to[i] - v) * m);
+    if (Bench.stream.visible) Bench.stream.bone([it.p[0] - Math.sin(it.r[2]) * H, it.p[1] + Math.cos(it.r[2]) * H, it.p[2]], [0, .03 + (Bench.liquid.kids.length - 1) * .075, .55], .026); };
+};
+
+// corpos e rostos com mais volume
+Person = class extends Person { constructor(def, anom) { super(def, anom); const h = this.head, t = this.body, f = def.face, b = def.body, s = f.s;
+  [-1, 1].forEach(d => {
+    t.add(box([d * .12, .68, .11], [.1, .02, .02], tom(b.pants, .7))); });
+  this.legs.forEach(l => l.add(ball([0, -.76, .19], [.19, .11, .12], '#2a1a10'), box([0, -.815, .06], [.2, .025, .32], '#0c0804'), ball([0, -.38, .08], [.15, .13, .08], b.pants)));
+  if (b.prop == 'faca') t.add(box([.2, .7, .18], [.06, .24, .035], '#4a2410'), box([.2, .835, .18], [.12, .025, .045], '#d8a848', { emis: .3 }), box([.2, .9, .18], [.04, .11, .035], '#d8dce6', { emis: .4 }));
+} };
+
+const F = (id, name, face, body, hi, order, thanks, x) => CLIENTS.push(C(id, name, face, body, { hi, order, thanks, unfair: ['Bah, assim não dá.'] }, x));
+F('lipe', 'Lipe Tiltado', { s: '#d9a684', h: '#2a1a10', st: 'short', e: '#3a2010', nose: 1, brow: 2, beard: 'mustache' }, { shirt: '#2a2a34', pants: '#3a4a6a', hat: ['bone', '#b81c1c'] },
+  ['Preciso beber. Só eu carrego todo mundo no Clubs.', 'Põe o copo devagar na mesa, que eu não consigo dominar nada.'], ['Me vê um {d}. E devagar, que eu não domino.', 'Um {d}, pra destiltar. Carreguei o time inteiro.'], ['Valeu. Agora vou lá carregar mais.']);
+F('pionne', 'Pionne', { s: '#b97c52', h: '#3a2a1c', st: 'side', e: '#3a5a7a', nose: 2, brow: 1, beard: 'full' }, { shirt: '#3a6a5a', pants: '#5a4a32', hat: ['palha', '#c8a050'], lenco: '#a81818', prop: 'faca', strong: 1 },
+  ['Bah, eu amo pescar, mas que saudade da Lights.', 'Ganhei muito dinheiro, tchê, mas preferi a vida simples na lagoa.', 'A faca? Anda sempre na cintura. Peixe não se limpa sozinho.'], ['Me alcança um {d}, vivente.', 'Um {d} bagual, que amanhã a lagoa me espera.'], ['Buenacho! Vou voltar pra lagoa.']);
+F('pete', 'Skinny Pete', { s: '#e8c4a8', h: '#b89050', st: 'spike', e: '#3a6ab0', nose: 0, brow: 0 }, { shirt: '#e88a20', pants: '#4a4a3a', thin: 1, hat: ['gorro', '#3a7a4a'] },
+  ['Oi, amigo! Hoje vou tomar álcool pela primeira vez!', 'Que lugar lindo. Primeira vez que eu bebo álcool. É de engolir, né?'], ['Me vê um {d}? Dizem que é gostoso.'], ['Uau.']);
+
+const rol0 = rollAnomalies; rollAnomalies = (d, f) => d.id == 'pete' ? ['cor', 'dentes'] : rol0(d, f);
+const insp0 = inspect, fecha0 = closeInspect;
+inspect = p => { if (cust?.def.id == 'pete' && p != 'maos') cust.visto = true; return insp0(p); };
+closeInspect = () => { fecha0(); if (cust?.visto && !cust.plea) suplica(); };
+async function suplica() { const c = cust; c.plea = true; c.ready = false; c.busy = true; actions([]); cam(HOME()); SFX.morph();
+  const m = await transform(c.person, true); m.r = [0, 0, 0]; (S.banidos ||= []).push('pete');
+  say('Não me mata! Tô gostando desse corpo novo. Prometo não ferir ninguém!', 'Skinny Pete');
+  const fim = () => { killMonster(); S.caught++; removeCust(); say(''); hud(); };
+  actions([['🔫 Matar', async () => { actions([]); say(''); W.wallGun.visible = false; W.handGun.visible = true; W.handGun.p = [.2, 1.37, 1.75]; await gunShot(); bleed(m.p[0], 1.4, m.p[2]); gunBack(); fim(); }, 'no'],
+    ['🚪 Mandar embora', async () => { actions([]); say('Obrigado, amigo. Eu não vou esquecer.', 'Skinny Pete'); S.peteSalvo = true; await sleep(1.6); const z = m.p[2]; await door(true); await tween(1.4, k => m.p = [-1.9 * k, 0, z + (-8.4 - z) * k]); await door(false); fim(); }, 'go']]);
+}
+// recusado (ou "acabou"), o Pete também mostra a forma dele
+const rec0 = refuse, falta0 = noStock;
+refuse = () => cust?.def.id == 'pete' && !cust.plea ? suplica() : rec0();
+noStock = () => { if (cust?.def.id != 'pete' || cust.plea) return falta0(); closeBench(); return suplica(); };
+const vic0 = victory;
+victory = () => { if (!(S.peteSalvo && S.bites == 0 && S.money >= 40)) return vic0();
+  phase = 'over'; screen(''); closeModal(); $('#hud').style.display = 'none'; cam(HOME(), true); door(true);
+  const m = makeMonster(0); m.p = [-1.9, 0, -7.2]; scene.add(m);
+  say('Tu me deixou viver. Agora eu te escolto até a tua família. Nada vai encostar em vocês.', 'Skinny Pete');
+  actions([['Ir com ele', () => { scene.kids = scene.kids.filter(n => n != m); say(''); actions([]); door(false); vic0(); }, 'go']]);
+};
+
+// cigarro: 10% dos clientes
+const arr0 = arrive;
+arrive = async () => { await arr0(); const c = cust; if (!c?.ready || c.def.minor || c.def.id == 'pete' || Math.random() > .1) return;
+  const h = c.person.head; c.cigarro = 1; h.add(cyl([.07, -.11, .2], [.016, .13, .016], '#f4efe6', { r: [1.4, .4, 0], emis: .6 }), ball([.095, -.1, .265], [.026, .026, .026], '#ff6a10', { emis: 1 }));
+  c.fumaca = [0, 1, 2, 3, 4].map(() => h.add(ball([0, 0, 0], [.03, .03, .03], '#d8d8d8', { alpha: .3, emis: 1 })));
+  c.speech += ' <i>Aceita um cigarro?</i>'; say(c.speech, c.def.name); mainActions(); };
+const act0 = actions;
+actions = list => { const c = cust; if (c?.cigarro == 1 && c.ready && list.length && $('#bench').className != 'on') list = [...list, ['🚬 Aceitar cigarro', fumar]]; act0(list); };
+function fumar() { if ($('#fumo')) return; cust.cigarro = 2; S.complaints = Math.max(0, S.complaints - 1); hud(); toast('🚬 Cigarro aceito: 1 queixa a menos.');
+  document.body.insertAdjacentHTML('beforeend', `<div id="fumo">${[0, .6, 1.2, 1.8].map(t => `<i style="animation-delay:${t}s"></i>`).join('')}</div>`); setTimeout(() => $('#fumo')?.remove(), 20000); mainActions(); }
+const step0 = step;
+step = dt => { step0(dt); cust?.fumaca?.forEach((n, i) => { const t = (time * .5 + i / 5) % 1, s = .025 + t * .1; n.p = [.095 + Math.sin(t * 7 + i) * .04, -.08 + t * .5, .27]; n.s = [s, s, s]; }); };
+
 buildBar(); buildOutside(); buildBench(); newGame(); menu();
 requestAnimationFrame(loop);
 
