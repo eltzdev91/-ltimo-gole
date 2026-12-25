@@ -261,6 +261,7 @@ function render(root) {
   // em tela em pé, abre o campo vertical para não cortar os lados
   const fovy = asp < 1 ? 2 * Math.atan(Math.tan(R.fov / 2) * Math.min(1.75, .95 / asp)) : R.fov;
   R.vp = mul(persp(fovy, asp, .2, 60), view(R.eye, R.at));
+  if (R.sobe) { const T = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 2 * R.sobe / innerHeight, 0, 1]); R.vp = mul(T, R.vp); }
   gl.uniformMatrix4fv(U.VP, false, R.vp); gl.uniform2f(U.res, cv.width, cv.height);
   gl.uniform3fv(U.lp, R.lights.flatMap(l => l.slice(0, 3))); gl.uniform3fv(U.lc, R.lights.flatMap(l => l.slice(3)));
   gl.uniform1f(U.amb, R.amb); gl.uniform3fv(U.fog, R.fog); gl.uniform1i(U.t, 0);
@@ -680,7 +681,8 @@ function buildBar() {
   const metal = vert => tela(64, 64, g => { const v = g.createLinearGradient(0, 0, vert ? 64 : 0, vert ? 0 : 64);
     ['#4a515a', '#9aa3ac', '#c4cbd1', '#7b848e', '#3a4048', '#868f98', '#b4bcc3', '#5f6770', '#99a1a9', '#4a515a'].forEach((c, i) => v.addColorStop(i / 9, c)); g.fillStyle = v; g.fillRect(0, 0, 64, 64); noise(g, 64, 64, .14, 220); });
   const cromoC = metal(true), cromoB = metal(false), laranja = veios('#a9581c', '#4a2008', '#d08438');
-  const shotgun = () => { const g = N(), { bx, cl } = pecas(g), C = { tex: cromoC, emis: .22, geo: GEO.cyl }, B = { tex: cromoB, emis: .22 }, W_ = '#ffffff';
+  cromoC.parte = cromoB.parte = 'metal'; laranja.parte = 'madeira';
+  const shotgun = () => { const g = N(); g.escopeta = true; const { bx, cl } = pecas(g), C = { tex: cromoC, emis: .22, geo: GEO.cyl }, B = { tex: cromoB, emis: .22 }, W_ = '#ffffff';
     cl([.33, .038, 0], [.058, 1.06, .058], W_, C); cl([.24, -.036, 0], [.054, .88, .054], W_, C);
     [.86, .68].forEach(x => cl([x, x > .8 ? .038 : -.036, 0], [.072, .035, .072], W_, C)); cl([.71, -.036, 0], [.04, .03, .04], '#5a616a');
     bx([.61, .001, 0], [.04, .13, .08], W_, B); bx([.83, .078, 0], [.018, .026, .012], '#5a616a');
@@ -2958,10 +2960,22 @@ function shaker3D(c) {
 document.head.insertAdjacentHTML('beforeend', '<style>canvas.drogado{animation:viagem 3.2s ease-in-out infinite}@keyframes viagem{0%,100%{filter:hue-rotate(0deg) saturate(2) blur(.6px);transform:scale(1.04)}33%{filter:hue-rotate(110deg) saturate(2.6) blur(2px);transform:scale(1.1) rotate(1.5deg) skewX(2deg)}66%{filter:hue-rotate(250deg) saturate(2.2) contrast(1.3) blur(1px);transform:scale(1.07) rotate(-1.5deg) skewY(1.5deg)}}</style>');
 const temDourada = () => { try { return !!localStorage.getItem('gole-dourada'); } catch { return false; } };
 let ganhouDourada = false;
+let texOuro, texEbano;
 function dourar() {
   if (!(ganhouDourada || temDourada())) return;
-  const ouro = [N({ c: '#f0c030' }).col, N({ c: '#b88818' }).col]; let i = 0;
-  [W.wallGun, W.handGun].forEach(g => (function f(n) { if (n.geo) { n.col = ouro[i++ % 2]; n.tex = null; } n.kids.forEach(f); })(g));
+  texOuro ||= texFrom(canvas(64, 64, g => { const v = g.createLinearGradient(0, 0, 0, 64);
+    ['#8a5c08', '#e8b424', '#fff2a8', '#d89c14', '#7a4e04', '#c8900c', '#ffe27a', '#b07c08', '#f0c840', '#8a5c08'].forEach((c, i) => v.addColorStop(i / 9, c)); g.fillStyle = v; g.fillRect(0, 0, 64, 64); noise(g, 64, 64, .1, 160); }), true);
+  texEbano ||= W.armas.veios('#241a17', '#070403', '#5a443a');
+  const branco = () => N().col;
+  // só a arma muda: armação e detalhes em ouro, madeira preta com os veios aparentes
+  const pinta = n => { if (n.geo) {
+      const hexa = n.col.map(v => Math.round(v * 255).toString(16).padStart(2, '0')).join('');
+      if (n.tex.parte == 'metal') { n.tex = texOuro; n.col = branco(); n.emis = .35; }
+      else if (n.tex.parte == 'madeira') { n.tex = texEbano; n.col = branco(); }
+      else if (hexa == '8a3a06') n.col = N({ c: '#0c0807' }).col; // ranhuras da telha
+      else if (hexa == '5a616a' || hexa == '22252b') { n.col = N({ c: '#c89418' }).col; n.emis = .4; } // pinos, mira e gatilho
+    } n.kids.forEach(pinta); };
+  [W.wallGun, W.handGun].forEach(g => (function acha(n) { n.escopeta ? pinta(n) : n.kids.forEach(acha); })(g));
 }
 
 // ---------- menores tentando comprar ----------
@@ -3787,6 +3801,49 @@ body:has(#modal.on) #btPausa{display:none!important}
 #actions:not(:empty){padding:7px}
 #actions button{font-size:17px;padding:7px 12px}
 #actions button.q4{height:50px;padding:3px 6px;line-height:1.1}
+</style>`);
+// ---------- a fala não cobre as mãos ----------
+function ajustaCena() {
+  const fala = $('#say'), livre = phase == 'play' && cust && !back && !atJuke && !cust.jogando && !cust.inspecting && !S.stand && $('#bench').className != 'on' && fala.style.display != 'none';
+  let alvo = 0;
+  if (livre && R.vp) {
+    const atual = R.sobe || 0, maos = project([0, 1.04, .42])[1] + atual, topo = project([0, 2.02, .12])[1] + atual, hud = $('#hud').getBoundingClientRect().bottom;
+    const r = fala.getBoundingClientRect();
+    if (r.height) alvo = Math.max(0, Math.min(maos + 10 - r.top, topo - hud + 6, 170));
+  }
+  R.sobe = (R.sobe || 0) + (alvo - (R.sobe || 0)) * .14;
+  if (Math.abs(R.sobe) < .5 && !alvo) R.sobe = 0;
+  requestAnimationFrame(ajustaCena);
+}
+ajustaCena();
+
+// ---------- tela cheia ----------
+const raiz = document.documentElement;
+const cheia = () => document.fullscreenElement || document.webkitFullscreenElement;
+const rotuloCheia = () => cheia() ? '⛶ Sair da tela cheia' : '⛶ Tela cheia';
+function avisoCheia() {
+  if ($('#semCheia')) return;
+  document.body.insertAdjacentHTML('beforeend', `<div id="semCheia"><div><h3>Tela cheia indisponível aqui</h3><p>Este navegador não deixa o jogo esconder as barras (é o caso do iPhone).</p><p>Se o jogo estiver publicado em um site: abra no Safari, toque em <b>Compartilhar</b> e em <b>Adicionar à Tela de Início</b>. Abrindo pelo ícone, ele ocupa a tela toda.</p><button id="okCheia">Entendi</button></div></div>`);
+  $('#okCheia').onclick = () => $('#semCheia').remove();
+}
+async function alternaCheia() {
+  try {
+    if (cheia()) await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else { const pedir = raiz.requestFullscreen || raiz.webkitRequestFullscreen; if (!pedir) return avisoCheia(); await pedir.call(raiz); }
+  } catch { avisoCheia(); }
+}
+function botaoCheia(pai) {
+  if (!pai || pai.querySelector('.btCheia') || navigator.standalone) return;
+  const b = document.createElement('button'); b.className = 'btCheia'; b.textContent = rotuloCheia(); b.onclick = alternaCheia; pai.appendChild(b);
+}
+['fullscreenchange', 'webkitfullscreenchange'].forEach(e => document.addEventListener(e, () => { document.querySelectorAll('.btCheia').forEach(b => b.textContent = rotuloCheia()); resize(); }));
+const menu0 = menu; menu = (...a) => { menu0(...a); botaoCheia($('#screen .mbtns')); };
+const pausa0 = telaPausa; telaPausa = confirmar => { pausa0(confirmar); if (!confirmar) botaoCheia($('#pausa')); };
+botaoCheia($('#screen .mbtns')); telaPausa();
+document.head.insertAdjacentHTML('beforeend', `<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><style>
+#semCheia{position:fixed;inset:0;z-index:1100;display:flex;align-items:center;justify-content:center;padding:20px;background:#000c}
+#semCheia>div{max-width:360px;padding:16px;text-align:center;color:#fbeed0;background:#22130a;border:2px solid #c99a52;border-radius:16px}
+#semCheia h3{margin:0 0 8px;color:#ffd860}#semCheia p{margin:8px 0}
 </style>`);
 requestAnimationFrame(loop);
 
