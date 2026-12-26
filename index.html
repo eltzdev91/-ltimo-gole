@@ -1077,7 +1077,13 @@ function monstroPete() {
     osso([d * .1, 1.08, 0], [d * .13, .6, .02], .13); osso([d * .13, .6, .02], [d * .14, .08, 0], .1);
     m.add(ball([d * .057, 1.91, .125], [.035, .022, .012], '#e8f0ff', { emis: 1 })); });
   osso([-.05, 1.82, .128], [.05, 1.82, .128], .012, '#0a0608');
-  const veia = pts => pts.slice(1).forEach((b, i) => veias.push([m.add(box([0, 0, 0], [1, 1, 1], '#e8ecf0', { emis: 1 })), pts[i], b]));
+  // as costas repetem a frente (olhos, boca e veias), só sem as máscaras
+  [-1, 1].forEach(d => m.add(ball([d * .057, 1.91, -.125], [.035, .022, .012], '#e8f0ff', { emis: 1 })));
+  osso([-.05, 1.82, -.128], [.05, 1.82, -.128], .012, '#0a0608');
+  // nos braços e pernas o espelho é pelo meio do membro, para a veia colar na pele
+  const verso = ([x, y, z]) => { const c = Math.abs(x) > .25 && y < 1.25 ? .08 * (1.25 - y) / .39 : y < .6 ? .02 * y / .6 : 0; return [x, y, 2 * c - z]; };
+  const risco = pts => pts.slice(1).forEach((b, i) => veias.push([m.add(box([0, 0, 0], [1, 1, 1], '#e8ecf0', { emis: 1 })), pts[i], b]));
+  const veia = pts => { risco(pts); risco(pts.map(verso)); };
   [-1, 1].forEach(d => { veia([[0, 1.3, .13], [d * .09, 1.45, .125], [d * .06, 1.6, .1], [d * .04, 1.76, .06], [d * .09, 1.86, .12], [d * .05, 1.98, .12]]);
     veia([[d * .09, 1.45, .125], [d * .22, 1.56, .07], [d * .29, 1.36, .055], [d * .3, 1.2, .06], [d * .33, .92, .12]]);
     veia([[0, 1.3, .13], [d * .07, 1.14, .12], [d * .12, .86, .08], [d * .1, .66, .09], [d * .14, .34, .06]]); });
@@ -4905,7 +4911,7 @@ async function tranquiliza() {
   }
   await door(false); some(carol, p); climaCarol(false);
   if (S != jogo) return;
-  (S.banidos ||= []).push(j.def.id); S.xerife = { noite: S.night, nome: j.def.name }; S.carolJob = null;
+  (S.banidos ||= []).push(j.def.id); S.xerife = { noite: S.night, nome: j.def.name }; S.luto = { id: j.def.id, nome: j.def.name }; S.carolJob = null;
   S.money += 100; S.earned += 100; SFX.cash(); hud(); toast('💰 Carol deixou R$ 100.');
   cenaCarol = []; removeCust(); say(''); cam(HOME()); ev = null; S.wait = 4;
 }
@@ -4930,6 +4936,197 @@ async function xerifes(x) {
   ev = null; S.wait = 3; toast('👁 Os xerifes estão de olho em ti.', true);
 }
 const fimCarol = endNight; endNight = () => { S.carolJob = null; S.carolForca = null; fimCarol(); };
+// ===== polícia na janela: 10% por noite; se tu enxerga, eles entram na viatura e somem =====
+let policia = null;
+const fimPolicia = () => { if (policia) { clearInterval(policia.pisca); scene.kids = scene.kids.filter(n => !(policia.nos || []).includes(n)); } policia = null; };
+function viatura() {
+  const v = N({ p: [9.85, 0, -6.5] }), B = (p, s, c, e = .55) => v.add(box(p, s, c, { emis: e }));
+  B([0, .62, 0], [1, .5, 2.6], '#d8dce4'); B([0, .62, 0], [1.02, .2, 1.2], '#14161c', .4); B([0, 1.12, .2], [.94, .52, 1.3], '#c8ccd4');
+  [-.485, .485].forEach(x => { B([x, 1.15, -.1], [.02, .32, .52], '#1c2c44', .8); B([x, 1.15, .52], [.02, .32, .52], '#1c2c44', .8); });
+  [-.85, .85].forEach(z => [-.5, .5].forEach(x => v.add(cyl([x, .34, z], [.62, .16, .62], '#0a0a0c', { r: [0, 0, Math.PI / 2], emis: .5 }))));
+  [-.3, .3].forEach(x => { B([x, .66, -1.32], [.2, .14, .04], '#fff4b0', 1); B([x, .66, 1.32], [.2, .1, .04], '#c01818', 1); });
+  v.luzes = [-.24, .24].map(x => B([x, 1.47, .2], [.4, .16, .24], '#ff2020', 1));
+  return v;
+}
+function chegaPolicia() {
+  const P = policia, carro = scene.add(viatura());
+  P.homens = XERIFES.map((def, i) => { const p = figura(def); p.root.p = [8.6, 0, [-5.85, -6.75][i]]; p.root.r = [0, [-.86, -.7][i], 0]; p.head.r = [.06, 0, i ? -.1 : .1]; p.reach = 0; p.pose(); return p; });
+  P.carro = carro; P.nos = [carro, ...P.homens.map(p => p.root)]; let n = 0;
+  P.pisca = setInterval(() => { n++; carro.luzes.forEach((l, i) => l.color((n + i) % 2 ? '#ff2020' : '#2050ff')); }, 320);
+}
+async function fogePolicia() {
+  const P = policia, meu = () => policia === P;
+  await sleep(1.3); if (!meu()) return;
+  toast('👁 Os xerifes perceberam que tu viu.', true);
+  await Promise.all(P.homens.map(async (p, i) => {
+    await sleep(i * .25); await walk(p, [[9.25, 0, -6.1 - i * .8]], 1.5);
+    if (!meu()) return; SFX.shut(); some(p);
+  }));
+  if (!meu()) return;
+  await sleep(.5); SFX.growl();
+  const z0 = P.carro.p[2];
+  await tween(2.6, k => P.carro.p = [9.85, 0, z0 - 9 * k * k]);
+  if (meu()) fimPolicia();
+}
+const noitePolicia = startNight; startNight = (...a) => { fimPolicia(); const r = noitePolicia(...a); if (Math.random() < .1) policia = { min: 30 + Math.random() * 190 }; return r; };
+const limpaPolicia = cleanup; cleanup = () => { fimPolicia(); limpaPolicia(); };
+setInterval(() => { const P = policia; if (!P || phase != 'play' || pausado) return;
+  if (!P.nos) { if (S.min >= P.min && !encara?.p && cust?.def.id != 'velho' && !ev && !noShow()) chegaPolicia(); return; }
+  if (encara && !encara.p) encara.min = Math.max(encara.min, S.min + 15); // o Velho não divide a janela
+  if (P.visto || ev || !R.vp || $('#bench').className == 'on') return;
+  const [x, y] = project([8.6, 1.5, -6.2]); if (x < innerWidth * .08 || x > innerWidth * .92 || y < 0 || y > innerHeight) return;
+  P.visto = true; SFX.sting(); fogePolicia(); }, 200);
+
+// ===== a notícia: quem a Carol levou morreu =====
+const chegaLuto = arrive; arrive = async () => {
+  await chegaLuto();
+  const l = S.luto, c = cust;
+  // vem depois da visita dos xerifes (na última noite não há outra, então vem na mesma)
+  if (!l || !c?.ready || S.xerife && S.night < NIGHTS) return;
+  if (c.def.ee || c.def.minor || c.def.amanda || c.def.barter || ['carol', 'radio', 'truco', 'tecnico', 'velho', l.id].includes(c.def.id)) return;
+  S.luto = null;
+  c.speech += ` <i>Bah... tu soube? <b>${l.nome}</b> morreu. Acharam hoje. A família tá desolada, a mãe não para de chorar.</i>`;
+  say(c.speech, c.def.name); mainActions();
+};
+const fimLuto = endNight; endNight = () => { const l = S.night >= NIGHTS && S.luto; fimLuto(); if (l) { S.luto = null; toast(`📻 Rádio: ${l.nome} morreu. A família está desolada.`, true, 9000); } };
+
+// ===== o gatinho do Bridelas (só estética) =====
+const PELAGENS = {
+  preto: { nome: 'preto', base: '#1c1920', clara: '#2c2832', mancha: null, listra: null, olho: '#d8e838', orelha: '#8a4a58', nariz: '#4a3038', bigode: '#c8c8d0' },
+  branco: { nome: 'branco com amarelo', base: '#f0ece2', clara: '#fffdf6', mancha: '#e8a028', listra: '#c87c18', olho: '#58a8d8', orelha: '#f0a0a8', nariz: '#e87888', bigode: '#ffffff' },
+  cinza: { nome: 'cinza e bege', base: '#8c867c', clara: '#d8c4a0', mancha: '#c4a878', listra: '#4c463e', olho: '#e0b030', orelha: '#d89090', nariz: '#b86870', bigode: '#f4f0e4' }
+};
+function criaGato(cor) {
+  const C = PELAGENS[cor], g = N(), E = .42;
+  const bola = (pai, p, s, c, e = E) => pai.add(ball(p, s, c, { emis: e }));
+  const cubo = (pai, p, s, c, r = [0, 0, 0], e = E) => pai.add(box(p, s, c, { r, emis: e }));
+  // parte do corpo: um grupo esticado, com as manchas presas nele
+  const parte = manchas => { const n = g.add(N()); bola(n, [0, 0, 0], [1, 1, 1], C.base); manchas.forEach(([p, s, c]) => c && bola(n, p, s, c)); return n; };
+  const listras = xs => C.listra ? xs.map(z => [[0, .2, z], [.86, .66, .13], C.listra]) : [];
+  const peito = parte([[[0, -.08, .2], [.66, .74, .68], C.clara], ...listras([-.22])]);
+  const barriga = parte([[[0, -.18, .06], [.8, .7, .86], C.clara], [[.17, .2, -.1], [.62, .6, .56], C.mancha], ...listras([-.27, .02])]);
+  const anca = parte([[[-.18, .16, -.08], [.66, .68, .7], C.mancha], ...listras([.05, -.3])]);
+  const coxas = [-1, 1].map(d => parte(d > 0 ? [[[.1, .14, 0], [.82, .74, .7], C.mancha]] : listras([-.1])));
+  const sombra = g.add(N({ geo: GEO.cyl, p: [0, .004, 0], s: [.36, .002, .32], c: '#000000', alpha: .4, emis: 1 }));
+  // cabeça
+  const cab = g.add(N());
+  bola(cab, [0, 0, 0], [.176, .15, .145], C.base);
+  if (C.mancha) { bola(cab, [.036, .034, -.006], [.11, .092, .14], C.mancha); bola(cab, [-.05, .028, -.022], [.085, .085, .11], cor == 'cinza' ? C.listra : C.base); }
+  [-1, 1].forEach(d => {
+    bola(cab, [d * .048, -.027, .026], [.082, .064, .074], cor == 'preto' ? C.base : C.clara);
+    bola(cab, [d * .018, -.033, .064], [.042, .034, .032], C.clara);
+    // orelhas com miolo rosado e tufo na ponta
+    const o = cab.add(N({ p: [d * .056, .07, -.004], r: [-.06, d * .22, -d * .3] }));
+    o.add(N({ geo: GEO.cone, p: [0, .026, 0], s: [.072, .084, .044], c: d > 0 && C.mancha ? C.mancha : C.base, emis: E }));
+    o.add(N({ geo: GEO.cone, p: [0, .02, .014], s: [.042, .058, .022], c: C.orelha, emis: .55 }));
+    // bigodes e sobrancelhas
+    [-1, 0, 1].forEach(k => cab.add(box([0, 0, 0], [1, 1, 1], C.bigode, { emis: .8 })).bone([d * .028, -.031 + k * .007, .076], [d * .112, -.032 + k * .022, .058], .0017));
+  });
+  if (C.listra) [-.022, 0, .022].forEach((x, i) => cubo(cab, [x, .052, .057], [.008, .036 - Math.abs(i - 1) * .006, .012], C.listra, [-.6, 0, -x * 5]));
+  const abertos = [], fechados = [];
+  [-1, 1].forEach(d => {
+    const a = cab.add(N({ p: [d * .037, .01, .067], r: [0, d * .26, d * .12] })); abertos.push(a);
+    bola(a, [0, 0, -.002], [.044, .04, .014], '#0c0808', .5); bola(a, [0, 0, .002], [.037, .032, .013], C.olho, 1);
+    bola(a, [0, 0, .0085], [.011, .028, .005], '#050302', 1); bola(a, [.006, .007, .012], [.008, .008, .004], '#ffffff', 1);
+    const f = cab.add(N({ p: [d * .037, .006, .074], r: [0, d * .26, 0] })); fechados.push(f);
+    [-1, 0, 1].forEach(k => cubo(f, [k * .011, k ? .002 : -.002, 0], [.013, .0045, .005], cor == 'preto' ? '#6a6270' : '#2a1c14', [0, 0, k * .35]));
+  });
+  bola(cab, [0, -.014, .082], [.022, .015, .013], C.nariz, .7);
+  cubo(cab, [0, -.028, .08], [.003, .014, .003], '#2a1418');
+  [-1, 1].forEach(d => cubo(cab, [d * .007, -.038, .079], [.015, .003, .003], '#2a1418', [0, 0, -d * .35]));
+  const lingua = bola(cab, [0, -.05, .084], [.02, .012, .03], '#f06880', .85);
+  // coleira vermelha com guizo
+  const coleira = g.add(N());
+  coleira.add(cyl([0, 0, 0], [.118, .018, .112], '#c01c20', { emis: .55 })); bola(coleira, [0, -.018, .058], [.026, .026, .022], '#f0c030', .9); cubo(coleira, [0, -.024, .069], [.016, .003, .003], '#5a3a08');
+  // pernas: ombro → cotovelo → pata com três dedinhos
+  const tubo_ = (c, pai = g) => pai.add(cyl([0, 0, 0], [1, 1, 1], c, { emis: E }));
+  const pata = c => { const n = g.add(N()); bola(n, [0, 0, 0], [.056, .038, .068], c); [-1, 0, 1].forEach(k => bola(n, [k * .015, -.005, .029], [.02, .022, .022], c)); return n; };
+  const meia = cor == 'preto' ? C.base : C.clara;
+  const frente = [-1, 1].map(d => ({ a: tubo_(C.base), b: tubo_(cor == 'branco' && d > 0 ? C.mancha : C.base), j: bola(g, [0, 0, 0], [.048, .048, .048], C.base), p: pata(meia) }));
+  const tras = [-1, 1].map(() => pata(meia));
+  const rabo = [0, 1, 2, 3].map(i => ({ t: tubo_(i % 2 && C.listra ? C.listra : i > 1 && C.mancha ? C.mancha : C.base), j: bola(g, [0, 0, 0], [1, 1, 1], i == 3 && cor == 'branco' ? C.clara : i % 2 && C.listra ? C.listra : C.base) }));
+  // ----- poses -----
+  const SENTADO = {
+    peito: [[0, .162, .026], [.15, .2, .14]], barriga: [[0, .114, -.022], [.172, .186, .17]], anca: [[0, .088, -.066], [.2, .16, .19]],
+    coxas: [[[-.082, .072, -.032], [.092, .136, .165]], [[.082, .072, -.032], [.092, .136, .165]]],
+    cab: [[0, .312, .07], [0, 0, 0]], col: [[0, .242, .055], [.22, 0, 0]],
+    fr: [[[-.046, .17, .068], [-.05, .09, .09], [-.048, .02, .105]], [[.046, .17, .068], [.05, .09, .09], [.048, .02, .105]]],
+    tr: [[-.108, .019, .052], [.108, .019, .052]], rabo: [[0, .06, -.15], [.12, .03, -.13], [.17, .024, -.03], [.15, .022, .07], [.07, .022, .13]]
+  };
+  const com = o => ({ ...SENTADO, ...o });
+  const POSES = {
+    sentado: SENTADO,
+    lambendo: com({ cab: [[.008, .284, .098], [.42, .1, -.12]], col: [[0, .232, .064], [.42, 0, 0]],
+      fr: [SENTADO.fr[0], [[.052, .17, .07], [.09, .13, .15], [.026, .214, .18]]] }),
+    pao: { peito: [[0, .096, .052], [.185, .168, .175]], barriga: [[0, .102, -.022], [.224, .19, .2]], anca: [[0, .092, -.1], [.222, .17, .18]],
+      coxas: [[[-.082, .06, -.072], [.09, .11, .17]], [[.082, .06, -.072], [.09, .11, .17]]],
+      cab: [[0, .208, .128], [.04, 0, 0]], col: [[0, .146, .104], [.5, 0, 0]],
+      fr: [[[-.05, .08, .09], [-.088, .026, .1], [-.032, .021, .158]], [[.05, .08, .09], [.088, .026, .1], [.032, .021, .158]]],
+      tr: [[-.1, .018, -.05], [.1, .018, -.05]], rabo: [[0, .05, -.18], [.11, .028, -.15], [.14, .026, -.05], [.14, .025, .05], [.1, .024, .11]] },
+    dormindo: { peito: [[.06, .082, 0], [.185, .158, .17]], barriga: [[-.034, .09, -.024], [.21, .176, .2]], anca: [[-.114, .082, -.006], [.19, .156, .18]],
+      coxas: [[[-.13, .055, .05], [.11, .1, .11]], [[-.07, .05, .06], [.1, .086, .1]]],
+      cab: [[.13, .098, .095], [.05, .02, -.3]], col: [[.092, .09, .056], [0, 0, -1.1]],
+      fr: [[[.06, .07, .05], [.08, .03, .11], [.135, .019, .13]], [[.07, .08, .03], [.12, .03, .08], [.175, .019, .11]]],
+      tr: [[-.075, .018, .11], [-.02, .018, .1]], rabo: [[-.19, .06, -.02], [-.2, .028, .09], [-.09, .024, .15], [.03, .024, .165], [.12, .026, .16]] }
+  };
+  const mistura = (a, b, k) => typeof a == 'number' ? a + (b - a) * k : Array.isArray(a) ? a.map((v, i) => mistura(v, b[i], k)) : Object.fromEntries(Object.keys(a).map(n => [n, mistura(a[n], b[n], k)]));
+  let de = POSES.sentado, atual = de, alvo = 'sentado', k = 1, resta = 5, t = 0, pisca = 3, ultimo = 'dormindo';
+  const vai = nome => { de = atual; alvo = nome; k = 0; resta = { sentado: 6, lambendo: 5, pao: 11, dormindo: 14 }[nome]; };
+  const anima = dt => {
+    t += dt; resta -= dt; k = Math.min(1, k + dt / 1.1);
+    if (resta <= 0) { // sentado → se lambe → deita (alternando as duas posições)
+      if (alvo == 'sentado') vai('lambendo');
+      else if (alvo == 'lambendo') { ultimo = ultimo == 'pao' ? 'dormindo' : 'pao'; vai(ultimo); }
+      else vai('sentado');
+    }
+    atual = mistura(de, POSES[alvo], suave(k));
+    const P = atual, lambe = alvo == 'lambendo' && k >= 1 ? Math.max(0, Math.sin(t * 7)) : 0, dorme = alvo == 'dormindo' && k > .6, ar = 1 + Math.sin(t * (dorme ? 1.7 : 2.6)) * (dorme ? .045 : .022);
+    const poe = (n, [p, s], r = 1) => { n.p = p; n.s = [s[0], s[1] * r, s[2]]; };
+    poe(peito, P.peito, ar); poe(barriga, P.barriga, ar); poe(anca, P.anca); coxas.forEach((c, i) => poe(c, P.coxas[i]));
+    cab.p = [P.cab[0][0], P.cab[0][1] - lambe * .014 + (ar - 1) * .12, P.cab[0][2]];
+    cab.r = [P.cab[1][0] + lambe * .16, P.cab[1][1] + (alvo == 'sentado' ? Math.sin(t * .6) * .35 * k : 0), P.cab[1][2]];
+    coleira.p = P.col[0]; coleira.r = P.col[1];
+    frente.forEach((f, i) => { const [a, b, c] = P.fr[i]; f.a.bone(a, b, .052); f.b.bone(b, c, .042); f.j.p = b; f.p.p = c;
+      f.p.r = [i == 1 && alvo == 'lambendo' ? -1.25 * suave(k) : 0, 0, 0]; });
+    tras.forEach((p, i) => p.p = P.tr[i]);
+    rabo.forEach((r, i) => { const onda = j => { const q = P.rabo[j], v = dorme ? 0 : Math.sin(t * 2 - j * .9) * .007 * j * j / 2; return [q[0] + v, q[1] + (j == 4 && !dorme ? Math.max(0, Math.sin(t * 1.4)) * .02 : 0), q[2]]; };
+      const b = onda(i + 1), th = .054 - i * .006; r.t.bone(onda(i), b, th); r.j.p = b; r.j.s = [th, th, th]; });
+    pisca -= dt; if (pisca < -.14) pisca = rnd(2, 6);
+    const olhoFechado = dorme || pisca < 0 || (alvo == 'lambendo' && k >= 1) || (alvo == 'pao' && Math.sin(t * .8) > .7);
+    abertos.forEach(a => a.visible = !olhoFechado); fechados.forEach(f => f.visible = olhoFechado);
+    lingua.visible = lambe > .25;
+  };
+  anima(0);
+  return { n: g, cor, anima, vai: nome => { vai(nome); resta = 1e9; k = 0; } };
+}
+let gatoBar = null, gatoLoja = null;
+const sorteiaGato = () => pick(Object.keys(PELAGENS));
+function miau() { [0, .5].forEach(a => { tone(620, .18, { type: 'triangle', to: 900, at: a, v: .09, a: .04 }); tone(900, .28, { type: 'triangle', to: 520, at: a + .16, v: .08 }); }); }
+const tiqueGato = benchTick; benchTick = dt => {
+  tiqueGato(dt);
+  if (S?.gato && gatoBar?.cor != S.gato) {
+    if (gatoBar) drop(gatoBar.n);
+    gatoBar = criaGato(S.gato); gatoBar.n.p = [-.36, 1.145, .9]; gatoBar.n.r = [0, .3, 0]; scene.add(gatoBar.n);
+  }
+  if (gatoBar) { gatoBar.n.visible = !!S?.gato && !cust?.inspecting; if (S?.gato) gatoBar.anima(dt); }
+  if (gatoLoja?.n.visible) gatoLoja.anima(dt);
+};
+// depois da noite 2, o Bridelas oferece o gato na loja dele
+const lojaGato = shop; shop = function () {
+  lojaGato();
+  if (S.night < 2 || S.gato || S.gatoVisto) { if (gatoLoja) gatoLoja.n.visible = false; return; }
+  const cor = S.gatoCor ||= sorteiaGato();
+  if (gatoLoja?.cor != cor) {
+    if (gatoLoja) loja.g.kids = loja.g.kids.filter(n => n != gatoLoja.n);
+    gatoLoja = criaGato(cor); gatoLoja.n.p = [.62, 1.127, 1.02]; gatoLoja.n.r = [0, -.3, 0]; loja.g.add(gatoLoja.n);
+  }
+  if (!gatoLoja.n.visible || !S.gatoFalou) { S.gatoFalou = true; miau(); }
+  gatoLoja.n.visible = true;
+  falaLoja(`Bah, meu bom, achei um gatinho na rua. Um <b>${PELAGENS[cor].nome}</b>, miando no modo sorrateiro. Tu quer adotar?`);
+  const responde = sim => { S.gatoVisto = true; if (sim) { S.gato = cor; miau(); } shop(); falaLoja(sim ? 'Brabo! Ele vai ficar em cima do teu balcão. Cuida bem dele, meu bom.' : 'Tranquilo, meu bom. Fico eu com o bichano.'); };
+  actions([['🐈 Adotar o gato', () => responde(true), 'go'], ['Agora não', () => responde(false), 'no']]);
+};
+
 // ===== desenhos do jogo no lugar dos emojis =====
 { const O = '#e89830', V = '#4a9a4a', R = '#c83828', C = '#f4e6c4', A = '#5a8ac0', M = '#8a5226';
   const p = (d, f = 'none') => `<path d="${d}" fill="${f}"/>`, c = (x, y, r, f = 'none') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`, q = (x, y, w, h, f) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${f}"/>`;
