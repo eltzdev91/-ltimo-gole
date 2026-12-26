@@ -16,7 +16,7 @@ html,body{height:100%;overflow:hidden;background:#07050a;color:#f4e6c4;font:15px
 #hud{position:fixed;top:max(8px,env(safe-area-inset-top));left:8px;right:8px;display:none;gap:6px;pointer-events:none;z-index:3}
 .box{background:#160c06d9;border:2px solid #8a5a2a;padding:4px 9px;display:flex;flex-direction:column;justify-content:center}
 .box b{font:bold 20px monospace;color:#ffd860}.box small{font-size:11px}.right{margin-left:auto;text-align:right}
-#bottom{position:fixed;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));z-index:3;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+#bottom{position:fixed;left:8px;right:8px;bottom:max(2px,calc(env(safe-area-inset-bottom) - 20px));z-index:3;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
 #say{display:none;max-width:560px;background:#f4e6c4;color:#2a1608;border:3px solid #5a3418;padding:8px 12px;box-shadow:0 4px 0 #0008}
 #say{max-height:45vh;overflow-y:auto;pointer-events:auto}#say b.who{display:block;color:#8a1c0c}#say i{color:inherit;font-style:normal}
 #actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;pointer-events:auto;max-width:640px}
@@ -634,19 +634,19 @@ function buildBar() {
     DRINKS.forEach((d, i) => { g.font = 'bold 11px sans-serif'; g.fillText(d.n, 6, 38 + i * 20); g.font = '9px sans-serif'; g.fillText(d.i.map(k => ING[k].n.replace('Licor de ', '')).join('+'), 8, 48 + i * 20); });
   }))));
   // balcão do atendente
-  bar.add(box([0, .48, .95], [3.8, .96, .45], '#ffffff', { tex: woodFino('#5c3216', { w: 1024, n: 12, vert: true, emendas: 0 }), geo: GEO.tabua }));
+  bar.add(box([0, .53, .95], [3.8, 1.06, .45], '#ffffff', { tex: woodFino('#5c3216', { w: 1024, n: 12, vert: true, emendas: 0 }), geo: GEO.tabua }));
   bar.add(box([0, 1.0, .93], [4, .09, .62], '#ffffff', { tex: woodFino('#8c5326', { w: 1024, n: 3, emendas: 2 }), geo: GEO.tabua }));
   { const borda = woodFino('#6a3612', { w: 1024, h: 64, n: 1, emendas: 0 });
     [.62, 1.24].forEach(z => bar.add(cyl([0, 1.0, z], [.1, 4, .1], '#ffffff', { tex: borda, r: [0, 0, Math.PI / 2], emis: .15 })));
     // lado do atendente: almofadas e rodapé
     const alm = woodFino('#6e3d1a', { n: 3, vert: true, emendas: 0 }), friso = woodFino('#3e200c', { w: 256, h: 32, n: 1, emendas: 0 });
     for (let x = -1.52; x <= 1.53; x += .76) { bar.add(box([x, .52, 1.182], [.66, .68, .02], '#ffffff', { tex: friso }), box([x, .52, 1.196], [.56, .58, .02], '#ffffff', { tex: alm })); }
-    bar.add(box([0, .09, 1.19], [3.82, .14, .04], '#ffffff', { tex: friso }), box([0, .93, 1.19], [3.82, .06, .05], '#ffffff', { tex: friso })); }
+    bar.add(box([0, .09, 1.19], [3.82, .14, .04], '#ffffff', { tex: friso }), box([0, 1.03, 1.19], [3.82, .06, .05], '#ffffff', { tex: friso })); }
   // caixa registradora e itens
-  const cx = W.caixa = bar.add(N({ p: [.95, 1.05, .9], r: [0, -.3, 0] }));
+  const cx = W.caixa = bar.add(N({ p: [.7, 1.05, .86], r: [0, -.3, 0] }));
   cx.add(box([0, .08, 0], [.36, .16, .28], '#707888')); cx.add(box([0, .2, -.06], [.3, .12, .12], '#505868')); cx.add(quad([0, .22, .01], [.2, .07, 1], label('R$', { bg: '#102010', fg: '#60ff60' }), { emis: 1 }));
   for (let i = 0; i < 6; i++) cx.add(box([-.09 + (i % 3) * .09, .17, .03 + (i / 3 | 0) * .07], [.05, .025, .04], '#e0e0e0'));
-  const cuia = W.cuia = bar.add(N({ p: [-.95, 1.05, .9] }));
+  const cuia = W.cuia = bar.add(N({ p: [-.72, 1.05, .88] }));
   const prata = '#d8dce6', ouro = '#e0b040', couro = '#4a2410';
   const aro = (y, d, h, c, e = .35) => cuia.add(cyl([0, y, 0], [d, h, d], c, { emis: e }));
   // pé de prata, porongo bojudo, cinta de couro e bocal lavrado
@@ -660,7 +660,7 @@ function buildBar() {
   cuia.add(cyl([.052, .27, 0], [.016, .17, .016], prata, { r: [0, 0, -.42], emis: .45 }), ball([.072, .315, 0], [.028, .02, .028], ouro, { emis: .5 }), cyl([.101, .357, 0], [.019, .045, .019], ouro, { r: [0, 0, -.75], emis: .5 }));
   W.vapor = [0, 1, 2, 3].map(() => cuia.add(ball([0, .25, 0], [.02, .02, .02], '#ffffff', { alpha: .18, emis: 1 })));
   // térmica ao lado
-  const termica = bar.add(N({ p: [-1.3, 1.045, .86] }));
+  const termica = bar.add(N({ p: [-.54, 1.045, .86] }));
   termica.add(cyl([0, .16, 0], [.13, .32, .13], '#1c5a3a', { emis: .15 }), cyl([0, .03, 0], [.138, .04, .138], prata, { emis: .3 }), cyl([0, .29, 0], [.138, .035, .138], prata, { emis: .3 }), cyl([0, .345, 0], [.09, .06, .09], '#202024'), box([.083, .19, 0], [.022, .17, .03], '#202024'), box([.066, .27, 0], [.05, .022, .03], '#202024'), box([.066, .11, 0], [.05, .022, .03], '#202024'));
   // armas
   const tela = (w, h, fn) => texFrom(canvas(w, h, fn), true);
@@ -998,8 +998,8 @@ class Person {
       const bola = liso(GEO.lisa, b.shirt, sh, [om, om, om]); bola.ombro = 1;
       const e = b.strong ? .205 : .106, cot = liso(GEO.lisa, b.shirt, [0, 0, 0], [e, e, e]);
       let n = extra == i ? 5 : 4; if (lost == i) n = 3;
-      const hand = body.add(N({ s: [.68, .72, .7] })), { palma } = fazerMao(hand, f.s, n, d);
-      return { d, up, lo, punho, cot, hand, palma, sh, base, trap, bola, om };
+      const hand = body.add(N({ s: [.68, .72, .7] })), { palma, dedos, pol } = fazerMao(hand, f.s, n, d);
+      return { d, up, lo, punho, cot, hand, palma, dedos, pol, sh, base, trap, bola, om };
     });
     this.sombra = root.add(N({ geo: GEO.cyl, p: [0, .012, 0], s: [.75, .004, .55], c: '#000000', alpha: .45, emis: 1 }));
     this.reach = 0; this.pose();
@@ -1013,7 +1013,7 @@ class Person {
       const out = this.def.body.strong ? .12 : 0;
       // cada mão sai um pouco depois da outra e faz um arco por cima do balcão
       const u = Math.max(0, Math.min(1, (t - (a.d > 0 ? .1 : 0)) / .9)), m = suave(u), voo = Math.sin(Math.PI * m);
-      const P0 = [a.d * (.35 + out), .74 + Math.abs(sw) * .2, sw], P1 = [a.d * (.45 + out), 1.42, .1], P2 = [a.d * (this.handX || .2), 1.075 / k, .47];
+      const P0 = [a.d * (.35 + out), .74 + Math.abs(sw) * .2, sw], P1 = [a.d * (.45 + out), 1.42, .1], P2 = [a.d * (this.handX || .2), 1.175 / k, .47];
       const hand = P0.map((v, i) => (1 - m) * (1 - m) * v + 2 * m * (1 - m) * P1[i] + m * m * P2[i]);
       // o ombro acompanha o braço
       const S = [a.sh[0], a.sh[1] + voo * .04 + m * .008 + Math.abs(sw) * .03, a.sh[2] + m * .035 + sw * .08];
@@ -1028,8 +1028,11 @@ class Person {
       if (G && a.d > 0) { // braço direito indo até o copo
         const m = (v, w) => v.map((x, i) => x + (w[i] - x) * G.k), h = m(hand, G.h), c = m(elbow, G.e);
         a.up.bone(S, c, out ? .2 : .1); a.lo.bone(c, h, out ? .17 : .13); a.punho.bone(c, c.map((v, i) => v + (h[i] - v) * .24), out ? .18 : .135);
-        a.cot.p = c; a.hand.p = h; a.hand.r = [a.hand.r[0] * (1 - G.k), 0, 0];
+        a.cot.p = c; a.hand.p = h; a.hand.r = [a.hand.r[0] * (1 - G.k) + (G.giro || 0), 0, -Math.PI / 2 * G.k]; // palma de lado, encostada no copo
       }
+      const fecha = G && a.d > 0 ? G.k : 0; // dedos e polegar abraçam o copo
+      a.dedos.forEach(f => { f.dedo.r = [.7 * fecha, f.ry * (1 - fecha), 0]; f.ponta.r = [f.rx + .75 * fecha, 0, 0]; });
+      a.pol.r = [.9 * fecha, -a.d * (.75 - .45 * fecha), 0];
       const Q = this.gesto;
       if (Q && a.d < 0) {
         const m = (v, w) => v.map((x, i) => x + (w[i] - x) * Q.k), h = m(hand, Q.h), c = m(elbow, Q.e);
@@ -1063,7 +1066,7 @@ function mask(sad) {
 // Skinny Pete: sempre humanoide, com veias brancas pelo corpo
 function monstroPete() {
   const m = N(), K = '#2a2026', veias = [];
-  const osso = (a, b, th, c = K) => m.add(box([0, 0, 0], [1, 1, 1], c, { emis: 1 })).bone(a, b, th);
+  const ossos = [], osso = (a, b, th, c = K) => ossos.push([m.add(box([0, 0, 0], [1, 1, 1], c, { emis: 1 })), a, b, th]);
   m.add(ball([0, 1.35, 0], [.4, .68, .24], K, { emis: 1 }), ball([0, 1.88, 0], [.28, .34, .26], K, { emis: 1 }), ball([0, 2.03, -.01], [.29, .15, .27], '#1c3a24', { emis: 1 }));
   osso([0, 1.62, 0], [0, 1.76, 0], .09);
   [-1, 1].forEach(d => { osso([d * .19, 1.6, 0], [d * .3, 1.25, 0], .09); osso([d * .3, 1.25, 0], [d * .32, .86, .08], .07); m.add(ball([d * .32, .83, .08], [.09, .12, .07], K, { emis: 1 }));
@@ -1074,8 +1077,20 @@ function monstroPete() {
   [-1, 1].forEach(d => { veia([[0, 1.3, .13], [d * .09, 1.45, .125], [d * .06, 1.6, .1], [d * .04, 1.76, .06], [d * .09, 1.86, .12], [d * .05, 1.98, .12]]);
     veia([[d * .09, 1.45, .125], [d * .22, 1.56, .07], [d * .29, 1.36, .055], [d * .3, 1.2, .06], [d * .33, .92, .12]]);
     veia([[0, 1.3, .13], [d * .07, 1.14, .12], [d * .12, .86, .08], [d * .1, .66, .09], [d * .14, .34, .06]]); });
-  m.anim = t => { const g = .008 + Math.max(0, Math.sin(t * 4)) * .005; veias.forEach(([v, a, b]) => v.bone(a, b, g)); };
+  m.masks = [[0, 1.89, .29, .85], [-.27, 1.52, .2, .6], [.27, 1.52, .2, .6]].map(([x, y, z, e], i) => { const k = mask(i); k.p = [x, y, z]; k.s = [e, e, e]; return m.add(k); });
+  // passada: pernas alternam com joelho erguido, braços compridos vão ao contrário
+  m.f = 0; m.k = 0;
+  const dobra = ([x, y, z]) => { const l = Math.sign(x), s = Math.sin(m.f) * l * m.k;
+    if (y < 1.1 && Math.abs(x) > .03) { const q = 1.1 - y; return [x, y + Math.max(0, Math.cos(m.f) * l) * m.k * .18 * q, z + s * .38 * q]; }
+    return Math.abs(x) > .2 && y < 1.6 ? [x, y, z - s * .42 * (1.6 - y)] : [x, y, z]; };
+  m.anim = t => { const g = .008 + Math.max(0, Math.sin(t * 4)) * .005; ossos.forEach(([n, a, b, th]) => n.bone(dobra(a), dobra(b), th)); veias.forEach(([v, a, b]) => v.bone(dobra(a), dobra(b), g)); };
   m.anim(0); return m;
+}
+async function andaPete(m, ate, t) {
+  const [x, , z] = m.p, dx = ate[0] - x, dz = ate[1] - z, giro = Math.atan2(dx, dz); let passo = 0;
+  await tween(t, k => { const f = k * t * 6.5, e = Math.min(1, k * 6, (1 - k) * 6);
+    m.f = f; m.k = e; m.p = [x + dx * k + Math.sin(f) * .05 * e, Math.abs(Math.cos(f)) * .07 * e, z + dz * k]; m.r = [.12 * e, giro, Math.sin(f) * .08 * e]; m.anim(f / 2);
+    if ((f / Math.PI | 0) != passo) { passo = f / Math.PI | 0; SFX.step(); } });
 }
 function makeMonster(kind) {
   if (kind == 'pete') return monstroPete();
@@ -1433,7 +1448,7 @@ const flat = (x, z, w, d, c, y = .012, o = {}) => box([x, y, z], [w, .006, d], c
 const sign = (p, s, text, o) => quad(p, [s[0], s[1], 1], label(text, o), { emis: 1 });
 const THEMES = {
   apagao(g) {
-    const velas = [[-.55, 1.05, .9], [1.5, 1.0, -4.4]].map(([x, y, z]) => { if (z < 0) [x, , z] = W.pool.p; g.add(cyl([x, y + .1, z], [.07, .2, .07], '#f0ead0', { emis: .5 })); return { p: [x, y + .26, z], f: g.add(ball([x, y + .26, z], [.045, .09, .045], '#ffc040', { emis: 1 })) }; });
+    const velas = [[-.34, 1.15, .9], [1.5, 1.0, -4.4]].map(([x, y, z]) => { if (z < 0) [x, , z] = W.pool.p; g.add(cyl([x, y + .1, z], [.07, .2, .07], '#f0ead0', { emis: .5 })); return { p: [x, y + .26, z], f: g.add(ball([x, y + .26, z], [.045, .09, .045], '#ffc040', { emis: 1 })) }; });
     return { say: '', amb: .07, fog: [.01, .005, 0], lights: t => velas.map((v, i) => { const k = 1 + Math.sin(t * 13 + i * 2) * .1; return [v.p[0], v.p[1] + .15, v.p[2] + .15, 1.1 * k, .65 * k, .25 * k]; }).concat([[0, -9, 0, 0, 0, 0]]), anim: t => velas.forEach((v, i) => v.f.s = [.045, .09 + Math.sin(t * 15 + i) * .015, .045]) };
   },
   tecnico(g) { // o boteco vira campo de futebol
@@ -1489,7 +1504,7 @@ const THEMES = {
     for (let z = -7.4; z <= 1.5; z += .3) { curtain(-5.85, z, Math.PI / 2); curtain(5.85, z, Math.PI / 2); }
     g.add(N({ geo: GEO.cone, p: [0, 2.1, 0], s: [1.9, 3.2, 1.9], c: '#fff0c0', alpha: .12, emis: 1 }));
     g.add(sign([.15, 2.75, -7.55], [2.2, .5], 'SORAYA AO VIVO', { w: 256, h: 56, bg: '#300010', fg: '#ffd860', size: 28 }));
-    g.add(cyl([.62, 1.2, .72], [.02, .32, .02], '#c8c8d0', { emis: .4 })); g.add(ball([.62, 1.39, .72], [.09, .11, .09], '#d8d8e0', { emis: .5 }));
+    g.add(cyl([.62, 1.3, .72], [.02, .32, .02], '#c8c8d0', { emis: .4 })); g.add(ball([.62, 1.49, .72], [.09, .11, .09], '#d8d8e0', { emis: .5 }));
     const notes = []; for (let i = 0; i < 12; i++) { const n = g.add(N()); n.add(ball([0, 0, 0], [.15, .11, .06], '#ffd860', { emis: 1 })); n.add(box([.065, .15, 0], [.022, .3, .022], '#ffd860', { emis: 1 })); n.add(box([.12, .27, 0], [.12, .05, .022], '#ffd860', { emis: 1 })); n.o = [(i % 2 ? 1 : -1) * rnd(.8, 3.6), rnd(0, 3), rnd(-6, -.6)]; notes.push(n); }
     return { say: 'Cortinas, holofote... é o show da Soraya!', sfx: 'diva', amb: .2, fog: [.07, 0, .04], lights: () => [[0, 2.8, .8, 2.3, 1.7, 1.4], [-3, 3, -4, 1.4, .2, .8], [3, 2.5, -5, 1.4, .2, .8]],
       anim: t => notes.forEach((n, i) => { n.p = [n.o[0] + Math.sin(t * 2 + i) * .25, (n.o[1] + t * .45) % 3, n.o[2]]; n.r = [0, 0, Math.sin(t * 3 + i) * .3]; }) };
@@ -1510,7 +1525,7 @@ const THEMES = {
     const tb = g.add(N({ p: [-2.1, 0, -2.6] })); tb.add(cyl([0, .8, 0], [1.3, .08, 1.3], '#1c7a3a', { emis: .25 })); tb.add(cyl([0, .4, 0], [.16, .8, .16], '#4a2a12'));
     const card = txt => label(txt, { w: 48, h: 72, bg: '#fffaf0', fg: /[♥♦]/.test(txt) ? '#c01010' : '#101010', size: 22 });
     const deco = ['A\n♠', '7\n♦', '3\n♣', '7\n♠'].map((c, i) => tb.add(quad([-.33 + i * .22, .85, .1 * (i % 2)], [.2, .3, 1], card(c), { r: [-Math.PI / 2, i * .4 - .6, 0], emis: .8 })));
-    const flames = []; [[-2.5, .86, -2.9], [-1.7, .86, -2.9], [-1.55, 1.07, .9], [1.45, 1.05, .9]].forEach(([x, y, z]) => { g.add(cyl([x, y + .09, z], [.07, .2, .07], '#f0ead0', { emis: .4 })); flames.push(g.add(N({ geo: GEO.cone, p: [x, y + .25, z], s: [.07, .14, .07], c: '#ffc030', emis: 1 }))); });
+    const flames = []; [[-2.5, .86, -2.9], [-1.7, .86, -2.9], [-1.55, 1.17, .9], [1.45, 1.15, .9]].forEach(([x, y, z]) => { g.add(cyl([x, y + .09, z], [.07, .2, .07], '#f0ead0', { emis: .4 })); flames.push(g.add(N({ geo: GEO.cone, p: [x, y + .25, z], s: [.07, .14, .07], c: '#ffc030', emis: 1 }))); });
     const flag = g.add(N({ p: [0, 2.72, -7.7] })); [['#70b8f0', .26], ['#ffffff', 0], ['#70b8f0', -.26]].forEach(([c, y]) => flag.add(box([0, y, 0], [2.1, .26, .03], c, { emis: .6 }))); flag.add(ball([0, 0, .03], [.2, .2, .03], '#f0b818', { emis: 1 }));
     const fly = ['A\n♥', 'K\n♣', 'Q\n♦', 'J\n♠', '4\n♣', '7\n♥', '2\n♦', '3\n♠'].map(c => g.add(quad([0, 0, 0], [.26, .38, 1], card(c), { emis: .9 })));
     return { deco: [...deco, ...fly], say: '¡Truco! O bar virou mesa de campeonato.', sfx: 'guitar', amb: .22, fog: [.07, .03, 0], lights: t => { const f = 1 + Math.sin(t * 17) * .08 + Math.sin(t * 7) * .06; return [[0, 1.8, 1, 1.8 * f, 1.1 * f, .5], [-1.6, 1.6, -2.6, 1.8 * f, 1 * f, .3], [3, 2.5, -5, 1 * f, .5, .2]]; },
@@ -1740,7 +1755,7 @@ async function gesto(p, h, e, durante) {
 async function mexePorta(p, abrir) {
   const volta = p.root.r[1];
   await virar(p, Math.atan2(-1.9 - p.root.p[0], -7.86 - p.root.p[2]) + (p.def.ee == 'pastoreio' ? Math.PI : 0), .28);
-  await gesto(p, [-.2, 1.12, .58], [-.36, 1.14, .24], () => Promise.all([door(abrir), tween(.6, k => { p.body.r = [Math.sin(k * Math.PI) * (abrir ? -.12 : .2), 0, 0]; })]));
+  await gesto(p, [-.2, 1.22, .58], [-.36, 1.14, .24], () => Promise.all([door(abrir), tween(.6, k => { p.body.r = [Math.sin(k * Math.PI) * (abrir ? -.12 : .2), 0, 0]; })]));
   p.body.r = [0, 0, 0];
   return volta;
 }
@@ -1756,7 +1771,7 @@ async function fechaPorFora(p) {
 // coça a cabeça ou a outra mão enquanto espera
 async function cocar(c) {
   const p = c.person, k = p.body.s[1], cabeca = Math.random() < .5;
-  const h0 = cabeca ? [-.2, 1.84, .12] : [.14, 1.075 / k + .08, .49], e = cabeca ? [-.52, 1.46, .1] : [-.2, 1.13, .3];
+  const h0 = cabeca ? [-.2, 1.84, .12] : [.14, 1.175 / k + .08, .49], e = cabeca ? [-.52, 1.46, .1] : [-.2, 1.23, .3];
   const Q = p.gesto = { k: 0, h: [...h0], e };
   const livre = () => cust == c && c.ready && !c.busy && p.gesto == Q;
   await tween(2.6, t => {
@@ -1813,7 +1828,7 @@ async function peloForro(p) {
   p.root.p = [...fim]; p.sombra.s = sombra; SFX.thump(); treme(60);
 }
 async function arrive() {
-  if (S.min >= 300) return;
+  if (S.min >= FIM()) return;
   if (noShow()) return showArrive();
   if (S.night >= 3 && S.bites >= 2 && !S.masks) return threeMasks();
   if (!S.queue.length) S.queue = filaLigada(makeRegulars());
@@ -2375,13 +2390,14 @@ const BOCA_Y = 1.555, BOCA_Z = .2; // ponta do canudo, na altura da boca
 // o cliente estica o braço, pega o copo e bebe na hora ou leva embora
 async function pegaCopo(p, g, bebe) {
   const k = p.body.s[1], r = p.root.p;
-  const mesa = [(g.p[0] - r[0]) / k + .06, 1.13 / k, (g.p[2] - r[2]) / k], boca = [.07, 1.53, .33], peito = [.27, 1.17, .34];
+  const lado = (g.raio || .06) + .022, meio = g.meio || .07;
+  const mesa = [(g.p[0] - r[0] + lado) / k, (g.p[1] + meio) / k, (g.p[2] - r[2] - .055) / k], boca = [.07, 1.53, .3], peito = [.27, 1.17, .34];
   const G = p.grab = { k: 0, h: mesa, e: [.4, 1.1, .2] };
   await tween(.45, t => { G.k = t * t * (3 - 2 * t); p.pose(); p.body.r = [.08 * G.k, 0, 0]; });
   SFX.thump();
   // o copo passa a ser da mão dele
   scene.kids = scene.kids.filter(n => n != g); p.root.add(g); g.s = [1, 1, 1]; g.r = [0, 0, 0];
-  const segue = () => { g.p = [G.h[0] * k - .06, G.h[1] * k - .08, G.h[2] * k + .02]; };
+  const segue = () => { const a = g.r[0]; G.giro = a; g.p = [G.h[0] * k - lado, G.h[1] * k - meio * Math.cos(a), G.h[2] * k + .055 - meio * Math.sin(a)]; p.pose(); };
   segue();
   const leva = (h, e, dur, extra) => { const h0 = G.h, e0 = G.e; return tween(dur, t => { const u = t * t * (3 - 2 * t); G.h = h0.map((v, i) => v + (h[i] - v) * u); G.e = e0.map((v, i) => v + (e[i] - v) * u); p.pose(); segue(); extra?.(u); }); };
   if (!bebe) return leva(peito, [.42, 1.08, .06], .5, u => p.body.r = [.08 * (1 - u), 0, 0]);
@@ -2389,7 +2405,7 @@ async function pegaCopo(p, g, bebe) {
   const liquidos = g.kids.filter(n => n.liq).map(n => ({ n, y: n.p[1], h: n.s[1] })), gelos = g.kids.filter(n => n.gelo).map(n => ({ n, y: n.p[1] }));
   const baixa = resto => { const f = g.fundo || .03; liquidos.forEach(l => { l.n.s = [l.n.s[0], Math.max(.001, l.h * resto), l.n.s[2]]; l.n.p = [l.n.p[0], f + (l.y - f) * resto, l.n.p[2]]; }); gelos.forEach(c => c.n.p = [c.n.p[0], f + .018 + (c.y - f - .018) * resto, c.n.p[2]]); };
   if (g.canudo) { // bebe pelo canudo: o copo fica em pé, logo abaixo da boca
-    const M = [0, BOCA_Y * k, BOCA_Z], c = g.canudo, mao = [(M[0] - c[0] + .06) / k, (M[1] - c[1] + .08) / k, (M[2] - c[2] - .02) / k];
+    const M = [0, BOCA_Y * k, BOCA_Z], c = g.canudo, mao = [(M[0] - c[0] + lado) / k, (M[1] - c[1] + meio) / k, (M[2] - c[2] - .055) / k];
     await leva(mao, [.45, 1.2, .2], .6, u => { p.body.r = [.08 * (1 - u), 0, 0]; p.head.r = [.1 * u, 0, 0]; });
     const gota = g.add(ball([0, 0, 0], [.028, .028, .028], '#ffd0a0', { emis: 1 }));
     gota.col = liquidos[0]?.n.col || gota.col;
@@ -2409,11 +2425,11 @@ async function pegaCopo(p, g, bebe) {
     SFX.gole();
     await tween(.34, t => {
       const u = Math.sin(t * Math.PI), inc = .45 + .55 * u;
-      p.head.r = [-.42 * forca * inc, 0, 0]; p.body.r = [-.07 * forca * u, 0, 0]; g.r = [-1 * forca * inc, 0, 0];
+      p.head.r = [-.42 * forca * inc, 0, 0]; p.body.r = [-.07 * forca * u, 0, 0]; g.r = [-1 * forca * inc, 0, 0]; segue();
       baixa(1 - (gole + t) / 3);
     });
   }
-  await tween(.3, t => { p.head.r = [-.42 * .45 * (1 - t), 0, 0]; g.r = [-.45 * (1 - t), 0, 0]; });
+  await tween(.3, t => { p.head.r = [-.42 * .45 * (1 - t), 0, 0]; g.r = [-.45 * (1 - t), 0, 0]; segue(); });
   g.kids = g.kids.filter(n => !n.liq);
   }
   await tween(.6, t => { const u = Math.sin(t * Math.PI); p.head.r = [.1 * u, Math.sin(t * Math.PI * 4) * .12 * u, 0]; p.body.p = [0, -.025 * u, 0]; }); // "ahh!"
@@ -2435,7 +2451,7 @@ async function deliver() {
   await tween(.45, k => Bench.glass.p = [0, k * .15, .55 + k * 1.1]);
   closeBench(); c.busy = true;
   // copo vai para o balcão
-  const g = N({ p: [0, 1.05, .95] }), tipo = Bench.tipo, K = .55, alto = COPOS[tipo].h * K, raio = COPOS[tipo].d * K / 2;
+  const g = N({ p: [0, 1.15, .95] }), tipo = Bench.tipo, K = .55, alto = COPOS[tipo].h * K, raio = COPOS[tipo].d * K / 2;
   const fundo = COPOS[tipo].base * K + .004, doLiq = l => Bench.foam.kids.includes(l) ? l.p[1] - .02 : COPOS[tipo].base + l.p[1];
   layers.forEach(l => g.add(cyl([0, doLiq(l) * K, 0], [l.s[0] * K, l.s[1] * K, l.s[2] * K], '#fff', { geo: GEO.cano, emis: .45 })).col = l.col); g.kids.forEach(n => n.liq = true);
   const topo = Math.max(fundo, ...layers.map(l => (doLiq(l) + l.s[1] / 2) * K));
@@ -2445,10 +2461,11 @@ async function deliver() {
   if (mix.includes('limao')) g.add(cyl([raio, alto, 0], [.065, .012, .065], '#b8e030', { r: [0, 0, 1.2], emis: .5 }));
   if (tipo == 'drink') { g.canudo = [0, alto + .12, -.065]; g.add(box([0, 0, 0], [1, 1, 1], '#e8281c', { emis: .65 })).bone([0, fundo + .008, .02], g.canudo, .017); }
   g.add(N({ s: [K, K, K] })).kids = casco(tipo).kids;
+  g.raio = raio; g.meio = alto * .5;
   scene.add(g); SFX.thump();
   // o copo desliza pelo balcão, com brilho no caminho
-  await tween(.95, k => { const e = 1 - (1 - k) ** 3; g.p = [Math.sin(e * Math.PI) * .22, 1.05, 1.15 - .65 * e]; g.r = [0, e * 2.5, Math.sin(k * 14) * .05 * (1 - k)]; });
-  for (let i = 0; i < 16; i++) { const b = ball([0, 1.2, .5], [.018, .018, .018], '#ffd860', { emis: 1 }), a = i / 16 * 6.283; scene.add(b); tween(.6, k => { b.p = [Math.cos(a) * .28 * k, 1.17 + Math.sin(a) * .18 * k, .5]; const z = .022 * (1 - k); b.s = [z, z, z]; }).then(() => scene.kids = scene.kids.filter(n => n != b)); }
+  await tween(.95, k => { const e = 1 - (1 - k) ** 3; g.p = [Math.sin(e * Math.PI) * .22, 1.15, 1.15 - .65 * e]; g.r = [0, e * 2.5, Math.sin(k * 14) * .05 * (1 - k)]; });
+  for (let i = 0; i < 16; i++) { const b = ball([0, 1.3, .5], [.018, .018, .018], '#ffd860', { emis: 1 }), a = i / 16 * 6.283; scene.add(b); tween(.6, k => { b.p = [Math.cos(a) * .28 * k, 1.27 + Math.sin(a) * .18 * k, .5]; const z = .022 * (1 - k); b.s = [z, z, z]; }).then(() => scene.kids = scene.kids.filter(n => n != b)); }
   await sleep(.45);
   const drop = () => scene.kids = scene.kids.filter(n => n != g);
   if (c.person.anom.length) { await sleep(.5); drop(); return attack(); }
@@ -2507,9 +2524,9 @@ const canMate = () => S.bites > 0 && mateReady() && !S.drinking;
 function drinkMate() {
   if (!canMate()) return;
   S.drinking = true; S.mateNight = S.night; SFX.mate();
-  const from = [-.95, 1.05, .9], to = [-.12, 1.42, 1.7];
+  const from = [-.72, 1.15, .88], to = [-.12, 1.42, 1.7];
   tween(1.5, k => { const m = Math.sin(Math.min(1, k) * Math.PI) ** .5 || 0; W.cuia.p = from.map((v, i) => v + (to[i] - v) * m); W.cuia.r = [.5 * m, 0, 0]; }).then(() => {
-    W.cuia.p = from; W.cuia.r = [0, 0, 0]; S.drinking = false; S.bites = Math.max(0, S.bites - 1); hud(); toast('🧉 Mate quente. Um pedaço da tua mão voltou.');
+    W.cuia.p = from; W.cuia.r = [0, 0, 0]; S.drinking = false; S.bites = Math.max(0, S.bites - 1); hud(); alivio(); toast('🧉 Ahh… Mate quente. Um pedaço da tua mão voltou.');
     if (phase == 'shop') shop(); else if (cust?.ready || !cust) mainActions();
   });
   if (phase == 'play') mainActions();
@@ -2573,7 +2590,7 @@ async function amandaStay() {
   if (cust.person.anom.length) { const m = await transform(cust.person, true); cust.busy = true; actions([]); await lunge(m); return bite(); }
   S.money += 30; S.earned += 30; toast('Ela deixou R$ 30 no balcão.'); clearExtras(); depart('...Obrigada.');
 }
-function clearExtras() { scene.kids = scene.kids.filter(n => !extras.includes(n)); extras = []; if (W.caixa) W.caixa.p = [.95, 1.05, .9]; }
+function clearExtras() { scene.kids = scene.kids.filter(n => !extras.includes(n)); extras = []; if (W.caixa) W.caixa.p = [.7, 1.15, .86]; }
 function startStand(t, o = {}) { if (back) cam(HOME(), true); if (hardOn()) t *= .75; S.stand = { t, max: t, armed: false, shown: -1, ...o }; standButtons(); }
 async function ambush() {
   const c = cust; c.ready = false; c.busy = true; actions([]); closeBench(); closeModal(); closeInspect(); say('');
@@ -2590,7 +2607,8 @@ async function robbery() {
   ev = 'assalto'; S.robAt = 0; S.robbed = true; closeBench(); closeInspect(); actions([]);
   const p = new Person(EV('ladrao', 'Assaltante', { s: '#1a1a1e', h: '#101014', e: '#e0e0e0' }, { shirt: '#1c1c20', pants: '#14141a' }, ''), []);
   p.root.p = [...DOOR_IN]; scene.add(p.root); extras.push(p.root); await door(true); await walk(p, PATH, 6); p.root.r = [0, 0, 0]; door(false);
-  SFX.sting(); startStand(3.5, { rob: p, msg: 'É UM ASSALTO! “Passa a grana!”' });
+  SFX.sting(); startStand(2, { rob: p, msg: 'É UM ASSALTO! “Passa a grana!”' });
+  S.stand.t = S.stand.max = 2; // 2 s cravados depois que ele chega, também no modo difícil
 }
 function robEnd(won) {
   S.stand = null; actions([]); say(''); gunBack(); clearExtras(); ev = null;
@@ -2607,7 +2625,7 @@ function robEnd(won) {
 async function threeMasks() {
   ev = 'mascaras'; S.masks = true; actions([]);
   const def = pick(CLIENTS.filter(d => !d.minor)), real = Math.random() * 3 | 0, fakes = ['dentes', 'dedos'].sort(() => Math.random() - .5), xs = [-.95, 0, .95];
-  let looks = 2; W.caixa.p = [1.7, 1.05, .9]; await door(true);
+  let looks = 2; W.caixa.p = [1.7, 1.15, .9]; await door(true);
   const ps = xs.map((x, i) => { const p = new Person(def, i == real ? [] : [fakes.pop()]); p.eye = def.face.e; p.face({}); p.root.p = [x, 0, .05]; p.reach = 1; p.pose(); scene.add(p.root); extras.push(p.root); return p; });
   door(false); SFX.sting();
   const menuM = () => {
@@ -2642,7 +2660,7 @@ backBtn.onclick = () => {
   if (!lurk) toast('Só as garrafas. Por enquanto.');
 };
 function spawnLurk() {
-  if (lurk || S.min >= 300) return;
+  if (lurk || S.min >= FIM()) return;
   const m = makeMonster(1); m.p = [.7, -.1, 4.3]; m.s = [.7, .7, .7]; scene.add(m); lurk = { m, t: hardOn() ? 9 : 14 };
   SFX.growl(); toast('Algo arranhou atrás de ti...', true);
 }
@@ -2657,7 +2675,7 @@ function extraTick(dt) {
   const rotulo = back ? 'Balcão' : 'Atrás'; if (backBtn.textContent != rotulo) backBtn.innerHTML = ico('volta') + rotulo;
   backBtn.style.display = free && $('#bench').className != 'on' ? 'block' : 'none';
   if (!free) return;
-  if (S.min >= 300) return clearLurk();
+  if (S.min >= FIM()) return clearLurk();
   if (lurk) { lurk.m.anim(time); lurk.t -= dt; if (lurk.t <= 0 && (!cust || (cust.ready && !cust.busy))) { clearLurk(); behind(); } }
   else if ((lurkT -= dt) <= 0) { const h = hardOn(), bad = cust?.person.anom.length; lurkT = h ? rnd(25, 45) : rnd(90, 150); if (Math.random() < (h ? (bad ? .45 : .12) : (bad ? .2 : .03))) spawnLurk(); }
   if ((scareT -= dt) <= 0) { scareT = 17; if (!back && $('#bench').className != 'on' && Math.random() < (S.high ? .15 : .05)) jumpscare(); }
@@ -3110,7 +3128,7 @@ function fazerMao(hand, pele, n, d) {
   const cor = pele, sombra = pele, deitado = [Math.PI / 2, 0, 0];
   const gomo = (pai, z, len, th, c, y = 0) => pai.add(cyl([0, y, z], [th, len, th], c, { r: deitado }));
   hand.add(ball([0, 0, -.005], [.095, .07, .11], cor), ball([0, 0, .02], [.13, .064, .12], cor));
-  const palma = hand.add(N());
+  const palma = hand.add(N()), dedos = [];
   palma.add(ball([0, 0, .045], [.17, .062, .15], cor));
   const larg = Math.min(.037, .15 / n);
   for (let k = 0; k < n; k++) {
@@ -3121,12 +3139,13 @@ function fazerMao(hand, pele, n, d) {
     dedo.add(ball([0, 0, len], [larg * .92, .032, .034], sombra));
     const ponta = dedo.add(N({ p: [0, 0, len], r: [.42 + Math.abs(x), 0, 0] }));
     gomo(ponta, .022, .044, larg * .82, cor);
+    dedos.push({ dedo, ponta, ry: x * 1.5, rx: .42 + Math.abs(x) });
     ponta.add(ball([0, 0, .044], [larg * .82, .028, .03], cor), box([0, .013, .037], [larg * .45, .005, .02], tom(pele, 1.12)));
   }
   const pol = hand.add(N({ p: [-d * .068, -.002, .025], r: [0, -d * .75, 0] }));
   gomo(pol, .03, .065, .042, cor); pol.add(ball([0, 0, .062], [.042, .036, .042], sombra)); gomo(pol, .087, .048, .034, cor);
   pol.add(ball([0, 0, .11], [.034, .03, .034], cor), box([0, .016, .1], [.018, .007, .022], '#ecd0c4', { emis: .15 }));
-  return { palma };
+  return { palma, dedos, pol };
 }
 // buraco na palma: a mão é igual à outra, o furo é só um detalhe do tamanho de um dedo
 function furarMaos(p) {
@@ -3315,7 +3334,7 @@ function startNight() {
 }
 function cleanup() {
   showEnd(true); if (cust) scene.kids = scene.kids.filter(n => n != cust.person.root); cust = null; if (monster) killMonster();
-  tweens = []; atJuke = false; clearLurk(); clearBlood(); back = false; backBtn.style.display = 'none'; lurkT = 100; ev = null; clearExtras(); themeOff(); if (S) { S.apagao = 0; if (S.bandeira) { scene.kids = scene.kids.filter(n => n != S.bandeira); S.bandeira = null; } } gunBack(); W.flash.visible = false; if (S) { S.stand = null; S.drinking = false; } W.cuia.p = [-.95, 1.05, .9]; W.cuia.r = [0, 0, 0]; $('#bench').className = ''; $('#tags').innerHTML = ''; $('#fx').className = ''; actions([]); say(''); closeModal(); R.lights = LIGHTS;
+  tweens = []; atJuke = false; clearLurk(); clearBlood(); back = false; backBtn.style.display = 'none'; lurkT = 100; ev = null; clearExtras(); themeOff(); if (S) { S.apagao = 0; if (S.bandeira) { scene.kids = scene.kids.filter(n => n != S.bandeira); S.bandeira = null; } } gunBack(); W.flash.visible = false; if (S) { S.stand = null; S.drinking = false; } W.cuia.p = [-.72, 1.15, .88]; W.cuia.r = [0, 0, 0]; $('#bench').className = ''; $('#tags').innerHTML = ''; $('#fx').className = ''; actions([]); say(''); closeModal(); R.lights = LIGHTS;
 }
 function endNight() { const sujo = gore.length; cleanup(); phase = 'shop'; $('#hud').style.display = 'none'; musicState('off'); const next = () => S.night > NIGHTS - 1 ? victory() : shop(); S.night < NIGHTS && (sujo || S.duplas || (S.velho && S.mortes)) ? mopGame(sujo, next) : (clearBlood(), next()); }
 
@@ -3455,18 +3474,18 @@ function step(dt) {
   const paused = $('#modal').className == 'on';
   if (phase == 'play') {
     if (!paused) {
-      S.min = Math.min(300, S.min + dt / (SEC_PER_MIN * (noShow() ? 1.5 : 1))); // show: 20% mais longo que os 1,25 de antes
+      S.min = Math.min(FIM(), S.min + dt / (SEC_PER_MIN * (noShow() ? 1.5 : 1))); // show: 20% mais longo que os 1,25 de antes
       if (S.robAt && S.min >= S.robAt && !cust && !ev && !atJuke) robbery();
-      if (!ev && !cust && !(S.show == 'marcado' && S.min >= 45) && S.min < 300) { S.wait -= dt * (noShow() ? 3 : 1); if (S.wait <= 0) arrive(); }
+      if (!ev && !cust && !(S.show == 'marcado' && S.min >= 45) && S.min < FIM() && !(S.rock && S.min >= 285 && !noShow())) { S.wait -= dt * (noShow() ? 3 : 1); if (S.wait <= 0) arrive(); }
       if (cust && cust.ready && !cust.inspecting) {
         cust.patience -= dt;
         if (S.night >= 2 && cust.person.anom.length && !cust.def.ee && !cust.busy) { cust.stall = (cust.stall || 0) + dt; if (hardOn() && cust.stall > 30) spawnLurk(); }
         if (cust.patience <= 0 && !cust.busy && cust.def.ee) ambush(); else if (cust.patience <= 0 && !cust.busy) { const anom = cust.person.anom.length; depart(cust.def.bye?.wait || (anom ? '...Volto outra noite.' : line(cust.def, 'unfair'))).then(() => { if (!anom) complain('demora no atendimento'); checkEnd(); }); }
       }
       if (S.juke == 'ok' && !S.muted && !noShow()) { S.jukeAt -= dt; if (S.jukeAt <= 0) { S.juke = Math.random() < .65 ? 'warp' : 'off'; musicState(S.juke); toast(S.juke == 'off' ? 'A jukebox parou.' : 'A jukebox está distorcendo...', true); mainActions(); } }
-      if (S.min >= 300 && !cust && !monster && !ev && !S.stand && phase == 'play') endNight();
+      if (S.min >= FIM() && !cust && !monster && !ev && !S.stand && phase == 'play') endNight();
       // trava de segurança: se sobrou algo preso depois das 4h, fecha o boteco mesmo assim
-      S.preso = S.min >= 300 && phase == 'play' && !cust && !S.stand && ev != 'mascaras' && ev != 'recarga' ? (S.preso || 0) + dt : 0;
+      S.preso = S.min >= FIM() && phase == 'play' && !cust && !S.stand && ev != 'mascaras' && ev != 'recarga' ? (S.preso || 0) + dt : 0;
       if (S.preso > 8) { S.preso = 0; endNight(); }
     }
     if (phase == 'play') { musicTick(assombro() || noShow() ? 'off' : S.juke); hud.t = (hud.t || 0) + dt; if (hud.t > .5) { hud.t = 0; hud(); } }
@@ -3552,7 +3571,7 @@ buildBar = () => { bar0(); const b = W.bar, wd = wood('#5a3418', 6), latao = '#d
   for (let x = -1.5; x <= 1.5; x += .75) { B([x, .5, .71], [.62, .66, .04]); B([x, .5, .685], [.48, .52, .03], '#3a200e', {}); }
   B([0, .17, .62], [3.8, .035, .035], latao, { emis: .3 });
   // porta-copos empilhados e guardanapeiro
-  for (let i = 0; i < 6; i++) Y([.55, 1.052 + i * .012, .88], [.17, .01, .17], i % 2 ? '#c89858' : '#8a1c14');
+  for (let i = 0; i < 6; i++) Y([.38, 1.052 + i * .012, .9], [.17, .01, .17], i % 2 ? '#c89858' : '#8a1c14');
   B([1.45, 1.11, .9], [.14, .12, .08], '#a8b0bc', { emis: .25 }); B([1.45, 1.19, .9], [.11, .06, .03], '#f4f0e6', { emis: .3 });
   // estante de garrafas na parede esquerda
   [1.25, 1.85, 2.45].forEach((y, r) => { B([-5.82, y, -4.6], [.32, .07, 2.6]); for (let i = 0; i < 9; i++) { const z = -5.7 + i * .27, c = ['#2a7a3a', '#a85a14', '#b8d8e8', '#7a1420'][(i + r) % 4];
@@ -3722,7 +3741,7 @@ async function suplica() { const c = cust; c.plea = true; c.ready = false; c.bus
   say('Não me mata! Tô gostando desse corpo novo. Prometo não ferir ninguém!', 'Skinny Pete');
   const fim = () => { killMonster(); S.caught++; removeCust(); say(''); hud(); };
   actions([['🔫 Matar', async () => { S.peteMorto = true; actions([]); say(''); W.wallGun.visible = false; W.handGun.visible = true; W.handGun.p = [.2, 1.37, 1.75]; await gunShot(); bleed(m.p[0], 1.4, m.p[2]); gunBack(); fim(); await contaTiro(); }, 'no'],
-    ['🚪 Mandar embora', async () => { actions([]); say('Obrigado, amigo. Eu não vou esquecer.', 'Skinny Pete'); S.peteSalvo = true; await sleep(1.6); const [x0, , z0] = m.p, anda = (de, ate, t) => tween(t, k => { const f = k * Math.PI * 8; m.p = [de[0] + (ate[0] - de[0]) * k + Math.sin(f / 2) * .07, Math.abs(Math.sin(f)) * .11, de[1] + (ate[1] - de[1]) * k]; m.r = [.14, Math.atan2(ate[0] - de[0], ate[1] - de[1]), Math.sin(f / 2) * .16]; });
+    ['🚪 Mandar embora', async () => { actions([]); say('Obrigado, amigo. Eu não vou esquecer.', 'Skinny Pete'); S.peteSalvo = true; await sleep(1.6); const [x0, , z0] = m.p, anda = (de, ate, t) => andaPete(m, ate, t * 1.4);
       await door(true); await anda([x0, z0], [-1.9, -6.6], 2.2);
       await tween(.9, k => m.r = [0, Math.PI - Math.PI * suave(Math.min(1, k * 2)), Math.sin(k * Math.PI * 5) * .12]); await sleep(.4);
       await anda([-1.9, -6.6], [-1.9, -8.7], 1.3); await door(false); fim(); }, 'go']]);
@@ -3734,15 +3753,19 @@ noStock = () => { if (cust?.def.id != 'pete' || cust.plea) return falta0(); clos
 const vic0 = victory;
 victory = () => { if (!(!S.peteMorto && !S.bites && !S.complaints && S.money >= 40)) return vic0();
   phase = 'over'; screen(''); closeModal(); $('#hud').style.display = 'none'; cam(HOME(), true);
-  const def = CLIENTS.find(d => d.id == 'pete'), p = new Person(def, []); dress(p, def); p.root.p = [...PATH[2]]; p.root.r = [0, 0, 0]; p.reach = 1; p.pose(); scene.add(p.root);
-  say('Ei, amigo. Vem comigo, eu te levo até a porta. Tua família tá esperando.', 'Skinny Pete');
-  actions([['Ir com ele', async () => { actions([]); say('');
-    await tween(.6, k => { p.reach = 1 - k; p.pose(); });
-    cam({ eye: [-.3, 1.8, -1.6], at: [-1.5, 1.2, -5], fov: 1 }); await walk(p, [PATH[1]], 1.5);
-    cam({ eye: [-1.2, 1.75, -4.4], at: [-1.9, 1.3, -8], fov: 1 }); await walk(p, [[-1.25, 0, -7.1]], 1.5);
-    await virar(p, 0); await door(true); await acena(p);
-    actions([['🚪 Sair', () => { actions([]); scene.kids = scene.kids.filter(n => n != p.root); door(false); vic0(); }, 'go']]);
-  }, 'go']]);
+  const m = scene.add(monstroPete()); m.p = [0, -3, 1.7];
+  (async () => { actions([]); say(''); await sleep(1.8);
+    SFX.sting(); SFX.growl(); treme(400); $('#fx').className = 'glitch';
+    await tween(.9, k => { m.p = [Math.sin(k * 60) * .03, -.3 + Math.sin(k * 45) * .02, 1.45 + .3 * Math.min(1, k * 7)]; m.anim(k * 9); });
+    $('#fx').className = ''; m.p = [PATH[2][0], 0, PATH[2][2]]; m.anim(0); await sleep(.8);
+    say('Calma, amigo! Sou eu, o Pete! Desculpa o susto. Vem, eu te levo até a porta. Tua família tá esperando.', 'Skinny Pete');
+    actions([['Ir com ele', async () => { actions([]); say('');
+      cam({ eye: [-.3, 1.8, -1.6], at: [-1.5, 1.2, -5], fov: 1 }); await andaPete(m, [PATH[1][0], PATH[1][2]], 2.6);
+      cam({ eye: [-1.2, 1.75, -4.4], at: [-1.9, 1.3, -8], fov: 1 }); await andaPete(m, [-1.25, -7.1], 2.8);
+      m.r = [0, 0, 0]; await door(true); say('Vai, amigo. Eu não esqueci de ti.', 'Skinny Pete');
+      actions([['🚪 Sair', () => { actions([]); say(''); scene.kids = scene.kids.filter(n => n != m); door(false); vic0(); }, 'go']]);
+    }, 'go']]);
+  })();
 };
 
 // cigarro: 10% dos clientes
@@ -3754,6 +3777,13 @@ const act0 = actions;
 actions = list => { const c = cust; if (c?.cigarro == 1 && c.ready && list.length && $('#bench').className != 'on') list = [...list, ['🚬 Aceitar cigarro', fumar]]; act0(list); };
 function fumar() { if ($('#fumo')) return; cust.cigarro = 2; S.complaints = Math.max(0, S.complaints - 1); hud(); toast('🚬 Cigarro aceito: 1 queixa a menos.');
   document.body.insertAdjacentHTML('beforeend', `<div id="fumo"><svg width="240" height="160" viewBox="0 0 240 160"><defs><linearGradient id="fPapel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfc9bc"/><stop offset="0.3" stop-color="#fffdf6"/><stop offset="1" stop-color="#77716a"/></linearGradient><linearGradient id="fFiltro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9742c"/><stop offset="0.3" stop-color="#eeb466"/><stop offset="1" stop-color="#5e3510"/></linearGradient><linearGradient id="fCinza" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a8a8a"/><stop offset="0.3" stop-color="#c9c9c9"/><stop offset="1" stop-color="#3c3c3c"/></linearGradient></defs><g transform="translate(20 130) rotate(-28)"><path d="M0-23L70-21V21L0 23Z" fill="url(#fFiltro)"/><path d="M70-21L196-16V16L70 21Z" fill="url(#fPapel)"/><path d="M70-21V21" stroke="#d9b04a" stroke-width="4"/><path d="M196-16L212-15V15L196 16Z" fill="url(#fCinza)"/><ellipse cx="212" rx="7" ry="15" fill="#ff6a10"/><ellipse cx="213" rx="3.5" ry="8" fill="#ffd060"/></g></svg>${[0, .6, 1.2, 1.8].map(t => `<i style="animation-delay:${t}s"></i>`).join('')}</div>`); setTimeout(() => $('#fumo')?.remove(), 20000); mainActions(); }
+
+// coveiro: mesma chance de um freguês comum, sem ir pro fim da fila pelas visitas antigas
+const reg2 = makeRegulars; makeRegulars = () => {
+  const q = reg2(), i = q.findIndex(d => d.id == 'coveiro');
+  if (i >= 0) q.splice(Math.random() * q.length | 0, 0, ...q.splice(i, 1));
+  return q;
+};
 
 buildBar(); buildOutside(); buildBench(); newGame(); menu();
 // ---------- botão de pausa e volta ao menu ----------
@@ -3806,9 +3836,10 @@ function ajustaCena() {
   const fala = $('#say'), livre = phase == 'play' && cust && !back && !atJuke && !cust.jogando && !cust.inspecting && !S.stand && $('#bench').className != 'on' && fala.style.display != 'none';
   let alvo = 0;
   if (livre && R.vp) {
-    const atual = R.sobe || 0, maos = project([0, 1.04, .42])[1] + atual, topo = project([0, 2.02, .12])[1] + atual, hud = $('#hud').getBoundingClientRect().bottom;
-    const r = (document.body.classList.contains('pc') ? $('#actions') : fala).getBoundingClientRect();
-    if (r.height) alvo = Math.max(0, Math.min(maos + 10 - r.top, topo - hud + 6, 170));
+    const atual = R.sobe || 0, maos = project([0, 1.14, .42])[1] + atual, topo = project([0, 2.02, .12])[1] + atual, hud = $('#hud').getBoundingClientRect().bottom;
+    const r = fala.getBoundingClientRect(); // a fala é o que fica mais alto, no computador e no celular
+    const folga = document.body.classList.contains('pc') ? innerHeight * .07 : 10; // no computador, sobra espaço até a ponta dos dedos
+    if (r.height) alvo = Math.max(0, Math.min(maos + folga - r.top, topo - hud + 6, 170));
   }
   R.sobe = (R.sobe || 0) + (alvo - (R.sobe || 0)) * .14;
   if (Math.abs(R.sobe) < .5 && !alvo) R.sobe = 0;
@@ -3869,7 +3900,8 @@ body.pc #hud .mao svg{width:calc(var(--u)*1.6);height:calc(var(--u)*1.85)}
 body.pc #btPausa{top:16px;right:18px;width:52px;height:52px}
 body.pc #toasts{top:calc(var(--u)*4.4 + 44px);font-size:var(--u)}
 body.pc #bottom{bottom:18px}
-body.pc #say{zoom:1;position:fixed;left:22px;top:50%;transform:translateY(-50%);width:clamp(250px,23vw,430px);max-height:62vh;font-size:calc(var(--u)*1.12);padding:14px 18px}
+body.pc #say{zoom:1;position:fixed;left:50%;bottom:calc(var(--u)*7.2);transform:translateX(-50%);width:clamp(520px,58vw,1040px);line-height:1.2;max-width:94vw;max-height:30vh;text-align:center;font-size:calc(var(--u)*1.05);padding:8px 16px}
+body.pc #actions:has(button:nth-child(6)){gap:6px 12px}body.pc #actions:has(button:nth-child(6)) button:not(.tiro){height:calc(var(--u)*2.5);padding:2px calc(var(--u)*.8);min-width:calc(var(--u)*8);font-size:calc(var(--u)*.9)}
 body.pc #say b.who{font-size:var(--u)}
 body.pc #actions{max-width:min(1240px,97vw);gap:14px 26px}
 body.pc #actions:not(:empty){background:none;border:0;padding:0}
@@ -3978,7 +4010,7 @@ async function vaiSentar(line) {
   p.sentado = true; p.root.r = [0, lado < 0 ? 0 : Math.PI, 0];
   if (s.copo) { p.root.kids = p.root.kids.filter(n => n != s.copo); p.grab = null; s.copo.p = [mx + .12, .8, mz + lado * .24]; s.copo.r = [0, 0, 0]; s.copo.s = [1, 1, 1]; scene.add(s.copo); }
   await tween(.5, t => { p.reach = t; p.pose(); });
-  s.ate = S.min + 15; // 15 minutos no relógio do jogo
+  s.ate = S.min + 35 / SEC_PER_MIN; // 35 segundos reais
 }
 async function levanta(s) {
   s.saindo = true; const p = s.p, [mx, , lado] = s.lugar, cz = s.lugar[1] + lado * .78, k = p.body.s[1], fora = mx + (mx < 0 ? .75 : -.75), y0 = .56 - .8 * k;
@@ -4259,7 +4291,7 @@ async function recargaDupla() {
   ev = 'recarga'; W.wallGun.visible = false; g.visible = true; if (W.maos) W.maos.visible = false;
   document.body.classList.add('recarregando'); actions([]); say('');
   gm.r = [0, Math.PI / 2 + .12, .1]; gm.s = [.56, .56, .56];
-  await tween(.4, k => { g.p = [.08 * (1 - k), 1.45 + .14 * k, 1.75 - .15 * k]; g.r = [0, -Math.PI / 2 * k, .12 * k]; g.s = [1 - .1 * k, 1 - .1 * k, 1 - .1 * k]; });
+  await tween(.4, k => { g.p = [.08, 1.45 + .07 * k, 1.75]; g.r = [0, 0, 0]; g.s = [1, 1, 1]; });
   lookX = 0; cam(HOME(), true);
   const html = document.documentElement, toqueAntes = html.style.touchAction; html.style.touchAction = 'none';
   const lim = v => Math.max(0, Math.min(1, v));
@@ -4300,7 +4332,7 @@ async function recargaDupla() {
     tween(.7, k => deita(c, ini.map((v, i) => v - b.dir[i] * .2 * Math.min(1, k * 3) + voo[i] * k - (i == 1 ? 1.4 * k * k : 0)), b.dir)).then(() => drop(c));
   }
   // 3) duas novas
-  const novas = [-.09, .09].map(x => { const n = cartucho(false); n.casa = [x, 1.33, 1.72]; deita(n, n.casa, [0, 1, 0]); return n; });
+  const novas = [-.13, -.055].map(x => { const n = cartucho(false); n.casa = [x, 1.33, 1.72]; deita(n, n.casa, [0, 1, 0]); return n; });
   const livres = [-.036, .036];
   while (livres.length) {
     say(`<b>Coloque 2 cartuchos novos:</b> arraste até o cano aberto (${2 - livres.length}/2)`);
@@ -4323,6 +4355,91 @@ async function recargaDupla() {
 }
 const recarga0 = recarga; recarga = async () => S.dupla ? recargaDupla() : recarga0();
 const sangue1 = bleed; bleed = (x, y, z) => { sangue1(x, y, z); if (S.dupla) { S.mortes++; S.duplas = (S.duplas || 0) + 1; sangue1(x + .12, y - .1, z); S.mortes--; } };
+
+// ---------- TV: gol ----------
+let golVisto = 0; const tv0 = drawTV;
+drawTV = t => { tv0(t); const n = t / 50 | 0; if (!n || t % 50 > 3) return;
+  const g = tvTex.canvas.getContext('2d'); g.fillStyle = t * 4 % 2 < 1 ? '#c81818' : '#fff'; g.font = 'bold 30px sans-serif'; g.fillText('GOL!', 16, 42);
+  if (n != golVisto && phase == 'play' && !noShow()) { golVisto = n; if (cust?.ready) { cust.patience += 8; toast('📺 Gol! O freguês se distraiu e ganhou paciência.'); } } };
+
+// ---------- disco e show de rock ----------
+function FIM() { return S?.rock ? 360 : 300; }
+const riff = (a, b) => [a,0,a,a+3,0,a,a+5,0, a,0,a+7,a+5,0,a+3,0,0, b,0,b,b+3,0,b,b+7,0, b+5,0,b+3,0,b,0,0,0];
+['Bagual Satânico', 'Distorção no Jacuí', 'Balada da Morcega'].forEach((name, i) => SHOW_TRACKS.push({ name: name + ' (rock)', step: [.12, .1, .16][i], wave: 'sawtooth', mel: riff([64, 69, 62][i], [67, 65, 69][i]), bass: [[40,40,43,45,40,40,47,45], [45,45,41,43,45,45,48,43], [38,38,45,45,43,43,45,45]][i] }));
+function tocaDisco() {
+  if (!TRACKS.some(t => t.rock)) TRACKS.push({ rock: 1, name: 'Disco do Kleiton', short: '♪ ROCK ♪', bg: '#200008', fg: '#ff5050', tempo: .13, mel: riff(64, 67), bass: [40,40,40,43,45,45,43,40,40,40,40,43,47,45,43,40] });
+  trackIdx = TRACKS.findIndex(t => t.rock); S.track = trackIdx; S.juke = 'ok'; beat = 0; musicState('ok');
+}
+const fila3 = makeQueue; makeQueue = () => { const q = fila3(), d = CLIENTS.find(x => x.id == 'roqueiro'); if (!S.disco && S.night >= 2 && !q.includes(d)) q.splice(2, 0, d); return q; };
+const arr9 = arrive; arrive = async () => {
+  if (show?.rock) { await arr9(); const c = cust; if (c?.dancer) { c.speech = `${pick(['Esse corpo sente sede.', 'Hoje ninguém morde. É rock.', 'A gente só veio beber... e ouvir.'])} Me vê um ${orderText()}.`; say(c.speech, c.def.name); } return; }
+  await arr9(); const c = cust; if (c?.def.id != 'roqueiro' || c.def.ee || S.disco || !c.ready) return;
+  c.ready = false;
+  say('Tenho um disco de rock pra tua jukebox. Troco por um drink, fechado?', c.def.name);
+  const segue = () => { c.ready = true; say(c.speech, c.def.name); mainActions(); };
+  actions([['💿 Trocar', () => { c.disco = true; c.def = { ...c.def, tip: 0, barter: undefined }; c.order = { ...pick(DRINKS), v: 0 }; c.twist = null; c.speech = `Fechado! Me vê um ${orderText()} que o disco é teu.`; segue(); }, 'go'], ['✋ Não', segue, 'no']]);
+};
+const dep0 = depart; depart = async fala => {
+  const c = cust; if (!c?.disco || !c.feliz || c.convidou) return dep0(fala);
+  c.convidou = true; c.ready = false; c.busy = true; tocaDisco(); toast('💿 Disco de rock na jukebox!');
+  say('Que trago! E aí, quer um show de rock no bar hoje, das 4h às 5h? R$ 100.', c.def.name);
+  const vai = f => { actions([]); S.disco = true; return dep0(f); };
+  actions([['🎸 Fechar (R$ 100)', () => { if (S.money < 100) return toast(`Faltam R$ ${100 - S.money}.`, true); S.money -= 100; S.rock = 'marcado'; SFX.cash(); hud(); vai('Às quatro a gente liga os amplificadores!'); }, 'go'], ['✋ Recusar', () => vai('Beleza. Fica com o disco.'), 'no']]);
+};
+function rockStart() {
+  if (back) viraFrente();
+  if (cust) { scene.kids = scene.kids.filter(n => n != cust.person.root); cust = null; themeOff(); $('#tags').innerHTML = ''; say(''); }
+  limpaSentados(); clearLurk(); backBtn.style.display = 'none'; S.rock = 'on'; S.show = 'on'; S.juke = 'ok'; S.wait = 1; musicState('off'); showBeat = 0; showNext = 0;
+  const g = scene.add(N()), dancers = [];
+  const musico = (id, p) => { const d = CLIENTS.find(x => x.id == id), m = new Person(d, []); dress(m, d); m.root.p = p; g.add(m.root); return m; };
+  W.pool.p = [2.15, 0, -5]; W.pool.r = [0, 0, 0];
+  const banda = [musico('roqueiro', [2.05, .95, -4.9]), musico('gotica', [1.85, 0, -3]), musico('estranho', [2.6, 0, -3.9])];
+  banda.forEach(m => { m.ry = -1.35; m.root.r = [0, m.ry, 0]; }); // os três olham pro centro do bar
+  banda[0].body.kids.filter(n => n.p[2] == -.2).forEach(n => n.p = [n.p[0] - .3, n.p[1] - .06, .23]); // guitarra na frente do corpo
+  g.add(box([1.57, .75, -2.94], [.03, 1.5, .03], '#888890'), ball([1.59, 1.52, -2.94], [.1, .1, .1], '#222228'));
+  g.add(cyl([2.18, .45, -3.74], [.6, .35, .6], '#801018', { emis: .4 }), cyl([2.04, .85, -4.11], [.4, .03, .4], '#d0a840', { emis: .5 }), cyl([2.33, .85, -3.45], [.4, .03, .4], '#d0a840', { emis: .5 }));
+  const povo = CLIENTS.filter(d => !d.minor && !['gordodj', 'larissa', 'roqueiro', 'gotica', 'estranho', 'pete'].includes(d.id)).sort(() => Math.random() - .5);
+  [[-1.6, -2.6], [-.8, -3.7], [.2, -2.9], [.55, -4.2]].forEach(([x, z], i) => { const d = povo[i], p = new Person(d, ['cor', 'dentes']); dress(p, d); p.anom = []; p.root.p = [x, 0, z]; p.root.r = [0, Math.PI, 0]; g.add(p.root); dancers.push({ p, f: i * 1.3, casa: [x, 0, z] }); });
+  [[-2.4, -4], [-.2, -4.9], [-1.7, -5.4]].forEach(([x, z], i) => { const m = makeMonster(i * 2); m.p = [x, 0, z]; m.r = [0, Math.PI * .85, 0]; m.s = [.8, .8, .8]; g.add(m); dancers.push({ m, f: i * 2, casa: [x, 0, z] }); });
+  show = { rock: true, g, dj: banda[0], banda, dancers, track: -1, djPediu: true, kalunga: true, kalVez: 0, n: 0, djMin: 999 };
+  SFX.party(); toast('🎸 4 da manhã. Show de rock! Ninguém ali é gente.'); mainActions();
+}
+const st0 = showTick; showTick = () => {
+  if (S.rock == 'marcado' && S.min >= 300 && !ev && !S.stand && !monster && !atJuke && !cust?.inspecting && $('#bench').className != 'on' && (!cust || (cust.ready && !cust.busy))) return rockStart();
+  if (!show?.rock) return st0();
+  if (S.min >= 360) { showEnd(true); S.show = null; if (S.showHigh) { S.showHigh = false; S.sixth = S.high = true; } musicState('ok'); toast('🎸 5h. Fim do show.'); return mainActions(); }
+  const i = Math.min(2, (S.min - 300) / 20 | 0);
+  if (i != show.track) { show.track = i; showBeat = 0; toast('♪ ' + SHOW_TRACKS[3 + i].name); }
+  showMusic(3 + i);
+  show.banda.forEach((p, k) => { p.head.r = [Math.sin(time * 11 + k) * .25, 0, 0]; p.root.r = [0, p.ry + Math.sin(time * 2 + k) * .12, Math.sin(time * 5.5 + k) * .06]; });
+  show.dancers.forEach(d => { // cada um circula pela pista, pula, gira e balança os braços
+    if (d.away) return; const a = time * 6 + d.f, pos = [d.casa[0] + Math.sin(time * .9 + d.f) * .55, Math.abs(Math.sin(a)) * .13, d.casa[2] + Math.cos(time * .7 + d.f * 2) * .45];
+    const giro = Math.PI / 2 + Math.sin(time * 1.3 + d.f) * 1.4;
+    if (d.m) { d.m.p = pos; d.m.r = [0, giro, Math.sin(a) * .12]; d.m.anim?.(time); }
+    else { d.p.root.p = pos; d.p.root.r = [0, giro, Math.sin(a) * .09]; d.p.head.r = [Math.sin(a * 2) * .15, 0, 0]; d.p.pose(a * 1.5); } });
+  if ($('#bench').className != 'on') { R.lights = LIGHTS.map((l, k) => [l[0], l[1], l[2], .8 + Math.sin(time * 4 + k * 2) * .5, .02, .03]); R.fog = [.07, 0, .005]; R.amb = .2; }
+};
+const ma0 = mainActions; mainActions = () => {
+  if (!show?.rock) return ma0();
+  if (back || ev || phase != 'play' || $('#bench').className == 'on') return;
+  actions(cust?.ready && !cust.busy ? [[ico('copo') + ' ' + cust.order.n, openBench, 'go preparar']] : []);
+};
+const rec9 = refuse; refuse = () => show?.rock ? undefined : rec9();
+const no9 = noStock; noStock = () => { if (!show?.rock) return no9(); closeBench(); return depart('Tá, fica pra depois.'); };
+const fimNoite = endNight; endNight = () => { fimNoite(); S.rock = null; };
+
+// balcão 10 cm mais alto: sobe junto o tampo e o que está em cima dele
+[W.cuia, W.caixa].forEach(n => { n.p = [n.p[0], 1.15, n.p[2]]; n.subiu = 1; }); // estes já podem ter sido reposicionados
+(function sobeBalcao(n) { n.kids.forEach(k => { const [x, y, z] = k.p; if (!k.subiu && y >= .99 && y < 1.3 && z > .5 && z < 1.3) k.p = [x, y + .1, z], k.subiu = 1; else if (!x && !y && !z) sobeBalcao(k); }); })(scene);
+
+// suspiro "ahh" depois do mate: voz sintetizada (duas ressonâncias) caindo de tom, com um sopro
+function alivio() {
+  if (!ac) return; const t = ac.currentTime + .05, o = ac.createOscillator(), g = ac.createGain();
+  o.type = 'sawtooth'; o.frequency.setValueAtTime(175, t); o.frequency.linearRampToValueAtTime(105, t + 1.1);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.5, t + .2); g.gain.exponentialRampToValueAtTime(.001, t + 1.15);
+  [[760, 6], [1180, 8]].forEach(([f, q]) => { const b = ac.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; o.connect(b); b.connect(g); });
+  g.connect(ac.destination); o.start(t); o.stop(t + 1.2); hiss(.9, { type: 'bandpass', f: 1000, at: .1, v: .05 });
+}
 
 requestAnimationFrame(loop);
 
