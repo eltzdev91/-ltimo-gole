@@ -1665,7 +1665,7 @@ function makeQueue() {
   return filaLigada(q);
 }
 const faltaDJ = () => !noShow() && (S.hoje || []).some(d => d.id == 'gordodj' && S.queue.includes(d));
-const OBRIG = { matheus: 2, bridelas: 2, larissa: 1, radio: 1, coveiro: 1, carol: 1 };
+const OBRIG = { matheus: 2, bridelas: 2, larissa: 1, radio: 1, coveiro: 1, carol: 3 };
 const tonight = () => S.specials[(S.night - 1) % S.specials.length];
 // sorteia uma fala que ainda não foi dita por aquele personagem
 function line(def, key) {
@@ -2597,7 +2597,7 @@ function arriveExtra(c) {
 function extraActions(list) {
   const c = cust, d = c.def;
   if (d.amanda) { list.splice(list.findIndex(a => a[1] == openBench), 1, [ico('ok') + ' Deixar ficar', amandaStay, 'go q4']); }
-  if (d.ee && (c.found || (!d.disguise && d.ee != 'mula'))) list.push([ARMA + 'Atirar nele', async () => { await ambush(); fire(); }, 'warn tiro']);
+  if (d.ee && (d.ee != 'lobo' || c.found) && (c.found || (!d.disguise && d.ee != 'mula'))) list.push([ARMA + 'Atirar nele', async () => { await ambush(); fire(); }, 'warn tiro']);
 }
 async function amandaStay() {
   if (cust.person.anom.length) { const m = await transform(cust.person, true); cust.busy = true; actions([]); await lunge(m); return bite(); }
@@ -3523,7 +3523,7 @@ function step(dt) {
   W.jukeLights.forEach((l, i) => l.color(assombro() ? ((time * 9 + i | 0) % 2 ? '#c020ff' : '#40ff60') : S?.juke == 'off' || S?.muted ? '#332211' : S?.juke == 'warp' ? (Math.random() < .5 ? '#ff2244' : '#220022') : ((time * 4 + i | 0) % 3 ? '#ffcc33' : '#33ddff')));
   if (W.tv.visible) { tvT += dt; if (tvT > .08) { drawTV(time); tvT = 0; } }
   W.motes?.forEach((m, i) => m.p = [m.o[0] + Math.sin(time * .3 + i) * .25, m.o[1] + Math.sin(time * .5 + i * 2) * .15, m.o[2]]);
-  W.dogTail.r = [0, 0, Math.sin(time * (cust?.person.anom.length ? 2 : 9)) * .5]; W.dogHead.r = [Math.sin(time * 1.3) * .08, Math.sin(time * .7) * .3, 0];
+  passeiaCachorro(dt);
   benchTick(dt);
   W.vapor?.forEach((v, i) => { const u = (time * .45 + i / 4) % 1, d = .018 + u * .04, f = 1 - Math.max(0, u - .7) / .3; v.p = [.015 + Math.sin(time * 2 + i * 2) * .025 * u, .24 + u * .24, 0]; v.s = [d * f, d * 1.5 * f, d * f]; });
   if ($('#bench').className == 'on') placeTags();
@@ -4570,6 +4570,7 @@ function montaLoja() {
   g.add(box([-1.85, .4, -1.55], [.9, .8, .8], '#ffffff', { tex: wood('#7a4a22', 5) }));
   const dog = g.add(clona(W.dog)); dog.p = [-1.85, .8, -1.55]; dog.r = [0, .5, 0]; dog.s = [1.15, 1.15, 1.15];
   const rabo = dog.kids[W.dog.kids.indexOf(W.dogTail)], cabeca = dog.kids[W.dog.kids.indexOf(W.dogHead)];
+  cabeca.p = [0, .6, .3];
   // tintas
   prateleira(1.85, .92, 1.3, -2.1); g.add(box([1.85, .46, -2.1], [1.2, .92, .4], '#ffffff', { tex: escuro }));
   [['#c02818', 1.45], ['#2e8a34', 1.85], ['#e0c880', 2.25]].forEach(([cor, x]) => { g.add(cyl([x, 1.14, -2.05], [.32, .36, .32], '#b8bcc4', { emis: .2 }), cyl([x, 1.33, -2.05], [.34, .04, .34], cor, { emis: .45 }), box([x, 1.14, -1.885], [.2, .18, .01], cor, { emis: .45 }), box([x + .07, 1.24, -1.88], [.04, .2, .012], cor, { emis: .45 })); });
@@ -4756,7 +4757,7 @@ const saiCarol = depart; depart = async fala => {
   const c = cust; if (!c) return;
   if (c.carolAlvo) { S.carolJob = null; toast('A Carol desistiu e foi embora de trás da porta.', true); return saiCarol(fala); }
   // a oferta só aparece uma vez por partida
-  if (c.def.id != 'carol' || !c.feliz || S.carolOfertou || S.carolJob || show || noShow() || S.min > FIM() - 60) return saiCarol(fala);
+  if (c.def.id != 'carol' || !c.feliz || S.carolOfertou || S.carolJob || show || noShow()) return saiCarol(fala);
   const fora = ['carol', 'gordodj', 'jorge', 'amanda', 'roqueiro', ...Object.keys(OBRIG), ...SPECIALS.map(x => x.id), ...(S.banidos || [])];
   const alvo = pick(makeRegulars().filter(d => !d.minor && !d.ee && !d.fixo && !d.amanda && ligado(d) && !fora.includes(d.id)));
   if (!alvo) return saiCarol(fala);
@@ -4775,7 +4776,7 @@ const saiCarol = depart; depart = async fala => {
   say(`Quer ganhar um dinheiro fácil? Tem gente que paga por quem volta <b>diferente</b> pra casa. <b>${alvo.name}</b> vem aí... Um dardinho no pescoço, ele dorme bem quietinho, e eu te dou <b>R$ 100</b>.`, 'Carol');
   const sim = await pergunta([['🔫 Aceitar a pistola', true, 'go'], ['✋ Recusar', false, 'no']]);
   if (cust != c) return;
-  if (sim) { S.carolJob = { def: alvo, falta: 1 + (Math.random() * 2 | 0) }; c.def = { ...c.def, fixo: true }; }
+  if (sim) { S.carolAceitou = true; S.carolSorteio = { noite: S.night, vem: false }; S.carolJob = { def: alvo, falta: 1 + (Math.random() * 2 | 0) }; c.def = { ...c.def, fixo: true }; }
   SFX.heart(); setTimeout(() => climaCarol(false), 2400);
   return saiCarol(sim ? 'Fico atrás da porta. Eu sei esperar sem fazer barulho nenhum.' : 'Tudo bem... Esquece. Eu sei que horas tu fecha.');
 };
@@ -4935,7 +4936,7 @@ async function xerifes(x) {
   if (S != jogo) return;
   ev = null; S.wait = 3; toast('👁 Os xerifes estão de olho em ti.', true);
 }
-const fimCarol = endNight; endNight = () => { S.carolJob = null; S.carolForca = null; fimCarol(); };
+const fimCarol = endNight; endNight = () => { S.carolForca = null; if (S.carolJob) S.carolJob.veio = false; fimCarol(); };
 // ===== polícia na janela: 10% por noite; se tu enxerga, eles entram na viatura e somem =====
 let policia = null;
 const fimPolicia = () => { if (policia) { clearInterval(policia.pisca); scene.kids = scene.kids.filter(n => !(policia.nos || []).includes(n)); } policia = null; };
@@ -5170,4 +5171,157 @@ const lojaGato = shop; shop = function () {
 }
 requestAnimationFrame(loop);
 
+
+// ===== cachorro: passeia e cochila no cantinho =====
+// olhos abertos e pálpebras fechadas
+W.dogOlhos = W.dogHead.kids.filter(n => n.p[2] >= .11 && n.p[1] >= .03 && n.p[1] <= .06);
+W.dogPalpebras = W.dogHead.add(N({}));
+[-1, 1].forEach(l => W.dogPalpebras.add(ball([l * .07, .035, .125], [.062, .05, .035], '#d0903c'), box([l * .07, .03, .146], [.055, .012, .008], '#3a2008')));
+W.dogPalpebras.visible = false;
+W.dogColeira = W.dog.kids.find(n => n.p[1] == .48 && n.p[2] == .24);
+const dogSt = { fase: 'parado', t: 6, x: .35, z: -2.3, rumo: .7 };
+// pontos livres do salão e o cantinho ao lado da porta
+const VOLTAS = [[.35, -2.3], [.25, -3.6], [0, -4.8], [.7, -6.2], [-.5, -6.4]], PORTA = [-.65, -7.35];
+function passeiaCachorro(dt) {
+  const d = W.dog, h = W.dogHead, a = dogSt, alerta = !!cust?.person.anom.length;
+  a.t -= dt;
+  if (a.fase == 'dorme' && (a.t <= 0 || alerta)) { a.fase = 'parado'; a.t = 2; }
+  if (a.fase == 'parado' && a.t <= 0) {
+    a.sono = !alerta && Math.random() < .3;
+    a.alvo = a.sono ? PORTA : VOLTAS[Math.random() * VOLTAS.length | 0]; a.fase = 'anda';
+  }
+  if (a.fase == 'anda') {
+    const dx = a.alvo[0] - a.x, dz = a.alvo[1] - a.z, dist = Math.hypot(dx, dz), passo = .8 * dt;
+    if (dist <= passo) { a.x = a.alvo[0]; a.z = a.alvo[1]; a.fase = a.sono ? 'dorme' : 'parado'; a.t = a.sono ? 20 + Math.random() * 20 : 3 + Math.random() * 6; a.rumo = a.sono ? -.5 : .4; }
+    else { a.x += dx / dist * passo; a.z += dz / dist * passo; a.rumo = Math.atan2(dx, dz); }
+  }
+  daPassagem(a);
+  const dorme = a.fase == 'dorme', anda = a.fase == 'anda';
+  d.p = [a.x, dorme ? -.23 + Math.sin(time * 2) * .008 : anda ? Math.abs(Math.sin(time * 10)) * .05 : 0, a.z];
+  d.r = [0, a.rumo, 0];
+  h.p = dorme ? [0, .34, .4] : [0, .6, .3];
+  h.r = dorme ? [.3, 0, .25] : [Math.sin(time * 1.3) * .08, Math.sin(time * .7) * .3, 0];
+  W.dogTail.r = [0, 0, dorme ? 0 : Math.sin(time * (alerta ? 2 : 9)) * .5];
+  W.dogOlhos.forEach(n => n.visible = !dorme); W.dogPalpebras.visible = W.dogColeira.visible = true;
+  W.dogPalpebras.visible = dorme; W.dogColeira.visible = !dorme;
+}
+
+// ===== roupas: 2 variações por NPC [camisa, calça, detalhe] =====
+const ROUPAS = Object.fromEntries(`maco:556b2f,3a3a3a,j 8a5a2a,2c3440,l|bebado:7a6a50,3b2f2a,l 6b2d2d,44443c,j|ligado:e0457b,1d2a44,s 1fb5a8,222222,j|senhor:6d7f8f,4a3b2a,j 7a2e2e,2f2f2f,l|senhora:8a5c8f,3d3552,l 3f7a6a,4a3040,j|loira:d94f70,2b2b40,j f0b429,3a2f55,s|estranho:2b2b33,17171c,j 3b2f3f,1c1c1c,l|gas:1f5fbf,23303f,s e06a1b,2d2d2d,j|moto:c02020,151515,s 222222,2a3a55,j|barco:1c3557,d9d2c0,j e8e4d8,1c3557,l|pescador:6b7f4a,5a4a35,j b5651d,39433a,l|piazao:ffcc00,2f4f8f,s 20a050,333333,s|padre:1a1a1a,111111,l 3a2450,151515,l|enfermeira:bfe3ea,6fa8b8,s f4c6cf,8a6070,s|peao:8b2f1f,4a3420,l 2f5d3a,6b5030,l|caminhoneiro:3c6e8f,2f2f38,j a33b20,3a3326,s|costureira:c97b9a,56415c,l d9a441,4a4a6a,s|coveiro:3d3a33,22201c,j 4a4f45,2a2620,l|gotica:3a0f2e,111111,l 1a1a1a,4b1020,j|noiva:f2eee6,e4ddd0,s d8cbe8,c9bbdc,l|roqueiro:111111,2a2a2a,j 5c0f14,151515,s|vigia:2f3e5c,1b2233,j 4b5320,23260f,j|professora:7b3f52,3f3a4a,j 2e6f73,4a3a2a,l|jorge:e8e8e8,2d4a6b,s 1f7a4d,222222,j|tecnico:8c7a5b,3a3a44,j 5a6e8c,4a3b2a,l|craque:009c3b,f4f4f4,s ffdf00,002776,s|diva:b0125b,2a0f2a,l 6a2bd9,1a1030,s|radio:d35400,2c2c34,j 1f618d,3b2b20,l|truco:14452f,1a1a1a,l 4a1a5a,222222,j|gremista:0d80bf,111111,s 111111,0d80bf,s|colorado:c8102e,f2f2f2,s f2f2f2,8a0f1f,l|alterado:8f8f3a,333322,s 7a3b8f,2a2a2a,j|matheus:2e8b57,2b3a55,j 444c5c,1f1f1f,s|larissa:ff6f91,3a5a8c,s 8e7cc3,2d2d44,j|carol:8a2a5a,1f2438,j 3f6b4a,2b2b33,s|bridelas:b33a3a,23233a,s 2a5a8a,3a3a3a,j|gordodj:6a0dad,151515,s 101010,3a2a10,j|amanda:2b2b30,2b2b30,s 7a2030,7a2030,l|pastoreio:8a9a9a,2a2a30,l 6a3020,3a3a2a,j|mula:3a1a4a,151515,j 6a1010,1a1a1a,s|boitata:1a3a2a,222222,j 3a3a48,2a1a10,s|lobo:5a2a20,23202a,s 2a3a2a,33261d,j|velho:4a4438,2a2620,j 3a4448,1f2224,l|engenhoso:2f4858,33261d,j 6b4226,222831,l`
+  .split('|').map(e => { const [id, v] = e.split(':'); return [id, v.split(' ').map(o => o.split(','))]; }));
+// sorteio fixo por noite, para a identidade e as descrições baterem com quem está no balcão
+function roupaDe(def) {
+  const n = ((S?.night || 1) + [...def.id].reduce((t, c) => t + c.charCodeAt(0), 0)) % 3, r = ROUPAS[def.id]?.[n - 1];
+  return r ? { ...def, body: { ...def.body, shirt: '#' + r[0], pants: '#' + r[1] }, detalhe: r[2] } : def;
+}
+Person = class extends Person { constructor(def, anom) { const d = roupaDe(def); super(d, anom);
+  if (d.detalhe == 'j') [-1, 1].forEach(l => this.body.add(box([l * .15, 1.12, .15], [.09, .56, .04], d.body.pants)));
+  if (d.detalhe == 'l') this.body.add(box([0, 1.4, .15], [.2, .09, .05], '#d9a441'), box([0, 1.3, .16], [.07, .13, .03], '#d9a441'));
+  if (d.detalhe == 's') this.body.add(box([0, 1.16, .16], [.36, .07, .02], '#f4efe0'));
+} };
+const descreve0 = descreve; descreve = d => descreve0(roupaDe(d));
+
+// ===== Carol: depois do serviço aceito, só 10% de chance de aparecer (sorteio por noite) =====
+const carolVem = () => !S?.carolAceitou || (S.carolSorteio?.noite == S.night && S.carolSorteio.vem);
+const regCarol = makeRegulars; makeRegulars = () => regCarol().filter(d => d.id != 'carol' || carolVem());
+const chegaCarolRara = arrive; arrive = async () => {
+  if (S.carolAceitou) {
+    if (S.carolSorteio?.noite != S.night) {
+      S.carolSorteio = { noite: S.night, vem: Math.random() < .1 };
+      S.queue = S.queue.filter(d => d.id != 'carol');
+      if (S.carolSorteio.vem) S.queue.splice(1 + (Math.random() * 3 | 0), 0, CAROL);
+    } else if (!carolVem()) S.queue = S.queue.filter(d => d.id != 'carol');
+    S.hoje = (S.hoje || []).filter(d => d.id != 'carol');
+  }
+  await chegaCarolRara();
+};
+
+// a loja copia o cachorro: ele acorda antes, de olhos abertos
+const fimSono = endNight; endNight = () => { Object.assign(dogSt, { fase: 'parado', t: 6, x: .35, z: -2.3, rumo: .7 }); passeiaCachorro(0); fimSono(); };
+
+// ===== ninguém atravessa o cachorro: ele sai da frente antes =====
+const FOLGA = .85;
+Person = class extends Person { constructor(def, anom) { super(def, anom); this.root.npc = true; } };
+function npcsNaCena(n = scene, x = 0, z = 0, out = []) {
+  for (const k of n.kids) {
+    if (k.visible === false) continue;
+    const px = x + (k.p?.[0] || 0), pz = z + (k.p?.[2] || 0);
+    if (k.npc) out.push([px, pz]); else if (k.kids?.length) npcsNaCena(k, px, pz, out);
+  }
+  return out;
+}
+function daPassagem(a) {
+  const gente = npcsNaCena();
+  for (let volta = 0; volta < 4; volta++) for (const [x, z] of gente) {
+    let dx = a.x - x, dz = a.z - z, dist = Math.hypot(dx, dz);
+    if (dist >= FOLGA) continue;
+    if (dist < .01) { dx = 1; dz = 0; dist = 1; }
+    // empurra para fora e um pouco para a direita, o lado livre do salão
+    a.x = x + dx / dist * FOLGA + (volta ? 0 : .04); a.z = Math.min(-.9, z + dz / dist * FOLGA);
+    if (a.fase == 'dorme') { a.fase = 'parado'; a.t = 2; }
+  }
+}
+
+// ===== O Charadeiro: cobra a memória e as escolhas do atendente =====
+const CHARADEIRO = C('charadeiro', 'O Charadeiro', { s: '#c8b0a0', h: '#d8d4cc', st: 'side', e: '#7a5a20', nose: 2, brow: 2, beard: 'mustache', glasses: 1 }, { shirt: '#2b1f3a', pants: '#141018', thin: 1, hat: ['gorro', '#5a1420'] }, { hi: ['...'], order: ['{d}'], unfair: ['...'], thanks: ['...'] });
+Person = class extends Person { constructor(def, anom) { super(def, anom); if (def.id != 'charadeiro') return;
+  this.body.add(box([0, 1.1, .16], [.34, .018, .02], '#d9a441', { emis: .4 }), ball([.14, 1.04, .17], [.08, .08, .03], '#f0c860', { emis: .6 })); } };
+
+// anota o que cada freguês bebeu
+const saiAnotando = depart; depart = async fala => {
+  const c = cust; if (c?.feliz && c.order?.n) (S.bebidas ||= []).push({ quem: c.def.name, drink: c.order.n });
+  return saiAnotando(fala);
+};
+
+const ENIGMAS = [
+  ['Encho o copo e não sou bebida. Esvazio o bar e não sou briga. Todo gole me leva um pouco. Quem sou eu?', 'A noite', ['A sede', 'O patrão']],
+  ['Entro sem abrir a porta, bebo sem ter boca e só vou embora quando tu apaga o lampião. Quem sou eu?', 'A tua sombra', ['O vento', 'O lobisomem']],
+  ['Quanto mais tu tira de mim, maior eu fico. O coveiro me conhece bem. O que sou?', 'Um buraco', ['Uma dívida', 'Uma garrafa']],
+];
+const embaralha = l => [...l].sort(() => Math.random() - .5);
+
+function dilemas() {
+  const d = [];
+  if (S.carolOfertou) d.push(S.carolAceitou
+    ? ['Aceitaste a pistola da Carol. Cem pila por um vizinho dormindo... Quanto vale o próximo?', 'Eu precisava do dinheiro', 'Me arrependo']
+    : ['Recusaste a oferta da Carol. Foi bondade, ou só medo de ser pego?', 'Foi o certo', 'Foi medo']);
+  if (S.showFeito) d.push(['Botaste o Gordo pra tocar. Enquanto a pista pulava, tu olhou quem entrava?', 'O bar precisava de festa', 'Não olhei']);
+  if (S.peteMorto) d.push(['Atiraste no Skinny. Ele pediu pra viver. O monstro estava de que lado do balcão?', 'Era ele ou eu', 'Não sei mais']);
+  if (S.peteSalvo) d.push(['Deixaste o Skinny ir embora naquele corpo. E o dono do corpo, quem deixou?', 'Todo mundo merece chance', 'Não pensei nele']);
+  return d;
+}
+
+async function charada() {
+  const jogo = S; ev = 'charada'; S.charadaVeio = true; actions([]); say(''); cam(HOME());
+  const p = figura(CHARADEIRO); cenaCarol.push(p.root);
+  const fala = async (texto, ops) => { say(texto, 'O Charadeiro'); const r = await pergunta(ops); return r; };
+  const some = () => scene.kids = scene.kids.filter(n => n != p.root);
+  await door(true); await walk(p, PATH, 1.6); await door(false); p.root.r = [0, 0, 0]; p.pose();
+  if (S != jogo) return some();
+  SFX.sting();
+  await fala('Boa noite, atendente. Não vim beber. Vim saber se tu <b>presta atenção</b> no que faz.', [['Manda', 1, 'go']]);
+  for (const [q, a, b] of dilemas()) {
+    await fala(q, [[a, 1], [b, 2]]);
+    await fala('Hum. Guarda essa resposta. Às três da manhã ela volta.', [['...', 1]]);
+  }
+  const g = pick(S.bebidas), outras = embaralha(DRINKS.map(x => x.n).filter(n => n != g.drink)).slice(0, 2);
+  const bebeu = await fala(`Passou por aqui <b>${g.quem}</b>. O que tinha no copo?`, embaralha([g.drink, ...outras]).map(n => [n, n == g.drink]));
+  const [enigma, certa, erradas] = pick(ENIGMAS);
+  const matou = await fala(enigma, embaralha([certa, ...erradas]).map(n => [n, n == certa]));
+  if (S != jogo) return some();
+  const venceu = bebeu && matou;
+  if (venceu) { S.money += 50; S.earned += 50; S.complaints = 0; S.bites = Math.max(0, S.bites - 1); alivio(); toast('🎩 +R$ 50, queixas zeradas e +1 de vida'); }
+  else { S.money = Math.max(0, S.money - 20); S.bites = Math.min(3, S.bites + 1); SFX.chew(); toast('🎩 -R$ 20 e -1 de vida', true); }
+  hud();
+  await fala(venceu ? 'Tu enxerga mais do que parece. Toma, e recomeça limpo.' : `${!bebeu ? `Era <b>${g.drink}</b>. ` : ''}${!matou ? `A resposta era <b>${certa.toLowerCase()}</b>. ` : ''}Quem não presta atenção paga.`, [['...', 1, venceu ? 'go' : 'no']]);
+  say(''); await door(true); await walk(p, [PATH[1], PATH[0], [-1.75, 0, -9.3]], 1.6); await door(false); some();
+  if (S != jogo) return;
+  ev = null; S.wait = 3; checkEnd();
+}
+
+// aparece uma vez por partida, a partir da noite 2, depois de 3 bebidas servidas
+const chegaCharada = arrive; arrive = async () => {
+  if (!S.charadaVeio && S.night >= 2 && S.bebidas?.length >= 3 && dilemas().length && S.min > 60 && !ev && !noShow()) return charada();
+  await chegaCharada();
+};
 </script>
