@@ -88,12 +88,12 @@ button.warn{background:var(--dit),linear-gradient(#a06c12 0 50%,#7a500a 50%)}but
 const cv = document.getElementById('gl');
 const gl = cv.getContext('webgl', { antialias: false, preserveDrawingBuffer: true });
 const VS = `attribute vec3 p,n;attribute vec2 uv;uniform mat4 M,VP;uniform vec2 res;
-uniform vec3 lp[3],lc[3];uniform float amb,emis,affine;varying vec2 vuv;varying float vw,vf;varying vec3 vl;
+uniform vec3 lp[3],lc[3];uniform float amb,emis,affine,dk;varying vec2 vuv;varying float vw,vf;varying vec3 vl;
 void main(){vec4 w=M*vec4(p,1.);vec3 N=normalize(mat3(M)*n);vec3 l=vec3(amb);
 for(int i=0;i<3;i++){vec3 d=lp[i]-w.xyz;float r=length(d);l+=lc[i]*max(dot(N,d/r),.12)/(1.+.09*r*r);}
 vl=mix(min(l,vec3(1.35)),vec3(1.),emis);vec4 c=VP*w;
 vec2 g=res*.5;c.xy=floor(c.xy/c.w*g+.5)/g*c.w;
-vw=mix(1.,c.w,affine);vuv=uv*vw;vf=clamp((c.w-5.)/16.,0.,.75)*(1.-emis);gl_Position=c;}`;
+vw=mix(1.,c.w,affine);vuv=uv*vw;vf=clamp((c.w-5.+1.5*dk)/(16.-8.*dk),0.,.75+.1*dk)*(1.-emis);gl_Position=c;}`;
 const FS = `precision mediump float;uniform sampler2D t;uniform vec3 col,fog;uniform float alpha;
 varying vec2 vuv;varying float vw,vf;varying vec3 vl;
 void main(){vec4 x=texture2D(t,vuv/vw);if(x.a<.4)discard;vec3 c=x.rgb*col*vl;c=mix(c,fog,vf);
@@ -102,7 +102,7 @@ gl_FragColor=vec4(c,alpha*x.a);}`;
 function sh(t, s) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(o); return o; }
 const prog = gl.createProgram();
 gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog); gl.useProgram(prog);
-const U = {}; ['M', 'VP', 'res', 'amb', 'emis', 'affine', 't', 'col', 'fog', 'alpha'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
+const U = {}; ['M', 'VP', 'res', 'amb', 'emis', 'affine', 't', 'col', 'fog', 'alpha', 'dk'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
 U.lp = gl.getUniformLocation(prog, 'lp[0]'); U.lc = gl.getUniformLocation(prog, 'lc[0]');
 const A = { p: gl.getAttribLocation(prog, 'p'), n: gl.getAttribLocation(prog, 'n'), uv: gl.getAttribLocation(prog, 'uv') };
 Object.values(A).forEach(a => gl.enableVertexAttribArray(a));
@@ -252,7 +252,8 @@ function resize() {
   document.body.classList.toggle('pc', ehPC());
   document.body.style.setProperty('--z', Math.max(1.25, Math.min(1.9, innerHeight / 540, innerWidth / 800)));
   const s = Math.max(1, Math.min(innerWidth, innerHeight) / 600);
-  cv.width = Math.round(innerWidth / s); cv.height = Math.round(innerHeight / s); gl.viewport(0, 0, cv.width, cv.height);
+  const q = window.qualidade || 1; // cai só em aparelho que engasga
+  cv.width = Math.round(innerWidth / s * q); cv.height = Math.round(innerHeight / s * q); gl.viewport(0, 0, cv.width, cv.height);
 }
 addEventListener('resize', resize); resize();
 function render(root) {
@@ -265,10 +266,10 @@ function render(root) {
   gl.uniformMatrix4fv(U.VP, false, R.vp); gl.uniform2f(U.res, cv.width, cv.height);
   gl.uniform3fv(U.lp, R.lights.flatMap(l => l.slice(0, 3))); gl.uniform3fv(U.lc, R.lights.flatMap(l => l.slice(3)));
   gl.uniform1f(U.amb, R.amb); gl.uniform3fv(U.fog, R.fog); gl.uniform1i(U.t, 0);
-  const late = [];
+  const late = [], T = performance.now() / 1000; ultGeo = ultTex = null;
   (function walk(n, pm) {
     if (!n.visible) return;
-    const T = performance.now() / 1000, r = n.vivo === undefined ? n.r : [n.r[0] + Math.sin(T * 1.3 + n.vivo) * .018, n.r[1] + Math.sin(T * .47 + n.vivo * 2) * .045, n.r[2] + Math.sin(T * .71 + n.vivo) * .012];
+    const r = n.vivo === undefined ? n.r : [n.r[0] + Math.sin(T * 1.3 + n.vivo) * .018, n.r[1] + Math.sin(T * .47 + n.vivo * 2) * .045, n.r[2] + Math.sin(T * .71 + n.vivo) * .012];
     const m = n.m ? (pm ? mul(pm, n.m) : n.m) : (pm ? mul(pm, trs(n.p, r, n.s)) : trs(n.p, r, n.s));
     if (n.geo) (n.alpha < 1 ? late : null) ? late.push([n, m]) : draw(n, m);
     for (const k of n.kids) walk(k, m);
@@ -276,11 +277,12 @@ function render(root) {
   gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
   late.forEach(([n, m]) => draw(n, m)); gl.depthMask(true); gl.disable(gl.BLEND);
 }
+let ultGeo = null, ultTex = null;
 function draw(n, m) {
-  gl.bindBuffer(gl.ARRAY_BUFFER, n.geo.b);
-  gl.vertexAttribPointer(A.p, 3, gl.FLOAT, false, 32, 0); gl.vertexAttribPointer(A.n, 3, gl.FLOAT, false, 32, 12); gl.vertexAttribPointer(A.uv, 2, gl.FLOAT, false, 32, 24);
+  if (n.geo !== ultGeo) { ultGeo = n.geo; gl.bindBuffer(gl.ARRAY_BUFFER, n.geo.b);
+  gl.vertexAttribPointer(A.p, 3, gl.FLOAT, false, 32, 0); gl.vertexAttribPointer(A.n, 3, gl.FLOAT, false, 32, 12); gl.vertexAttribPointer(A.uv, 2, gl.FLOAT, false, 32, 24); }
   gl.uniformMatrix4fv(U.M, false, m); gl.uniform3fv(U.col, n.col); gl.uniform1f(U.emis, n.emis); gl.uniform1f(U.alpha, n.alpha);
-  gl.uniform1f(U.affine, n.geo === GEO.quad || Math.max(...n.s) > 1.2 ? 0 : .5); gl.bindTexture(gl.TEXTURE_2D, n.tex); gl.drawArrays(gl.TRIANGLES, 0, n.geo.n);
+  gl.uniform1f(U.affine, n.geo === GEO.quad || n.s[0] > 1.2 || n.s[1] > 1.2 || n.s[2] > 1.2 ? 0 : .5); if (n.tex !== ultTex) { ultTex = n.tex; gl.bindTexture(gl.TEXTURE_2D, n.tex); } gl.drawArrays(gl.TRIANGLES, 0, n.geo.n);
 }
 function project(p) {
   const m = R.vp, w = m[3] * p[0] + m[7] * p[1] + m[11] * p[2] + m[15];
@@ -816,14 +818,14 @@ function drawFace(g, f, o = {}) {
     if (o.blink) { g.strokeStyle = '#2a1408'; g.lineWidth = 6; g.beginPath(); g.moveTo(x - 27, ey); g.quadraticCurveTo(x, ey + 9, x + 27, ey); g.stroke(); }
     else {
       g.save(); g.beginPath(); g.ellipse(x, ey, 28, o.vidrado ? 21 : 17, 0, 0, 7); g.clip();
-      const branco = g.createRadialGradient(x, ey, 4, x, ey, 30); branco.addColorStop(0, o.lizard ? '#e8e880' : '#fbf8f0'); branco.addColorStop(1, o.lizard ? '#7a7a20' : '#b8a8a0'); g.fillStyle = branco; g.fillRect(x - 30, ey - 20, 60, 40);
+      const branco = g.createRadialGradient(x, ey, 4, x, ey, 30); branco.addColorStop(0, o.lizard ? '#e8e880' : o.red ? '#ff9088' : '#fbf8f0'); branco.addColorStop(1, o.lizard ? '#7a7a20' : o.red ? '#c82820' : '#b8a8a0'); g.fillStyle = branco; g.fillRect(x - 30, ey - 20, 60, 40);
       g.strokeStyle = o.red ? '#b81810b0' : '#b0404038'; g.lineWidth = o.red ? 1.3 : .8; for (let i = 0; i < (o.red ? 16 : 6); i++) { const l = i % 2 ? -1 : 1, y = ey + rnd(-11, 11); g.beginPath(); g.moveTo(x + l * 29, y); g.quadraticCurveTo(x + l * 21, y + rnd(-6, 6), x + l * rnd(11, 18), y + rnd(-5, 5)); g.stroke(); }
       const cor = o.eye || f.e; g.fillStyle = cor; g.beginPath(); g.arc(x, ey, 14, 0, 7); g.fill();
       for (let i = 0; i < 36; i++) { const t = i / 36 * 6.283; g.strokeStyle = i % 2 ? '#ffffff40' : '#00000050'; g.lineWidth = 1; g.beginPath(); g.moveTo(x + Math.cos(t) * 6, ey + Math.sin(t) * 6); g.lineTo(x + Math.cos(t + .08) * rnd(9, 13), ey + Math.sin(t + .08) * rnd(9, 13)); g.stroke(); }
       g.strokeStyle = '#000000a0'; g.lineWidth = 2; g.beginPath(); g.arc(x, ey, 13.5, 0, 7); g.stroke();
       g.fillStyle = '#050302'; g.beginPath(); o.lizard ? g.ellipse(x, ey, 2.6, 13.5, 0, 0, 7) : g.arc(x, ey, o.vidrado ? 2.4 : 6, 0, 7); g.fill();
       g.fillStyle = '#fff'; g.beginPath(); g.arc(x + 5, ey - 5, 3, 0, 7); g.fill(); g.beginPath(); g.arc(x - 5, ey + 5, 1.4, 0, 7); g.fill();
-      g.fillStyle = '#00000038'; g.fillRect(x - 30, ey - 20, 60, 9); g.restore();
+      g.fillStyle = '#00000038'; g.fillRect(x - 30, ey - 20, 60, 9); if (o.red) { g.fillStyle = f.s; g.fillRect(x - 30, ey - 20, 60, 12); g.fillStyle = '#3a1408'; g.fillRect(x - 30, ey - 9, 60, 2.5); } g.restore();
       g.fillStyle = '#c0605880'; g.beginPath(); g.arc(x - d * 25, ey + 1, 3.5, 0, 7); g.fill();
       g.strokeStyle = '#1c0c04'; g.lineWidth = 4.5; g.beginPath(); g.ellipse(x, ey, 28, o.vidrado ? 21 : 17, 0, Math.PI, 0); g.stroke();
       g.lineWidth = 1.6; for (let i = 0; i < 9; i++) { const t = Math.PI + .35 + i * .3, px = x + Math.cos(t) * 28, py = ey + Math.sin(t) * 17; g.beginPath(); g.moveTo(px, py); g.quadraticCurveTo(px + d * 2, py - 5, px + d * 5, py - 7); g.stroke(); }
@@ -1432,12 +1434,14 @@ function newGame() {
   applyUpgrades();
 }
 // dificuldade progressiva por noite (0=noite1 … 4=noite5)
+// tempo pra ser atendido, em segundos reais: igual em todas as noites
+const paciencia = () => S?.owned?.tv ? 55 : 40;
 function nightDiff() {
   const n = S ? S.night : 1;
   const h = hardOn();
   return {
     anomChance: Math.min(.92, [.3, .42, .52, .6, .7][Math.min(4, n - 1)] + (h ? .1 : 0)),
-    patience: ((S?.owned?.tv ? 150 : 110) - (n - 1) * 14) * (h ? .7 : 1),
+    patience: paciencia(),
     waitMin: Math.max(1.2, 3.2 - n * .35),
     waitMax: Math.max(2.5, 6 - n * .5),
     hintRate: Math.max(.18, .72 - n * .1),
@@ -1741,6 +1745,7 @@ async function walk(p, pts, speed = 2.1) {
       const env = Math.min(1, j == 0 ? k * 4 : 1, j == pts.length - 1 ? (1 - k) * 4 : 1), pete = p.def.id == 'pete';
       p.root.p[1] = (1 - sobe) * (pete ? .1 : .045) * env;
       p.root.r = [0, de + giro * suave(Math.min(1, k * d / .7)), 0];
+      if (j == pts.length - 1 && to[2] > -.3 && Math.abs(to[0]) < 1.2) p.root.r[1] += angulo(p.root.r[1], 0) * suave(Math.max(0, Math.min(1, (k - .3) / .6)));
       p.body.r = [.08 * env, bal * (pete ? .2 : .1) * env, Math.cos(ph) * (pete ? .11 : .04) * env]; p.body.p = [Math.cos(ph) * (pete ? .06 : .022) * env, 0, 0];
       p.head.r = [(-.05 + sobe * (pete ? .18 : .05)) * env, -bal * .1 * env, -Math.cos(ph) * (pete ? .14 : .03) * env];
       if (costas) { // de costas: tronco jogado, passos travados e olhada por cima do ombro
@@ -1749,7 +1754,7 @@ async function walk(p, pts, speed = 2.1) {
         p.root.p[1] = Math.abs(Math.sin(ph)) ** 3 * .06 * env; p.pose(-ph + Math.sin(ph * 2) * .45); }
       if (Math.floor(ph / Math.PI) != p.lastStep) { p.lastStep = Math.floor(ph / Math.PI); SFX.step(); }
     });
-    step += d; from = [...to]; rumo = alvo;
+    step += d; from = [...to]; rumo = j == pts.length - 1 ? p.root.r[1] : alvo;
   }
   p.pose(0); p.root.p[1] = 0; p.body.r = [0, 0, 0]; p.body.p = [0, 0, 0]; p.head.r = [0, 0, 0];
 }
@@ -1906,7 +1911,7 @@ async function arrive() {
   await tween(.8, k => { person.reach = k; person.pose(); });
   SFX.thump();
   if (def.id == 'tecnico' && !def.ee) { await desafio(c); if (cust != c) return; }
-  const hints = def.hints || HINTS; if ((def.ee && !def.disguise) || def.amanda) c.patience = 60;
+  const hints = def.hints || HINTS; 
   const weirdHint = person.anom.length && Math.random() < D.hintRate ? pick((def.hints?.[person.anom[0]] && def.hints[person.anom[0]]) || HINTS[pick(person.anom)] || ['Fiquei meio diferente desde ontem, né?']) : (!person.anom.length && Math.random() < D.falseHint ? pick((def.hints || HINTS)[pick(Object.keys(def.hints || HINTS))]) : '');
   c.ready = true;
   const twistSay = twist ? ` <i>…${def.id == 'truco' ? 'y um poquito' : 'e um pouco'} de ${ING[twist].n.toLowerCase()}, ${def.id == 'truco' ? 'si tiene' : 'se tiver'}.</i>` : '';
@@ -1918,7 +1923,7 @@ async function arrive() {
   if (c.alvo) { const aviso = `Choveu queixa no rádio: toma cuidado com ${c.alvo.name}! É ${descreve(c.alvo)}.`; c.speech = `${aviso} E me vê um ${orderText()}.`; }
   if (c.ronda) c.speech = `Proponho uma troca, patrão: tu me dá a bebida de graça e eu faço uma ronda na porta. Barro o próximo intruso. É um ${orderText()} pela ronda, fechado?`;
   if (def.id == 'truco' && !def.ee) c.speech += ' ¿Um Blackjack antes, che?';
-  if (revelado) c.found = true; if (S.muted && !def.ee && !def.amanda && Math.random() < .4) { trocaAssunto(c, def.mudo || pick(['Que silêncio de velório! Liga essa jukebox.', 'Sem música eu bebo até mais rápido.', 'Bah, nem um vanerão? Que desânimo.'])); c.patience *= .75; } say(c.speech, def.name); mainActions();
+  if (revelado) c.found = true; if (S.muted && !def.ee && !def.amanda && Math.random() < .4) { trocaAssunto(c, def.mudo || pick(['Que silêncio de velório! Liga essa jukebox.', 'Sem música eu bebo até mais rápido.', 'Bah, nem um vanerão? Que desânimo.'])); } say(c.speech, def.name); mainActions();
 }
 async function depart(line) {
   if (cust.dancer && noShow()) return voltaPraPista(line);
@@ -2202,12 +2207,9 @@ async function refuse() {
     say(''); await door(true); p.root.r = [0, 0, 0];
     cam({ eye: [-.7, 1.75, -1.6], at: [-1.8, 1.4, -6.8], fov: .8 });
     await sleep(.7);
-    const m = await transform(p); await sleep(1.2); SFX.growl();
-    await tween(.35, t => { m.s = [1 + .12 * t, 1 - .2 * t, 1]; m.p = [-1.9, 0, -6.6 + .25 * t]; }); // recua e se encolhe
-    SFX.morph();
-    await tween(.7, t => { const u = t * t, k = 1 - u; m.s = [Math.max(.02, 1.12 * k * (1 - .5 * Math.min(1, t * 2))), Math.max(.02, .8 * k + .15 * Math.sin(t * Math.PI)), Math.max(.02, k * .8)]; m.p = [-1.9 + Math.sin(t * 30) * .04 * k, 1.1 * u, -6.35 - 1.25 * u]; m.r = [0, t * t * 5, 0]; }); // tragado pela noite
-    killMonster(); scene.kids = scene.kids.filter(n => n != p.root); await door(false); removeCust(); cam(HOME());
-    S.caught++; toast('Era um intruso. Boa!'); return;
+    const m = await transform(p);
+    if (Math.random() < CHANCE_ATAQUE_PORTA) return ataqueDaPorta(m);
+    await vaiEmbora(m, p); return;
   }
   if (minor) { toast('Menor de idade. Recusa correta.'); return depart('Bah, descobriu... Tô indo, tô indo.'); }
   await depart(line(c.def, 'unfair')); complain('cliente recusado sem motivo'); checkEnd();
@@ -2603,7 +2605,7 @@ async function amandaStay() {
   if (cust.person.anom.length) { const m = await transform(cust.person, true); cust.busy = true; actions([]); await lunge(m); return bite(); }
   S.money += 30; S.earned += 30; toast('Ela deixou R$ 30 no balcão.'); clearExtras(); depart('...Obrigada.');
 }
-function clearExtras() { scene.kids = scene.kids.filter(n => !extras.includes(n)); extras = []; if (W.caixa) W.caixa.p = [.7, 1.15, .86]; }
+function clearExtras() { scene.kids = scene.kids.filter(n => !extras.includes(n)); extras = []; if (W.caixa) W.caixa.p = [0, .68, 1.27]; }
 function startStand(t, o = {}) { if (back) cam(HOME(), true); if (hardOn()) t *= .75; S.stand = { t, max: t, armed: false, shown: -1, ...o }; standButtons(); }
 async function ambush() {
   const c = cust; c.ready = false; c.busy = true; actions([]); closeBench(); closeModal(); closeInspect(); say('');
@@ -2638,7 +2640,7 @@ function robEnd(won) {
 async function threeMasks() {
   ev = 'mascaras'; S.masks = true; actions([]);
   const def = pick(CLIENTS.filter(d => !d.minor)), real = Math.random() * 3 | 0, fakes = ['dentes', 'dedos'].sort(() => Math.random() - .5), xs = [-.95, 0, .95];
-  let looks = 2; W.caixa.p = [1.7, 1.15, .9]; await door(true);
+  let looks = 2; await door(true);
   const ps = xs.map((x, i) => { const p = new Person(def, i == real ? [] : [fakes.pop()]); p.eye = def.face.e; p.face({}); p.root.p = [x, 0, .05]; p.reach = 1; p.pose(); scene.add(p.root); extras.push(p.root); return p; });
   door(false); SFX.sting();
   const menuM = () => {
@@ -3066,10 +3068,9 @@ CLIENTS.push(C('gordodj', 'Gordo DJ', { s: '#c89070', h: '#241812', st: 'short',
 let CLIMA = false; // filtro de terror sempre começa desligado
 const ruido = canvas(128, 128, g => { for (let x = 0; x < 128; x += 2) for (let y = 0; y < 128; y += 2) { const v = Math.random() * 255 | 0; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x, y, 2, 2); } }).toDataURL();
 document.head.insertAdjacentHTML('beforeend', `<style>
-body.clima canvas#${cv.id}{filter:sepia(.28) saturate(.8) contrast(1.18) brightness(.94)}
 #clima,#grao,#cartao{position:fixed;inset:0;pointer-events:none;display:none}
-body.clima #clima,body.clima #grao{display:block}
-#clima{z-index:2;background:radial-gradient(ellipse at 50% 45%,#0000 35%,rgba(6,14,16,var(--v,.6)) 72%,#000 108%),linear-gradient(#0a2a3018,#0000 40%,#6a200014);animation:folego 7s ease-in-out infinite}
+body.clima #clima{display:block}
+#clima{z-index:2;background:radial-gradient(ellipse at 50% 48%,#0000 48%,rgba(0,6,12,var(--v,.45)) 80%,#000000d0 112%)}
 #grao{z-index:2;opacity:.09;background:url(${ruido});animation:grao .5s steps(5) infinite}
 #cartao{z-index:5;background:#000;color:#d8c8a0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:12px;font-family:Georgia,serif;opacity:0;transition:opacity .8s}
 @keyframes folego{50%{transform:scale(1.07)}}
@@ -3122,8 +3123,6 @@ function climaTick(dt) {
     if (S.bites) [0, .28, 1, 1.28].forEach(d => tone(52, .14, { type: 'sine', at: ac.currentTime + d, v: .35 }));
     else if (Math.random() < .2) [0, .35, .7].forEach(d => tone(90, .08, { type: 'square', at: ac.currentTime + d, v: .12 }));
   }
-  // lampião falhando
-  if ((falhaT -= dt) <= 0) { falhaT = rnd(14, 30) - medo * 8; const e = cv.style; let n = 6; const i = setInterval(() => { e.opacity = n % 2 ? .35 : 1; if (!n--) { clearInterval(i); e.opacity = 1; } }, 70); }
   // olhos no escuro
   if ((olhoT -= dt) <= 0) {
     olhoT = rnd(25, 50) - medo * 12;
@@ -3300,7 +3299,7 @@ async function showArrive() {
   const troca = !paraDJ && Math.random() < .15, person = d.p;
   const order = paraDJ ? { n: 'Heineken', i: ['cerveja'], v: 0 } : pick(DRINKS);
   const def = { ...person.def, pede: undefined, marca: paraDJ ? 'Heineken' : undefined, tip: paraDJ ? 0 : 1 + (Math.random() * 6 | 0), barter: troca ? 'droga' : undefined };
-  const c = cust = { def, person, dancer: d, paraDJ, order, twist: null, checks: 1, ready: false, busy: false, askedId: false, patience: 60, inspected: [] };
+  const c = cust = { def, person, dancer: d, paraDJ, order, twist: null, checks: 1, ready: false, busy: false, askedId: false, patience: paciencia(), inspected: [] };
   c.id = makeId(c);
   d.away = true; show.g.kids = show.g.kids.filter(n => n != person.root); scene.add(person.root);
   if (d.copo) { person.root.kids = person.root.kids.filter(n => n != d.copo); d.copo = null; person.grab = null; person.pose(); }
@@ -3493,7 +3492,7 @@ function step(dt) {
   const paused = $('#modal').className == 'on';
   if (phase == 'play') {
     if (!paused) {
-      S.min = Math.min(FIM(), S.min + dt / (SEC_PER_MIN * (noShow() ? 1.5 : 1))); // show: 20% mais longo que os 1,25 de antes
+      S.min = Math.min(FIM(), S.min + dt / (SEC_PER_MIN * (noShow() ? show?.rock ? 2 : 1.5 : 1))); // show: 20% mais longo que os 1,25 de antes
       if (S.robAt && S.min >= S.robAt && !cust && !ev && !atJuke) robbery();
       if (!ev && !cust && !(S.show == 'marcado' && S.min >= 45) && S.min < FIM() && !(S.rock && S.min >= 285 && !noShow())) { S.wait -= dt * (noShow() ? 3 : 1); if (S.wait <= 0) arrive(); }
       if (cust && cust.ready && !cust.inspecting) {
@@ -3703,6 +3702,7 @@ const noite1 = startNight; startNight = (...a) => { fimEncara(); const r = noite
 const limpa1 = cleanup; cleanup = () => { fimEncara(); limpa1(); };
 setInterval(() => { const E = encara; if (!E || phase != 'play') return;
   if (!E.p) { if (S.min < E.min || cust?.def.id == 'velho' || noShow()) return;
+    if (S.gato && !E.liberado) return; // primeiro o gato pula pra mesa e avisa
     const p = new Person(VELHO, []); dress(p, VELHO); p.root.p = [9, 0, -6.6]; p.root.r = [0, -.72, 0]; p.head.r = [.08, 0, .14]; p.reach = 0; p.pose(); scene.add(p.root); E.p = p.root; return; }
   if (E.visto || !R.vp || $('#bench').className == 'on') return;
   const [x, y] = project([9, 1.4, -6.6]); if (x < innerWidth * .1 || x > innerWidth * .9 || y < 0 || y > innerHeight) return;
@@ -3789,13 +3789,12 @@ victory = () => { if (!(!S.peteMorto && !S.bites && !S.complaints && S.money >= 
 
 // cigarro: 10% dos clientes
 const arr0 = arrive;
-arrive = async () => { await arr0(); const c = cust; if (!c?.ready || c.def.minor || c.def.id == 'pete' || c.def.fixo || Math.random() > .1) return;
+arrive = async () => { await arr0(); const c = cust; if (!c?.ready || c.def.minor || c.def.id == 'pete' || c.def.fixo || c.chapado || Math.random() > .1) return;
   c.cigarro = 1; poeCigarro(c.person);
   c.speech += ' <i>Aceita um cigarro?</i>'; say(c.speech, c.def.name); mainActions(); };
 const act0 = actions;
 actions = list => { const c = cust; if (c?.cigarro == 1 && c.ready && list.length && $('#bench').className != 'on') list = [...list, ['🚬 Aceitar cigarro', fumar]]; act0(list); };
-function fumar() { if ($('#fumo')) return; cust.cigarro = 2; S.complaints = Math.max(0, S.complaints - 1); hud(); toast('🚬 Cigarro aceito: 1 queixa a menos.');
-  document.body.insertAdjacentHTML('beforeend', `<div id="fumo"><svg width="240" height="160" viewBox="0 0 240 160"><defs><linearGradient id="fPapel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfc9bc"/><stop offset="0.3" stop-color="#fffdf6"/><stop offset="1" stop-color="#77716a"/></linearGradient><linearGradient id="fFiltro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9742c"/><stop offset="0.3" stop-color="#eeb466"/><stop offset="1" stop-color="#5e3510"/></linearGradient><linearGradient id="fCinza" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a8a8a"/><stop offset="0.3" stop-color="#c9c9c9"/><stop offset="1" stop-color="#3c3c3c"/></linearGradient></defs><g transform="translate(20 130) rotate(-28)"><path d="M0-23L70-21V21L0 23Z" fill="url(#fFiltro)"/><path d="M70-21L196-16V16L70 21Z" fill="url(#fPapel)"/><path d="M70-21V21" stroke="#d9b04a" stroke-width="4"/><path d="M196-16L212-15V15L196 16Z" fill="url(#fCinza)"/><ellipse cx="212" rx="7" ry="15" fill="#ff6a10"/><ellipse cx="213" rx="3.5" ry="8" fill="#ffd060"/></g></svg>${[0, .6, 1.2, 1.8].map(t => `<i style="animation-delay:${t}s"></i>`).join('')}</div>`); setTimeout(() => $('#fumo')?.remove(), 20000); mainActions(); }
+function fumar() { cust.cigarro = 2; S.complaints = Math.max(0, S.complaints - 1); hud(); toast('🚬 Cigarro aceito: 1 queixa a menos.'); naBoca('cigarro'); mainActions(); }
 
 // coveiro: mesma chance de um freguês comum, sem ir pro fim da fila pelas visitas antigas
 const reg2 = makeRegulars; makeRegulars = () => {
@@ -3857,7 +3856,7 @@ function ajustaCena() {
   if (livre && R.vp) {
     const atual = R.sobe || 0, maos = project([0, 1.14, .42])[1] + atual, topo = project([0, 2.02, .12])[1] + atual, hud = $('#hud').getBoundingClientRect().bottom;
     const r = fala.getBoundingClientRect(); // a fala é o que fica mais alto, no computador e no celular
-    const folga = document.body.classList.contains('pc') ? innerHeight * .07 : 10; // no computador, sobra espaço até a ponta dos dedos
+    const folga = document.body.classList.contains('pc') ? innerHeight * .07 : 22; // no computador, sobra espaço até a ponta dos dedos
     if (r.height) alvo = Math.max(0, Math.min(maos + folga - r.top, topo - hud + 6, 170));
   }
   R.sobe = (R.sobe || 0) + (alvo - (R.sobe || 0)) * .14;
@@ -4103,10 +4102,11 @@ peloForro = async p => {
 
 // ---------- cigarro: tira da boca, solta a fumaça e põe de volta, a cada 7 s ----------
 let fumantes = [];
-function poeCigarro(p) {
+function poeCigarro(p, baseado) {
   const cig = p.body.add(N());
-  cig.add(cyl([0, 0, .07], [.022, .13, .022], '#f4efe6', { r: [Math.PI / 2, 0, 0], emis: .7 }), cyl([0, 0, .005], [.024, .045, .024], '#c8883c', { r: [Math.PI / 2, 0, 0], emis: .6 }), ball([0, 0, .14], [.03, .03, .03], '#ff6a10', { emis: 1 }));
-  fumantes.push({ p, cig, t: 3, fio: [0, 1, 2, 3].map(() => p.body.add(ball([0, 0, 0], [.02, .02, .02], '#d8d8d8', { alpha: .28, emis: 1 }))), nuvens: [], g: { k: 0, h: [0, 0, 0], e: [0, 0, 0] } });
+  if (baseado) cig.add(...pecasBaseado());
+  else cig.add(cyl([0, 0, .07], [.022, .13, .022], '#f4efe6', { r: [Math.PI / 2, 0, 0], emis: .7 }), cyl([0, 0, .005], [.024, .045, .024], '#c8883c', { r: [Math.PI / 2, 0, 0], emis: .6 }), ball([0, 0, .14], [.03, .03, .03], '#ff6a10', { emis: 1 }));
+  fumantes.push({ p, cig, baseado, t: 3, fio: [0, 1, 2, 3].map(() => p.body.add(ball([0, 0, 0], [.02, .02, .02], '#d8d8d8', { alpha: .28, emis: 1 }))), nuvens: [], g: { k: 0, h: [0, 0, 0], e: [0, 0, 0] } });
 }
 function vivo(no, raiz) { return raiz == no || raiz.kids.some(k => vivo(no, k)); }
 function fumaTick(dt) {
@@ -4125,7 +4125,7 @@ function fumaTick(dt) {
       p.gesto = f.g; p.pose(); naMao = t > 4.1 && t < 6.1;
       if (t > 4.6 && t < 5.8) {
         p.head.r = [-.16 * Math.sin((t - 4.6) / 1.2 * Math.PI), p.head.r[1], 0];
-        if ((f.solta = (f.solta || 0) - dt) <= 0) { f.solta = .07; f.nuvens.push({ n: p.body.add(ball(boca, [.02, .02, .02], '#e4e4e4', { alpha: .32, emis: 1 })), t: 0, o: [...boca], vx: rnd(-.06, .06), vy: rnd(.01, .12) }); }
+        if ((f.solta = (f.solta || 0) - dt) <= 0) { f.solta = f.baseado ? .035 : .07; f.nuvens.push({ n: p.body.add(ball(boca, [.02, .02, .02], '#e4e4e4', { alpha: .32, emis: 1 })), t: 0, o: [...boca], vx: rnd(-.06, .06), vy: rnd(.01, .12) }); }
       }
     } else if (p.gesto == f.g) { p.gesto = null; p.pose(); }
     const mao = p.arms[0].hand.p;
@@ -4464,8 +4464,8 @@ function alivio() {
   g.connect(ac.destination); o.start(t); o.stop(t + 1.2); hiss(.9, { type: 'bandpass', f: 1000, at: .1, v: .05 });
 }
 
-// ===== show do Kleiton: 4:50, a música entorta e todo mundo encara o balcão =====
-const ENCARA = 350;
+// ===== show do Kleiton: 4:55, a música entorta e todo mundo encara o balcão =====
+const ENCARA = 355, SEM_PEDIDO = 350;
 let entorta = null;
 const sm0 = showMusic; showMusic = i => {
   if (!show?.rock || S.min < ENCARA) return sm0(i);
@@ -4521,7 +4521,7 @@ const sa0 = showArrive; showArrive = async function () {
   const person = new Person(def, []); person.body.s = [0, 0, 0];
   d.away = true; d.p = person; festa.g.kids = festa.g.kids.filter(n => n != m);
   m.p = [0, 0, 0]; m.r = [0, 0, 0]; m.s = [.85, .85, .85]; person.root.add(m); person.real = m; person.root.p = [...d.casa]; scene.add(person.root);
-  const c = cust = { def, person, dancer: d, monstro: true, order: pick(DRINKS), twist: null, checks: 1, ready: false, busy: false, askedId: false, patience: 60, inspected: [] };
+  const c = cust = { def, person, dancer: d, monstro: true, order: pick(DRINKS), twist: null, checks: 1, ready: false, busy: false, askedId: false, patience: paciencia(), inspected: [] };
   c.id = makeId(c); SFX.growl();
   await walk(person, [[d.casa[0] * .4, 0, -1.6], PATH[2]], 2.6);
   if (cust != c) return;
@@ -4780,13 +4780,6 @@ const saiCarol = depart; depart = async fala => {
   SFX.heart(); setTimeout(() => climaCarol(false), 2400);
   return saiCarol(sim ? 'Fico atrás da porta. Eu sei esperar sem fazer barulho nenhum.' : 'Tudo bem... Esquece. Eu sei que horas tu fecha.');
 };
-// no balcão, de vez em quando ela entorta a cabeça e fica encarando
-const tiqueCarol = benchTick; benchTick = dt => {
-  tiqueCarol(dt);
-  const c = cust; if (c?.def.id != 'carol' || !c.ready || c.busy || c.inspecting || c.person.gesto) return;
-  c.encara = (c.encara ?? 0) + dt; const u = c.encara % 9, k = suave(Math.max(0, Math.min(1, (u - 3) * 1.2, (7 - u) * 1.2)));
-  c.person.head.r = [.08 * k, 0, .36 * k];
-};
 const chegaCarol = arrive; arrive = async () => {
   const x = S.xerife;
   if (x && S.night > x.noite && !ev && !noShow()) return xerifes(x);
@@ -4879,7 +4872,7 @@ async function tranquiliza() {
   await walk(carol, [PATH[0], PATH[1], [x0, 0, ombroZ - ALCANCE]], 2);
   await virar(carol, 0); carol.pose(); caraDeCarol(carol);
   cam({ eye: [0, 2.3, 1.7], at: [x0, .8, ombroZ], fov: .82 });
-  await tween(1.1, k => carol.head.r = [.1 * k, 0, .42 * suave(k)]);
+  await sleep(.6);
   say('Olha só... dormindo tão bonitinho. Agora é meu.', 'Carol');
   await sleep(2.4); say('');
   await tween(1.2, k => agacha(carol, suave(k)));
@@ -4922,8 +4915,8 @@ async function xerifes(x) {
   const a = figura(XERIFES[0]), b = figura(XERIFES[1]); cenaCarol.push(a.root, b.root);
   [a, b].forEach(p => p.body.add(ball([-.13, 1.5, .23], [.09, .09, .03], '#ffd040', { emis: .9 })));
   await door(true);
-  await walk(a, [PATH[0], PATH[1], [-.76, 0, .06]]);
-  await walk(b, [PATH[0], PATH[1], [.76, 0, -.06]]);
+  const atras = async (p, rota, v) => { await sleep(.55); await walk(p, rota, v); };
+  await Promise.all([walk(a, [PATH[0], PATH[1], [-.76, 0, .06]]), atras(b, [PATH[0], PATH[1], [.76, 0, -.06]])]);
   await door(false); [a, b].forEach(p => { p.root.r = [0, 0, 0]; p.pose(); });
   SFX.sting();
   say(`Boa noite. <b>${x.nome}</b> não voltou pra casa ontem, e o último lugar foi este balcão.`, XERIFES[0].name);
@@ -4931,7 +4924,8 @@ async function xerifes(x) {
   say('A gente sabe que tu tá envolvido no sequestro. Ainda não dá pra provar. Mas vamos ficar de olho em ti.', XERIFES[1].name);
   await pergunta([['...', 1, 'no']]);
   say('');
-  for (const p of [b, a]) { await door(true); await walk(p, [PATH[1], PATH[0], [-1.75, 0, -9.3]], 2.2); some(p); }
+  const fora = [PATH[1], PATH[0], [-1.75, 0, -9.3]], atrasSai = async p => { await sleep(.55); await walk(p, fora, 2.2); some(p); };
+  await door(true); await Promise.all([walk(b, fora, 2.2).then(() => some(b)), atrasSai(a)]);
   await door(false);
   if (S != jogo) return;
   ev = null; S.wait = 3; toast('👁 Os xerifes estão de olho em ti.', true);
@@ -4969,10 +4963,10 @@ async function fogePolicia() {
   await tween(2.6, k => P.carro.p = [9.85, 0, z0 - 9 * k * k]);
   if (meu()) fimPolicia();
 }
-const noitePolicia = startNight; startNight = (...a) => { fimPolicia(); const r = noitePolicia(...a); if (Math.random() < .1) policia = { min: 30 + Math.random() * 190 }; return r; };
+const noitePolicia = startNight; startNight = (...a) => { fimPolicia(); const r = noitePolicia(...a); if (Math.random() < .2) policia = { min: 30 + Math.random() * 190 }; return r; };
 const limpaPolicia = cleanup; cleanup = () => { fimPolicia(); limpaPolicia(); };
 setInterval(() => { const P = policia; if (!P || phase != 'play' || pausado) return;
-  if (!P.nos) { if (S.min >= P.min && !encara?.p && cust?.def.id != 'velho' && !ev && !noShow()) chegaPolicia(); return; }
+  if (!P.nos) { if (S.min >= P.min && !encara?.p && cust?.def.id != 'velho' && !ev && !noShow() && (!S.gato || P.liberado)) chegaPolicia(); return; } // com gato, ele avisa antes
   if (encara && !encara.p) encara.min = Math.max(encara.min, S.min + 15); // o Velho não divide a janela
   if (P.visto || ev || !R.vp || $('#bench').className == 'on') return;
   const [x, y] = project([8.6, 1.5, -6.2]); if (x < innerWidth * .08 || x > innerWidth * .92 || y < 0 || y > innerHeight) return;
@@ -4997,6 +4991,63 @@ const PELAGENS = {
   branco: { nome: 'branco com amarelo', base: '#f0ece2', clara: '#fffdf6', mancha: '#e8a028', listra: '#c87c18', olho: '#58a8d8', orelha: '#f0a0a8', nariz: '#e87888', bigode: '#ffffff' },
   cinza: { nome: 'cinza e bege', base: '#8c867c', clara: '#d8c4a0', mancha: '#c4a878', listra: '#4c463e', olho: '#e0b030', orelha: '#d89090', nariz: '#b86870', bigode: '#f4f0e4' }
 };
+// pele lisa e contínua ao longo de um caminho [altura, avanço, raio]; a cor é pintada na malha, sem nada saltando pra fora
+function peleGeo(P, corDe) {
+  const S = 16, R = [], M = (P.length - 1) * 6, val = (k, j, t) => { const v = i => P[Math.max(0, Math.min(P.length - 1, i))][j], a = v(k - 1), b = v(k), c = v(k + 1), e = v(k + 2);
+    return .5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - e) * t * t + (3 * b - a - 3 * c + e) * t * t * t); };
+  const pt = m => { const k = Math.min(P.length - 2, m / 6 | 0), t = m / 6 - k; return [val(k, 0, t), val(k, 1, t), Math.max(.002, val(k, 2, t))]; };
+  const anel = (m, f) => { const [y, z, r] = pt(m), a = pt(Math.max(0, m - 1)), b = pt(Math.min(M, m + 1)), T = norm([0, b[0] - a[0], b[1] - a[1]]), V = [0, -T[2], T[1]];
+    return Array.from({ length: S }, (_, i) => { const g = i / S * Math.PI * 2, u = Math.sin(g) * r * f * .9, v = Math.cos(g) * r * f; return [u, y + V[1] * v, z + V[2] * v]; }); };
+  const fecha = (m, lado) => { const [y, z, r] = pt(m), a = pt(Math.max(0, m - 1)), b = pt(Math.min(M, m + 1)), T = norm([0, b[0] - a[0], b[1] - a[1]]);
+    return [.85, .5, .04].map((f, n) => anel(m, f).map(q => [q[0], q[1] + T[1] * r * lado * (n + 1) * .28, q[2] + T[2] * r * lado * (n + 1) * .28])); };
+  R.push(...fecha(0, -1).reverse()); for (let m = 0; m <= M; m++) R.push(anel(m, 1)); R.push(...fecha(M, 1));
+  const at = (k, i) => R[Math.max(0, Math.min(R.length - 1, k))][(i + S) % S];
+  const nm = (k, i) => norm(cross(sub(at(k, i + 1), at(k, i - 1)), sub(at(k + 1, i), at(k - 1, i))));
+  const D = {};
+  for (let k = 1; k < R.length; k++) for (let i = 0; i < S; i++) {
+    const d = D[corDe((k - 3) / M, Math.cos((i + .5) / S * Math.PI * 2))] ||= [];
+    for (const [a, b] of [[k - 1, i], [k - 1, i + 1], [k, i + 1], [k - 1, i], [k, i + 1], [k, i]]) d.push(...at(a, b), ...nm(a, b), 0, 0);
+  }
+  return Object.entries(D).map(([c, d]) => [c, mesh(d)]);
+}
+// gato assustado (como na foto): costas em arco, pernas esticadas e rabo peludo caindo em gancho
+const ARCOS = {};
+function gatoArqueado(C, cor, E) {
+  return ARCOS[cor] ||= Array.from({ length: 7 }, (_, n) => {
+    const a = n / 6, mix = (de, para) => de.map((p, i) => p.map((v, j) => v + (para[i][j] - v) * a));
+    const g = N(), poe = (geos, x = 0) => geos.forEach(([c, geo]) => { const m = g.add(N({ c, emis: E, p: [x, 0, 0] })); m.geo = geo; });
+    const faixa = (u, q) => C.listra && (u * q % 1) > .68;
+    // tronco: do traseiro ao pescoço
+    poe(peleGeo(mix([[.17, -.13, .045], [.19, -.09, .07], [.19, -.03, .064], [.19, .035, .065], [.19, .09, .066], [.215, .15, .044]],
+      [[.19, -.125, .046], [.235, -.098, .07], [.288, -.035, .062], [.278, .035, .062], [.212, .09, .066], [.222, .15, .044]]),
+      (u, baixo) => baixo > .55 ? C.clara : faixa(u, 8) && baixo > -.95 ? C.listra : C.mancha && u > .12 && u < .42 && baixo < 0 ? C.mancha : C.base));
+    // rabo
+    poe(peleGeo(mix([[.19, -.14, .03], [.2, -.19, .032], [.2, -.23, .034], [.19, -.27, .032], [.18, -.31, .025], [.18, -.34, .012]],
+      [[.215, -.12, .033], [.29, -.17, .042], [.278, -.235, .048], [.19, -.262, .047], [.1, -.262, .038], [.05, -.29, .014]]),
+      (u, baixo) => u > .82 ? (C.listra || C.base) : faixa(u, 5) ? C.listra : C.base));
+    // pernas
+    [-1, 1].forEach(d => {
+      const meia = cor == 'preto' ? C.base : C.clara;
+      const cores = (u, baixo) => u < .14 ? meia : faixa(u, 5) && u < .75 ? C.listra : C.mancha && d > 0 && u > .7 ? C.mancha : C.base;
+      poe(peleGeo([[.022, .118, .022], [.07, .114, .022], [.13, .106, .027], [.2, .088, .038]], cores), d * .044);
+      poe(peleGeo([[.022, -.112, .022], [.065, -.134, .022], [.11, -.14, .029], [.17, -.108, .043], [.215, -.095, .045]], cores), d * .048);
+    });
+    return g;
+  });
+}
+function gatoSaltando(C, cor, E) {
+  const g = N(), meia = cor == 'preto' ? C.base : C.clara;
+  const poe = (geos, x = 0) => geos.forEach(([c, geo]) => { const m = g.add(N({ c, emis: E, p: [x, 0, 0] })); m.geo = geo; });
+  const faixa = (u, q) => C.listra && (u * q % 1) > .68;
+  poe(peleGeo([[.17, -.15, .045], [.18, -.11, .068], [.18, -.04, .06], [.185, .035, .062], [.195, .1, .064], [.225, .155, .044]],
+    (u, baixo) => baixo > .55 ? C.clara : faixa(u, 8) && baixo > -.95 ? C.listra : C.mancha && u > .12 && u < .42 && baixo < 0 ? C.mancha : C.base));
+  poe(peleGeo([[.19, -.15, .03], [.215, -.21, .03], [.23, -.28, .03], [.255, -.34, .027], [.29, -.38, .012]], (u, baixo) => faixa(u, 5) ? C.listra : C.base));
+  [-1, 1].forEach(d => {
+    poe(peleGeo([[.18, .09, .036], [.14, .15, .026], [.105, .21, .021], [.09, .255, .024]], (u, baixo) => u > .82 ? meia : faixa(u, 5) ? C.listra : C.base), d * .044);
+    poe(peleGeo([[.175, -.11, .044], [.12, -.16, .029], [.11, -.23, .022], [.085, -.275, .023]], (u, baixo) => u > .82 ? meia : faixa(u, 5) ? C.listra : C.base), d * .048);
+  });
+  return g;
+}
 function criaGato(cor) {
   const C = PELAGENS[cor], g = N(), E = .42;
   const bola = (pai, p, s, c, e = E) => pai.add(ball(p, s, c, { emis: e }));
@@ -5070,9 +5121,21 @@ function criaGato(cor) {
       fr: [[[.06, .07, .05], [.08, .03, .11], [.135, .019, .13]], [[.07, .08, .03], [.12, .03, .08], [.175, .019, .11]]],
       tr: [[-.075, .018, .11], [-.02, .018, .1]], rabo: [[-.19, .06, -.02], [-.2, .028, .09], [-.09, .024, .15], [.03, .024, .165], [.12, .026, .16]] }
   };
+  // assustado: em pé, costas arqueadas e rabo grosso em U, cabeça virada pra quem atirou
+  POSES.bravo = { peito: [[0, .19, .085], [.12, .15, .14]], barriga: [[0, .25, -.012], [.13, .15, .16]], anca: [[0, .208, -.1], [.135, .16, .14]],
+    coxas: [[[-.05, .175, -.11], [.065, .125, .09]], [[.05, .175, -.11], [.065, .125, .09]]],
+    cab: [[0, .245, .185], [.1, -.85, .08]], col: [[0, .2, .15], [.55, 0, 0]],
+    fr: [[[-.045, .18, .1], [-.047, .1, .112], [-.048, .02, .118]], [[.045, .18, .1], [.047, .1, .112], [.048, .02, .118]]],
+    tr: [[-.056, .019, -.115], [.056, .019, -.115]], rabo: [[0, .24, -.15], [0, .33, -.215], [0, .32, -.285], [0, .23, -.315], [0, .12, -.31]] };
+  // tudo que é do corpo normal some enquanto o gato está arqueado
+  const corpo = [peito, barriga, anca, ...coxas, ...frente.flatMap(f => [f.a, f.b, f.j]), ...rabo.flatMap(r => [r.t, r.j])];
+  const arcos = gatoArqueado(C, cor, E).map(a => { g.add(N()).add(a); return a; });
+  let arco = 0, saltando = false;
+  const salto = g.add(gatoSaltando(C, cor, E)); salto.visible = false;
+  const patas = [...frente.map(f => f.p), ...tras];
   const mistura = (a, b, k) => typeof a == 'number' ? a + (b - a) * k : Array.isArray(a) ? a.map((v, i) => mistura(v, b[i], k)) : Object.fromEntries(Object.keys(a).map(n => [n, mistura(a[n], b[n], k)]));
   let de = POSES.sentado, atual = de, alvo = 'sentado', k = 1, resta = 5, t = 0, pisca = 3, ultimo = 'dormindo';
-  const vai = nome => { de = atual; alvo = nome; k = 0; resta = { sentado: 6, lambendo: 5, pao: 11, dormindo: 14 }[nome]; };
+  const vai = nome => { de = alvo == 'bravo' ? POSES.sentado : atual; alvo = nome; k = 0; resta = { sentado: 6, lambendo: 5, pao: 11, dormindo: 14, bravo: 1.8 }[nome]; };
   const anima = dt => {
     t += dt; resta -= dt; k = Math.min(1, k + dt / 1.1);
     if (resta <= 0) { // sentado → se lambe → deita (alternando as duas posições)
@@ -5080,7 +5143,8 @@ function criaGato(cor) {
       else if (alvo == 'lambendo') { ultimo = ultimo == 'pao' ? 'dormindo' : 'pao'; vai(ultimo); }
       else vai('sentado');
     }
-    atual = mistura(de, POSES[alvo], suave(k));
+    arco = Math.max(0, Math.min(1, arco + (alvo == 'bravo' ? dt / .22 : -dt / .3)));
+    atual = arco > 0 ? mistura(POSES.sentado, POSES.bravo, suave(arco)) : mistura(de, POSES[alvo], suave(k));
     const P = atual, lambe = alvo == 'lambendo' && k >= 1 ? Math.max(0, Math.sin(t * 7)) : 0, dorme = alvo == 'dormindo' && k > .6, ar = 1 + Math.sin(t * (dorme ? 1.7 : 2.6)) * (dorme ? .045 : .022);
     const poe = (n, [p, s], r = 1) => { n.p = p; n.s = [s[0], s[1] * r, s[2]]; };
     poe(peito, P.peito, ar); poe(barriga, P.barriga, ar); poe(anca, P.anca); coxas.forEach((c, i) => poe(c, P.coxas[i]));
@@ -5091,14 +5155,19 @@ function criaGato(cor) {
       f.p.r = [i == 1 && alvo == 'lambendo' ? -1.25 * suave(k) : 0, 0, 0]; });
     tras.forEach((p, i) => p.p = P.tr[i]);
     rabo.forEach((r, i) => { const onda = j => { const q = P.rabo[j], v = dorme ? 0 : Math.sin(t * 2 - j * .9) * .007 * j * j / 2; return [q[0] + v, q[1] + (j == 4 && !dorme ? Math.max(0, Math.sin(t * 1.4)) * .02 : 0), q[2]]; };
-      const b = onda(i + 1), th = .054 - i * .006; r.t.bone(onda(i), b, th); r.j.p = b; r.j.s = [th, th, th]; });
+      const b = onda(i + 1), th = alvo == 'bravo' ? .092 - i * .008 : .054 - i * .006; r.t.bone(onda(i), b, th); r.j.p = b; r.j.s = [th, th, th]; });
     pisca -= dt; if (pisca < -.14) pisca = rnd(2, 6);
     const olhoFechado = dorme || pisca < 0 || (alvo == 'lambendo' && k >= 1) || (alvo == 'pao' && Math.sin(t * .8) > .7);
     abertos.forEach(a => a.visible = !olhoFechado); fechados.forEach(f => f.visible = olhoFechado);
     lingua.visible = lambe > .25;
+    corpo.forEach(n => n.visible = arco == 0);
+    const quadro = Math.round(suave(arco) * 6);
+    salto.visible = saltando; patas.forEach(n => n.visible = !saltando); sombra.visible = !saltando;
+    if (saltando) { corpo.forEach(n => n.visible = false); cab.p = [0, .262, .185]; cab.r = [.05, 0, 0]; coleira.p = [0, .215, .14]; coleira.r = [.8, 0, 0]; }
+    arcos.forEach((a, i) => a.visible = arco > 0 && i == quadro);
   };
   anima(0);
-  return { n: g, cor, anima, vai: nome => { vai(nome); resta = 1e9; k = 0; } };
+  return { n: g, cor, anima, pula: v => { saltando = v; }, livre: () => { vai('sentado'); }, assusta: () => { vai('bravo'); k = .5; }, vai: nome => { vai(nome); resta = 1e9; k = 0; } };
 }
 let gatoBar = null, gatoLoja = null;
 const sorteiaGato = () => pick(Object.keys(PELAGENS));
@@ -5107,7 +5176,7 @@ const tiqueGato = benchTick; benchTick = dt => {
   tiqueGato(dt);
   if (S?.gato && gatoBar?.cor != S.gato) {
     if (gatoBar) drop(gatoBar.n);
-    gatoBar = criaGato(S.gato); gatoBar.n.p = [-.36, 1.145, .9]; gatoBar.n.r = [0, .3, 0]; scene.add(gatoBar.n);
+    gatoBar = criaGato(S.gato); gatoBar.n.p = [.62, 1.145, .9]; gatoBar.n.r = [0, -.4, 0]; scene.add(gatoBar.n);
   }
   if (gatoBar) { gatoBar.n.visible = !!S?.gato && !cust?.inspecting; if (S?.gato) gatoBar.anima(dt); }
   if (gatoLoja?.n.visible) gatoLoja.anima(dt);
@@ -5215,9 +5284,6 @@ function roupaDe(def) {
   return r ? { ...def, body: { ...def.body, shirt: '#' + r[0], pants: '#' + r[1] }, detalhe: r[2] } : def;
 }
 Person = class extends Person { constructor(def, anom) { const d = roupaDe(def); super(d, anom);
-  if (d.detalhe == 'j') [-1, 1].forEach(l => this.body.add(box([l * .15, 1.12, .15], [.09, .56, .04], d.body.pants)));
-  if (d.detalhe == 'l') this.body.add(box([0, 1.4, .15], [.2, .09, .05], '#d9a441'), box([0, 1.3, .16], [.07, .13, .03], '#d9a441'));
-  if (d.detalhe == 's') this.body.add(box([0, 1.16, .16], [.36, .07, .02], '#f4efe0'));
 } };
 const descreve0 = descreve; descreve = d => descreve0(roupaDe(d));
 
@@ -5263,9 +5329,20 @@ function daPassagem(a) {
 }
 
 // ===== O Charadeiro: cobra a memória e as escolhas do atendente =====
-const CHARADEIRO = C('charadeiro', 'O Charadeiro', { s: '#c8b0a0', h: '#d8d4cc', st: 'side', e: '#7a5a20', nose: 2, brow: 2, beard: 'mustache', glasses: 1 }, { shirt: '#2b1f3a', pants: '#141018', thin: 1, hat: ['gorro', '#5a1420'] }, { hi: ['...'], order: ['{d}'], unfair: ['...'], thanks: ['...'] });
+const CHARADEIRO = C('charadeiro', 'O Charadeiro', { s: '#c8b0a0', h: '#d8d4cc', st: 'side', e: '#7a5a20', nose: 2, brow: 2, beard: 'mustache', glasses: 1 }, { shirt: '#2b1f3a', pants: '#141018', thin: 1 }, { hi: ['...'], order: ['{d}'], unfair: ['...'], thanks: ['...'] });
 Person = class extends Person { constructor(def, anom) { super(def, anom); if (def.id != 'charadeiro') return;
-  this.body.add(box([0, 1.1, .16], [.34, .018, .02], '#d9a441', { emis: .4 }), ball([.14, 1.04, .17], [.08, .08, .03], '#f0c860', { emis: .6 })); } };
+  const h = this.head, t = this.body, e = { emis: .45 };
+  // cartola torta e listrada, com cata-vento
+  const c = h.add(N({ p: [0, .17, 0], r: [0, 0, -.16] }));
+  c.add(cyl([0, .02, 0], [.52, .035, .48], '#5a1470', e));
+  [0, 1, 2, 3].forEach(i => c.add(cyl([0, .09 + i * .1, 0], [.3, .1, .28], i % 2 ? '#f4e8c0' : '#e0306a', e)));
+  this.helice = c.add(N({ p: [0, .5, 0] })); this.helice.add(box([0, 0, 0], [.46, .025, .07], '#20c0e0', e), box([0, 0, 0], [.07, .025, .46], '#ffd020', e), ball([0, .03, 0], [.06, .06, .06], '#e02020', e));
+  // gravata gigante, nariz de bola e bigodão enrolado
+  this.gravata = t.add(N({ p: [0, 1.36, .21] }));
+  [-1, 1].forEach(l => { this.gravata.add(box([l * .13, 0, 0], [.2, .17, .05], '#ffd020', e), ball([l * .15, .03, .03], [.05, .05, .02], '#e0306a', e));
+    h.add(ball([l * .09, -.085, .175], [.12, .04, .04], '#3a2010'), ball([l * .16, -.055, .165], [.05, .05, .03], '#3a2010')); });
+  this.gravata.add(ball([0, 0, .02], [.09, .09, .06], '#e0306a', e));
+  h.add(ball([0, -.025, .2], [.085, .085, .085], '#e82828', e)); } };
 
 // anota o que cada freguês bebeu
 const saiAnotando = depart; depart = async fala => {
@@ -5294,15 +5371,17 @@ function dilemas() {
 async function charada() {
   const jogo = S; ev = 'charada'; S.charadaVeio = true; actions([]); say(''); cam(HOME());
   const p = figura(CHARADEIRO); cenaCarol.push(p.root);
-  const fala = async (texto, ops) => { say(texto, 'O Charadeiro'); const r = await pergunta(ops); return r; };
+  const buzina = () => [0, .14].forEach((d, i) => ac && tone(i ? 330 : 440, .12, { type: 'square', v: .12, at: ac.currentTime + d }));
+  const gira = () => { if (!scene.kids.includes(p.root)) return; const t = performance.now() / 1000; p.helice.r = [0, t * 12, 0]; p.gravata.r = [0, 0, Math.sin(t * 5) * .14]; requestAnimationFrame(gira); };
+  const fala = async (texto, ops) => { say(texto, 'O Charadeiro'); buzina(); const r = await pergunta(ops); return r; };
   const some = () => scene.kids = scene.kids.filter(n => n != p.root);
-  await door(true); await walk(p, PATH, 1.6); await door(false); p.root.r = [0, 0, 0]; p.pose();
+  await door(true); await walk(p, PATH, 1.6); await door(false); requestAnimationFrame(gira);
+  await tween(1, k => { p.root.r = [0, k * Math.PI * 2, 0]; p.root.p[1] = Math.sin(k * Math.PI) * .3; }); p.root.r = [0, 0, 0]; p.root.p[1] = 0; p.pose();
   if (S != jogo) return some();
-  SFX.sting();
-  await fala('Boa noite, atendente. Não vim beber. Vim saber se tu <b>presta atenção</b> no que faz.', [['Manda', 1, 'go']]);
+  await fala('TCHA-RAAAM! Cheguei! Não quero beber, da última vez minha hélice saiu voando. Vim ver se tu <b>presta atenção</b>!', [['Manda', 1, 'go']]);
   for (const [q, a, b] of dilemas()) {
     await fala(q, [[a, 1], [b, 2]]);
-    await fala('Hum. Guarda essa resposta. Às três da manhã ela volta.', [['...', 1]]);
+    await fala('Anotado no meu bigode! Às três da manhã essa resposta volta pra te puxar o pé.', [['...', 1]]);
   }
   const g = pick(S.bebidas), outras = embaralha(DRINKS.map(x => x.n).filter(n => n != g.drink)).slice(0, 2);
   const bebeu = await fala(`Passou por aqui <b>${g.quem}</b>. O que tinha no copo?`, embaralha([g.drink, ...outras]).map(n => [n, n == g.drink]));
@@ -5313,7 +5392,7 @@ async function charada() {
   if (venceu) { S.money += 50; S.earned += 50; S.complaints = 0; S.bites = Math.max(0, S.bites - 1); alivio(); toast('🎩 +R$ 50, queixas zeradas e +1 de vida'); }
   else { S.money = Math.max(0, S.money - 20); S.bites = Math.min(3, S.bites + 1); SFX.chew(); toast('🎩 -R$ 20 e -1 de vida', true); }
   hud();
-  await fala(venceu ? 'Tu enxerga mais do que parece. Toma, e recomeça limpo.' : `${!bebeu ? `Era <b>${g.drink}</b>. ` : ''}${!matou ? `A resposta era <b>${certa.toLowerCase()}</b>. ` : ''}Quem não presta atenção paga.`, [['...', 1, venceu ? 'go' : 'no']]);
+  await fala(venceu ? 'BAH! Acertou tudo! Minha gravata até arrepiou. Toma, antes que eu me arrependa!' : `${!bebeu ? `Era <b>${g.drink}</b>. ` : ''}${!matou ? `A resposta era <b>${certa.toLowerCase()}</b>. ` : ''}FÓÓÓM! Errou! E a minha cartola cobra ingresso.`, [['...', 1, venceu ? 'go' : 'no']]);
   say(''); await door(true); await walk(p, [PATH[1], PATH[0], [-1.75, 0, -9.3]], 1.6); await door(false); some();
   if (S != jogo) return;
   ev = null; S.wait = 3; checkEnd();
@@ -5324,4 +5403,455 @@ const chegaCharada = arrive; arrive = async () => {
   if (!S.charadaVeio && S.night >= 2 && S.bebidas?.length >= 3 && dilemas().length && S.min > 60 && !ev && !noShow()) return charada();
   await chegaCharada();
 };
+
+// ===== celular: caixa de fala menor, para não cobrir as mãos =====
+document.head.insertAdjacentHTML('beforeend', `<style>
+body:not(.pc) #say{font-size:16.5px;line-height:1.18;padding:5px 10px;max-height:18vh}
+body:not(.pc) #say b.who{font-size:15px;margin-bottom:2px}
+body:not(.pc) #bottom{gap:5px}
+</style>`);
+// ===== iPhone pela tela de início: o Safari informa a altura sem a barra de status e sobrava uma faixa preta =====
+if (navigator.standalone) {
+  // mede 100vh direto (o jogo tem uma função chamada screen, que esconde o screen do navegador)
+  const sonda = document.body.appendChild(document.createElement('div'));
+  sonda.style.cssText = 'position:fixed;top:0;left:0;width:0;height:100vh;height:max(100vh,100lvh);visibility:hidden';
+  const alturaReal = () => sonda.offsetHeight;
+  Object.defineProperty(window, 'innerHeight', { configurable: true, get: alturaReal });
+  const estica = () => { const h = alturaReal() + 'px';
+    [document.documentElement, document.body, $('#gl')].forEach(el => el.style.height = h); resize(); };
+  addEventListener('orientationchange', () => setTimeout(estica, 300)); estica();
+}
+
+// ===== detalhes dos personagens de destaque (tudo do peito para cima, onde o balcão deixa ver) =====
+const OURO = '#f0c050', ACO = '#dfe4ee', COURO = '#4a2410', FAIXA = '#e8e0c8', SANGUE = '#8a1c14';
+function enfeita(q, id) {
+  const h = q.head, t = q.body, brilho = { emis: .35 };
+  const bx = (n, p, sz, c) => n.add(box(p, sz, c, brilho)), bo = (n, p, sz, c) => n.add(ball(p, sz, c, brilho)), li = (n, a, b, e, c) => n.add(cyl([0, 0, 0], [1, 1, 1], c, brilho)).bone(a, b, e);
+  const colar = (c, e, baixo) => { li(t, [-.12, 1.45, .14], [0, baixo, .19], e, c); li(t, [0, baixo, .19], [.12, 1.45, .14], e, c); };
+  const brincos = (c, tam) => [-1, 1].forEach(l => bo(h, [l * .165, -.07, .02], [tam, tam, tam], c));
+  const fones = c => { [-1, 1].forEach(l => bo(h, [l * .2, -.01, .05], [.075, .14, .11], c)); li(h, [-.175, .04, 0], [-.1, .2, 0], .028, c); li(h, [-.1, .2, 0], [.1, .2, 0], .028, c); li(h, [.1, .2, 0], [.175, .04, 0], .028, c); };
+  ({
+    pionne: () => { li(t, [-.2, 1.44, .15], [.18, .98, .18], .05, COURO);
+      li(t, [-.04, 1.22, .22], [.13, 1.08, .22], .055, ACO); li(t, [.13, 1.08, .22], [.19, 1.02, .22], .022, ACO); li(t, [-.04, 1.22, .23], [-.15, 1.31, .23], .05, '#efe2c0');
+      li(t, [-.08, 1.17, .24], [0, 1.27, .24], .028, OURO);
+      li(h, [.13, .19, .12], [.16, .26, .12], .012, ACO); bo(h, [.16, .26, .12], [.04, .04, .02], '#e03020'); },
+    engenhoso: () => { bx(h, [0, .11, .02], [.34, .055, .33], FAIXA); bx(h, [.07, .11, .19], [.05, .04, .01], SANGUE); li(h, [-.17, .11, 0], [-.2, -.05, -.02], .025, FAIXA);
+      li(t, [-.19, 1.42, .17], [.18, 1.12, .18], .06, FAIXA); li(t, [.19, 1.3, .175], [-.18, 1.08, .175], .055, '#c8bca0'); bo(t, [.04, 1.23, .2], [.07, .05, .02], SANGUE);
+      [[-.13, 1.02], [-.04, 1], [.05, 1.01]].forEach(([x, y], i) => { bo(t, [x, y, .19], [.06, .06, .025], OURO); bx(t, [x, y + .06, .19], [.014, .08 + i * .02, .014], ACO); }); },
+    carol: () => { brincos(OURO, .04); },
+    gordodj: () => { fones('#18181c'); colar(OURO, .03, 1.16); bo(t, [0, 1.13, .2], [.11, .11, .03], OURO); },
+    jorge: () => { bo(t, [-.11, 1.26, .175], [.07, .07, .02], OURO); },
+    velho: () => { li(h, [.04, -.1, .17], [.11, -.13, .24], .018, COURO); bx(h, [.12, -.115, .25], [.04, .055, .04], COURO); bo(h, [.12, -.08, .25], [.025, .025, .025], '#ff8020'); colar('#8a8070', .012, 1.22); bx(t, [0, 1.19, .2], [.02, .09, .015], ACO); bx(t, [0, 1.21, .2], [.06, .018, .015], ACO); },
+    pete: () => { [-1, 1].forEach(l => { bo(h, [l * .065, .125, .16], [.085, .065, .03], '#40d0c0'); }); li(h, [-.17, .12, .06], [.17, .12, .06], .02, '#222222'); colar('#222222', .012, 1.24); bx(t, [0, 1.2, .2], [.07, .08, .02], '#60e060'); },
+    tecnico: () => { colar('#222222', .014, 1.2); bo(t, [0, 1.18, .21], [.09, .06, .05], ACO); },
+    craque: () => { colar('#2050c0', .035, 1.18); bo(t, [0, 1.14, .21], [.13, .13, .03], OURO); },
+    diva: () => { brincos(ACO, .055); for (let i = 0; i <= 10; i++) { const u = i / 5 - 1; bo(t, [u * .12, 1.3 + u * u * .14, .19 - u * u * .04], [.035, .035, .035], '#f8f4ec'); } bo(t, [.13, 1.25, .18], [.09, .09, .04], '#ff5090'); },
+    radio: () => { fones('#c02020'); li(h, [-.17, -.02, .04], [-.06, -.11, .21], .016, '#111111'); bo(h, [-.05, -.11, .21], [.05, .045, .045], '#111111'); },
+  })[id]?.();
+}
+Person = class extends Person { constructor(def, anom) { super(def, anom); enfeita(this, def.id); } };
+
+// ===== modo leve: liga sozinho se o aparelho ficar abaixo de ~40 quadros por segundo =====
+document.head.insertAdjacentHTML('beforeend', `<style>body.leve canvas#${cv.id}{filter:none}body.leve #grao{display:none!important}body.leve #clima{animation:none}</style>`);
+{ let ini = 0, ult = 0, n = 0, ruins = 0, nivel = 0;
+  const mede = t => {
+    // ignora pausa e aba em segundo plano
+    if (!ult || t - ult > 250 || phase != 'play') { ini = t; n = 0; } else n++;
+    ult = t;
+    if (t - ini >= 2000) {
+      ruins = n * 1000 / (t - ini) < 40 ? ruins + 1 : 0; ini = t; n = 0;
+      if (ruins >= 2 && nivel < 2) { ruins = 0; if (++nivel == 1) document.body.classList.add('leve'); else { window.qualidade = .75; resize(); } }
+    }
+    requestAnimationFrame(mede);
+  };
+  requestAnimationFrame(mede); }
+
+// ===== filtro de terror: luz de lampião, luar frio e relâmpagos =====
+// o medo cresce com a hora e os ferimentos, nunca com o cliente, para não entregar quem é anômalo
+const T3 = { raio: 14, t: 0, falha: 20, queda: 0, vulto: N({}) };
+T3.vulto.add(cyl([0, .75, 0], [.6, 1.5, .3], '#000000', { emis: 1 }), ball([0, 1.72, 0], [.34, .42, .3], '#000000', { emis: 1 }),
+  ball([-.07, 1.75, .17], [.035, .025, .02], '#ff3020', { emis: 1 }), ball([.07, 1.75, .17], [.035, .025, .02], '#ff3020', { emis: 1 }));
+const some3 = () => scene.kids = scene.kids.filter(n => n != T3.vulto);
+const pinta = render; render = root => {
+  const liga = CLIMA && phase == 'play' && !show && R.fov > .6 && $('#bench').className != 'on';
+  gl.uniform1f(U.dk, liga ? 1 : 0);
+  if (!liga) { some3(); return pinta(root); }
+  const agora = performance.now() / 1000, dt = Math.min(.1, agora - T3.t || 0); T3.t = agora;
+  const medo = Math.min(1, (S.night - 1) * .18 + S.bites * .2 + S.min / 700);
+  if ((T3.falha -= dt) <= 0) { T3.falha = rnd(16, 32) - medo * 8; T3.queda = 1.1; }
+  T3.queda = Math.max(0, T3.queda - dt);
+  const chama = (.93 + Math.sin(agora * 9) * .04 + Math.sin(agora * 23.7) * .03) * (T3.queda > 0 && Math.sin(agora * 38) > -.2 ? .35 : 1);
+  // relâmpago: dois clarões e um vulto parado no fundo
+  if ((T3.raio -= dt) <= 0) { if (!ev) { scene.add(T3.vulto); T3.vulto.p = [pick([-3.4, -.4, .9]), 0, -7.3]; if (ac) { tone(46, 1.6, { type: 'sawtooth', v: .16, at: ac.currentTime + .5 }); tone(33, 2.2, { type: 'sine', v: .25, at: ac.currentTime + .6 }); } T3.clarao = .55; } T3.raio = rnd(22, 45) - medo * 10; }
+  T3.clarao = Math.max(0, (T3.clarao || 0) - dt);
+  const raio = T3.clarao > .4 || (T3.clarao > .12 && T3.clarao < .28) ? 1 : 0;
+  if (!T3.clarao) some3();
+  const [amb, luzes, fog] = [R.amb, R.lights, R.fog];
+  R.amb = .2 - medo * .07 + raio * .75;
+  R.lights = [[0, 2.5, .9, 1.75 * chama, 1.12 * chama, .56 * chama], [-3.6, 2.6, -5.5, .25, .55, 1.15], [3.2, 1.6, -5, .6 + medo * .5, .08, .12]];
+  R.fog = raio ? [.35, .42, .55] : [.015, .045 - medo * .02, .065 - medo * .02];
+  pinta(root);
+  R.amb = amb; R.lights = luzes; R.fog = fog;
+};
+
+// ===== nicho da registradora na frente do balcão =====
+var NICHO = [0, .68, 1.27];
+{ const n = scene.add(N({})), madeira = '#3a1e0a', claro = '#8c5326';
+  n.add(box([0, .82, 1.205], [.56, .38, .012], '#0a0503'), box([0, .65, 1.27], [.6, .04, .15], claro), box([0, 1.015, 1.27], [.6, .035, .15], claro),
+    box([-.29, .83, 1.27], [.04, .4, .15], madeira), box([.29, .83, 1.27], [.04, .4, .15], madeira));
+  W.caixa.p = [...NICHO]; W.caixa.r = [0, 0, 0]; }
+
+// ===== gato: se arrepia e mia quando sai um tiro =====
+const miarBravo = () => { if (!ac) return; tone(520, .2, { type: 'sawtooth', to: 1050, v: .14, a: .02 }); tone(1050, .5, { type: 'sawtooth', to: 380, at: ac.currentTime + .18, v: .12 }); };
+function arrepia() {
+  const g = gatoBar; if (!g || !S?.gato || g.susto || vigia.pulo) return; g.susto = true;
+  g.assusta(); miarBravo();
+  const [x, y, z] = g.n.p, giro = g.n.r[1], ini = performance.now();
+  // fica de lado, como gato arrepiado de verdade, e depois volta a encarar o balcão
+  const vira = t => { const u = (t - ini) / 2100, f = suave(Math.max(0, Math.min(1, u * 9, (1 - u) * 4)));
+    g.n.r = [0, giro + (1.25 - giro) * f, 0]; g.n.p = [x + .02 * f, y + Math.sin(Math.min(1, u * 6) * Math.PI) * .07, z];
+    if (u < 1) return requestAnimationFrame(vira);
+    g.n.p = [x, y, z]; g.n.r = [0, giro, 0]; g.susto = false; };
+  requestAnimationFrame(vira);
+}
+// ===== intruso recusado: saída pela porta, ou ataque =====
+const CHANCE_ATAQUE_PORTA = .1;
+// rastro de sombra que se desfaz no chão
+function sombraSolta(x, y, z) {
+  const b = ball([x + rnd(-.3, .3), y + rnd(-.2, .3), z + rnd(-.15, .15)], [.1, .1, .1], '#04020a', { alpha: .7, emis: 1 }), de = [...b.p]; scene.add(b);
+  tween(rnd(.7, 1.2), k => { const t = .08 + k * .2; b.s = [t, t * .7, t]; b.alpha = .7 * (1 - k); b.p = [de[0], de[1] - k * .35, de[2] + k * .2]; }).then(() => drop(b));
+}
+async function vaiEmbora(m, p) {
+  const X = -1.9, de = [...m.p];
+  scene.kids = scene.kids.filter(n => n != p.root);
+  await sleep(.6); SFX.growl();
+  // encara o balcão, tombando a cabeça, e só então vira as costas em solavancos
+  await tween(.9, t => m.r = [0, 0, Math.sin(t * Math.PI) * .22]);
+  for (let i = 1; i <= 4; i++) { const r0 = m.r[1]; SFX.step(); await tween(.14, t => { m.r = [0, r0 + Math.PI / 4 * t, Math.sin(t * Math.PI) * .12]; m.p = [de[0], de[1] + Math.sin(t * Math.PI) * .05, de[2]]; }); await sleep(.09); }
+  // passos arrastados até o batente, se abaixando pra passar
+  let passo = -1;
+  await tween(1.9, t => { const f = t * 4, n = f | 0, u = suave(f - n), k = Math.min(1, (n + u) / 4), baixa = suave(Math.max(0, (t - .4) / .6));
+    if (n != passo && n < 4) { passo = n; SFX.thump(); treme(30); sombraSolta(X, .4, de[2] + (-7.75 - de[2]) * k); }
+    m.p = [X, Math.sin(Math.min(1, f - n) * Math.PI) * .08, de[2] + (-7.75 - de[2]) * k]; m.s = [1, 1 - .14 * baixa, 1];
+    m.r = [-.22 * baixa, Math.PI, (n % 2 ? 1 : -1) * Math.sin(u * Math.PI) * .13]; });
+  // para na soleira e olha por cima do ombro
+  await sleep(.25); hiss(1.1, { type: 'bandpass', f: 1400, to: 500, v: .3 });
+  await tween(.55, t => m.r = [-.22, Math.PI + 2.5 * suave(t), 0]);
+  await sleep(.8);
+  await tween(.3, t => m.r = [-.22, Math.PI + 2.5 * (1 - suave(t)), 0]);
+  // some na escuridão, encolhendo, enquanto a sombra fica para trás
+  let solta = 0;
+  await tween(1.1, t => { const k = t * t; m.p = [X + Math.sin(t * 9) * .05, -.25 * k, -7.75 - 2.2 * k]; m.s = [1 - .55 * k, .86 - .5 * k, 1 - .55 * k];
+    if (t * 14 > solta) { solta++; sombraSolta(X, 1.1 - t * .7, m.p[2] + .3); } });
+  killMonster();
+  SFX.door(); await door(false); SFX.thump(); treme([60, 40, 90]); removeCust(); cam(HOME());
+  S.caught++; toast('Era um intruso. Boa!');
+}
+async function ataqueDaPorta(m) {
+  cam({ eye: [-1, 1.7, -2.4], at: [-1.85, 1.7, -6.6], fov: .7 });
+  say('<i>Ele para na porta. E não vai embora.</i>'); SFX.sting();
+  await tween(1.1, t => { m.r = [0, 0, Math.sin(t * Math.PI) * .3]; m.s = [1 + .08 * t, 1 + .08 * t, 1]; });
+  SFX.scream(); treme([90, 40, 160]); $('#fx').className = 'glitch';
+  await tween(.45, t => { m.p = [-1.9 + rnd(-.07, .07), rnd(0, .06), -6.6]; m.s = [1.08 + .12 * Math.sin(t * Math.PI), 1.08, 1]; });
+  $('#fx').className = ''; m.s = [1, 1, 1]; m.r = [0, 0, 0]; cam(HOME());
+  S.stand = { t: 3, max: 3, armed: false, shown: -1, hold: 1, porta: true, msg: 'Ele vem da porta!' }; // 3 s cravados
+  standButtons();
+}
+// durante os 3 segundos ele atravessa o bar até o balcão
+const tiquePorta = standTick; standTick = dt => {
+  const st = S.stand;
+  if (st?.porta && monster) { const k = Math.min(1, 1 - (st.t - dt) / st.max), a = Math.min(1, k * 1.7);
+    monster.p = [-1.9 * (1 - suave(a)), Math.abs(Math.sin(k * 26)) * .12, -6.6 + 6.5 * k ** 1.4]; monster.r = [.18 * k, .35 * (1 - a), Math.sin(k * 26) * .14]; }
+  tiquePorta(dt);
+};
+const atiraPorta = shoot; shoot = async () => {
+  const porta = S.stand?.porta;
+  if (porta && monster) { monster.p = [0, 0, Math.max(-1.6, monster.p[2])]; monster.r = [0, 0, 0]; door(false); }
+  return atiraPorta();
+};
+const falhaPorta = standFail; standFail = async () => { if (S.stand?.porta) door(false); return falhaPorta(); };
+
+// ===== show do Kleiton: os intrusos pegando a bebida =====
+// na forma de monstro: um braço de sombra estica, agarra o copo e vira tudo dentro da máscara
+async function monstroBebe(p, g) {
+  const m = p.real, alto = m.kids.length == 1 ? 1.25 : 1, e = .85, mk = m.masks?.[0], o = p.root.p;
+  const boca = mk ? [mk.p[0] * e, Math.min(2.05, mk.p[1] * e * alto) - .08, mk.p[2] * e + .14] : [0, 1.8, .35];
+  const ombro = [.27, 1.35, .08], copo = [g.p[0] - o[0], g.p[1] - o[1], g.p[2] - o[2]], meio = g.meio || .07;
+  const K = '#050307', braco = [0, 1].map(() => p.root.add(box([0, 0, 0], [1, 1, 1], K, { emis: 1 }))), dedos = [0, 1, 2, 3].map(() => p.root.add(box([0, 0, 0], [1, 1, 1], '#c8c0b0', { emis: .9 })));
+  let mao = [...ombro];
+  const poe = (h, fecha = 0) => { mao = h; const cot = ombro.map((v, i) => (v + h[i]) / 2 + [.3, -.12, -.05][i]);
+    braco[0].bone(ombro, cot, .09); braco[1].bone(cot, h, .06);
+    dedos.forEach((d, i) => { const a = (i - 1.5) * .045; d.bone([h[0], h[1] + a, h[2]], [h[0] - .1 - .03 * fecha, h[1] + a * 1.2, h[2] + .09 - .15 * fecha], .014); }); };
+  const leva = (para, dur, fecha, extra) => { const de = mao; return tween(dur, t => { const u = suave(t); poe(de.map((v, i) => v + (para[i] - v) * u), fecha); extra?.(u); }); };
+  const pega = h => [h[0] + .1, h[1] + meio, h[2]];
+  SFX.growl();
+  await tween(.5, t => { m.p = [rnd(-.03, .03) * (1 - t), 0, 0]; poe(ombro); });
+  await leva([.75, 1.55, .25], .35, 0); // abre a garra no alto
+  await leva(pega(copo), .4, 0); SFX.thump(); treme(40);
+  scene.kids = scene.kids.filter(n => n != g); p.root.add(g); g.s = [1, 1, 1]; g.r = [0, 0, 0];
+  const segue = () => { g.p = [mao[0] - .1, mao[1] - meio * Math.cos(g.r[0]), mao[2] - meio * Math.sin(g.r[0])]; };
+  await leva(pega(copo), .25, 1, segue);
+  const naBoca = [boca[0] + .1, boca[1], boca[2] + .08];
+  await leva(naBoca, .7, 1, segue);
+  const liq = g.kids.filter(n => n.liq).map(n => ({ n, y: n.p[1], h: n.s[1] })), cor = liq[0]?.n.col, s0 = mk ? [...mk.s] : null;
+  if (mk) await tween(.25, t => mk.s = [s0[0] * (1 + .15 * t), s0[1] * (1 + .55 * t), s0[2]]); // a máscara se escancara
+  for (let i = 0; i < 3; i++) {
+    SFX.gole();
+    const gota = p.root.add(ball([...boca], [.09, .12, .06], '#ffd080', { emis: 1 })); if (cor) gota.col = cor;
+    await tween(.45, t => { g.r = [-1.5 - .25 * Math.sin(t * Math.PI), 0, 0]; poe(naBoca, 1); segue();
+      const r = 1 - (i + t) / 3; liq.forEach(l => { l.n.s = [l.n.s[0], Math.max(.001, l.h * r), l.n.s[2]]; l.n.p = [l.n.p[0], (g.fundo || .03) + (l.y - (g.fundo || .03)) * r, l.n.p[2]]; });
+      gota.p = [boca[0] * (1 - t), boca[1] - (boca[1] - 1) * t, boca[2] + .06]; m.s = [e, e * (1 + Math.sin(t * Math.PI) * .03), e]; }); // o gole desce brilhando pela sombra
+    p.root.kids = p.root.kids.filter(n => n != gota);
+  }
+  g.kids = g.kids.filter(n => !n.liq);
+  if (mk) await tween(.2, t => mk.s = [s0[0] * (1.15 - .15 * t), s0[1] * (1.55 - .55 * t), s0[2]]);
+  SFX.morph(); $('#fx').className = 'glitch'; // satisfeito: a sombra incha e estremece
+  await tween(.6, t => { const u = Math.sin(t * Math.PI); m.s = [e * (1 + .22 * u), e * (1 + .1 * u), e]; m.p = [rnd(-.05, .05) * u, 0, 0]; g.r = [-1.5 * (1 - t), 0, 0]; poe(naBoca, 1); segue(); });
+  $('#fx').className = ''; m.s = [e, e, e]; m.p = [0, 0, 0];
+  await leva([.62, 1.2, .3], .5, 1, segue);
+}
+// na forma de gente: olhos de lagarto, pescoço esticando e a cabeça tombando errado
+async function festeiroBebe(p, g) {
+  const pn = [...p.neck.p], ns = [...p.neck.s], hp = [...p.head.p], estica = k => { p.neckLen(.1 + .22 * k); };
+  p.face({ lizard: true, eye: '#e0c010' }); SFX.sting();
+  await tween(.55, t => { const u = suave(t); estica(u); p.head.r = [0, 0, .55 * u + rnd(-.05, .05)]; });
+  await tween(.3, t => { estica(1); p.head.r = [.3 * Math.sin(t * Math.PI), 0, .55 * (1 - suave(t))]; });
+  await bebeNormal(p, g, true);
+  await tween(.5, t => { p.head.r = [0, Math.sin(t * Math.PI * 2) * 1.3, rnd(-.12, .12)]; estica(1 - suave(t)); });
+  p.neck.p = pn; p.neck.s = ns; p.head.p = hp; p.head.r = [0, 0, 0]; p.face({});
+}
+const bebeNormal = pegaCopo; pegaCopo = async (p, g, bebe) => {
+  if (!show?.rock || !cust?.dancer || cust.person != p) return bebeNormal(p, g, bebe);
+  return p.real ? monstroBebe(p, g) : festeiroBebe(p, g);
+};
+
+// ===== cigarro e baseado 3D na boca do jogador (30 s) =====
+function pecasBaseado() {
+  const deita = { r: [Math.PI / 2, 0, 0] };
+  const corpo = N({ geo: GEO.taper, p: [0, 0, .07], r: [-Math.PI / 2, 0, 0], s: [.044, .15, .044], c: '#e6dab8', emis: .65 });
+  return [corpo, cyl([0, 0, -.012], [.015, .03, .015], '#b89058', { ...deita, emis: .6 }),
+    ...[.02, .06, .105].map((z, i) => box([(i - 1) * .006, .006 + i * .004, z], [.008, .004, .012], '#5a7a30', { emis: .7 })),
+    cyl([0, 0, .148], [.045, .008, .045], '#8a8478', { ...deita, emis: .7 }), ball([0, 0, .156], [.038, .038, .026], '#ff5a08', { emis: 1 })];
+}
+const boca = { cigarro: null, baseado: null };
+function tiraDaBoca(tipo) { const o = boca[tipo]; if (!o) return; drop(o.n); boca[tipo] = null; }
+function naBoca(tipo) {
+  tiraDaBoca(tipo);
+  const n = N({}), rolo = n.add(N({}));
+  if (tipo == 'baseado') rolo.add(...pecasBaseado());
+  else { const deita = { r: [Math.PI / 2, 0, 0] };
+    rolo.add(cyl([0, 0, .012], [.03, .05, .03], '#c8883c', { ...deita, emis: .6 }), cyl([0, 0, .095], [.029, .116, .029], '#f4efe6', { ...deita, emis: .7 }),
+      cyl([0, 0, .04], [.0305, .005, .0305], '#d8b060', { ...deita, emis: .7 }), cyl([0, 0, .156], [.029, .01, .029], '#77706a', { ...deita, emis: .7 }), ball([0, 0, .162], [.027, .027, .018], '#ff6a10', { emis: 1 })); }
+  const brasa = rolo.kids[rolo.kids.length - 1];
+  boca[tipo] = { n, rolo, brasa, t: 30, idade: 0, solta: 0, puffs: [] };
+  scene.add(n); hiss(.5, { type: 'highpass', f: 3000, v: .12 }); posBoca(tipo, 0);
+}
+// a cada quadro, gruda na frente da câmera (como se estivesse na boca) e solta a fumaça
+function posBoca(tipo, dt) {
+  const o = boca[tipo]; o.t -= dt; o.idade += dt;
+  if (o.t <= 0) return tiraDaBoca(tipo);
+  const fr = norm(sub(R.at, R.eye)), dir = norm(cross(fr, [0, 1, 0])), cima = cross(dir, fr), asp = cv.width / cv.height;
+  const meio = Math.tan((asp < 1 ? 2 * Math.atan(Math.tan(R.fov / 2) * Math.min(1.75, .95 / asp)) : R.fov) / 2) * .5; // meia altura da tela a .5 de distância
+  const k = meio / .27, centro = R.eye.map((v, i) => v + fr[i] * .5);
+  o.n.m = new Float32Array([dir[0] * k, dir[1] * k, dir[2] * k, 0, cima[0] * k, cima[1] * k, cima[2] * k, 0, -fr[0] * k, -fr[1] * k, -fr[2] * k, 0, centro[0], centro[1], centro[2], 1]);
+  const d = tipo == 'baseado' ? -1 : 1, lado = d * .008, sai = suave(Math.min(1, o.idade * 2.5, o.t * 2.5));
+  const traga = Math.max(0, Math.sin(o.idade * 1.25)) ** 6;
+  // fica logo acima da caixa de fala e dos botões, pra não sumir atrás deles no celular
+  const caixas = ['#say', '#actions'].map(q => $(q)?.getBoundingClientRect()).filter(r => r && r.height && r.width);
+  const topo = Math.min(innerHeight, ...caixas.map(r => r.top)), tela = Math.max(-.92, Math.min(-.1, 1 - 2 * (topo - 6) / innerHeight)) - 2 * (R.sobe || 0) / innerHeight;
+  o.base = o.base === undefined ? tela : o.base + (tela - o.base) * Math.min(1, dt * 8);
+  o.rolo.p = [lado, o.base * .27 + .03 - (1 - sai) * .14 + Math.sin(o.idade * 2.1) * .004, .07]; o.rolo.r = [-.3 - traga * .08, Math.PI - d * 1.05, 0]; o.rolo.s = Array(3).fill(asp < 1 ? .62 : .8);
+  o.brasa.col = [1, .25 + traga * .55, .02 + traga * .2];
+  // ponta acesa, em coordenadas locais
+  const mr = trs(o.rolo.p, o.rolo.r, o.rolo.s), ponta = [0, 1, 2].map(i => mr[8 + i] * .17 + mr[12 + i]);
+  const sopro = (o.idade % 5) > 3.4 && (o.idade % 5) < 4.3;
+  if ((o.solta -= dt) <= 0 && dt) {
+    o.solta = .06;
+    const solta = (de, v, tam, alfa, vida) => o.puffs.push({ n: o.n.add(ball(de, [.001, .001, .001], tipo == 'baseado' ? '#d8e4d0' : '#d8d8dc', { alpha: alfa, emis: 1 })), de, v, tam, alfa, vida, t: 0 });
+    solta(ponta, [rnd(-.012, .012), rnd(.07, .11), rnd(-.01, .01)], tipo == 'baseado' ? .02 : .014, .24, 1.4);
+    if (sopro) solta([rnd(-.03, .03), o.rolo.p[1] - .02, .05], [rnd(-.09, .09), rnd(.07, .16), rnd(-.18, -.08)], tipo == 'baseado' ? .065 : .048, .12, 1.6);
+  }
+  o.puffs.forEach(q => { q.t += dt; const u = q.t / q.vida, z = .006 + q.tam * u; q.n.p = [q.de[0] + q.v[0] * q.t + Math.sin(q.t * 5 + q.vida * 9) * .012 * u, q.de[1] + q.v[1] * q.t, q.de[2] + q.v[2] * q.t]; q.n.s = [z, z * 1.15, z * .6]; q.n.alpha = q.alfa * Math.max(0, 1 - u); });
+  const mortos = o.puffs.filter(q => q.t >= q.vida).map(q => q.n);
+  if (mortos.length) { o.n.kids = o.n.kids.filter(n => !mortos.includes(n)); o.puffs = o.puffs.filter(q => q.t < q.vida); }
+}
+
+// ===== baseado: Cauê Fumaça, Matheus e Bridelas, 15% de chance =====
+const DO_BASEADO = ['maco', 'matheus', 'bridelas'], CHANCE_BASEADO = .15;
+const andaChapado = walk; walk = (p, ...resto) => {
+  const c = cust;
+  if (c && c.person == p && c.chapado === undefined && !c.ready && !noShow() && DO_BASEADO.includes(c.def.id)) {
+    c.chapado = Math.random() < CHANCE_BASEADO ? 1 : 0;
+    if (c.chapado) { poeCigarro(p, true); p.opts = { ...p.opts, red: true }; p.face({}); }
+  }
+  return andaChapado(p, ...resto);
+};
+const chegaChapado = arrive; arrive = async () => {
+  await chegaChapado(); const c = cust;
+  if (c?.chapado == 1 && c.ready && !c.ofereceu) { c.ofereceu = true; c.speech += ' <i>E aí... dá um pega? É do bom, deixa o cara zen.</i>'; say(c.speech, c.def.name); mainActions(); }
+};
+const acoesChapado = actions; actions = list => { const c = cust; if (c?.chapado == 1 && c.ready && list.length && $('#bench').className != 'on') list = [...list, ['🌿 Aceitar o baseado', fumaBaseado]]; acoesChapado(list); };
+function fumaBaseado() {
+  cust.chapado = 2; naBoca('baseado'); S.paz = Math.min(FIM(), S.min + 60);
+  toast('🌿 Paz e amor por 1h: os clientes não perdem a paciência e os sustos somem.', true, 6000); mainActions();
+}
+
+// ===== efeitos de tela: pacotinho, paz e amor e o fim da noite 5 =====
+document.head.insertAdjacentHTML('beforeend', `<style>
+.efeito{position:fixed;inset:0;pointer-events:none;display:none}
+#fxEco{width:100%;height:100%;mix-blend-mode:screen}
+#fxCor{inset:-60%;mix-blend-mode:color;opacity:.38;background:conic-gradient(#ff2060,#ffb000,#40ff60,#00d0ff,#8030ff,#ff2060);animation:fxGira 5s linear infinite}
+#fxAneis{mix-blend-mode:overlay;background:repeating-radial-gradient(circle at 50% 45%,#fff0 0 34px,#ff60f066 46px,#60fff066 58px,#fff0 70px);animation:fxPulsa 2.4s ease-in-out infinite}
+#fxPaz{background:radial-gradient(ellipse at 50% 45%,#0000 40%,#2a8a3a66 80%,#d8c04088);mix-blend-mode:screen;animation:fxRespira 5s ease-in-out infinite}
+#fxSangue{background:radial-gradient(ellipse at 50% 45%,#0000 28%,#5a0008aa 66%,#080000 100%)}
+#fxVeias{width:100%;height:100%}
+@keyframes fxGira{to{transform:rotate(360deg)}}
+@keyframes fxPulsa{0%,100%{transform:scale(1);opacity:.5}50%{transform:scale(1.35);opacity:.9}}
+@keyframes fxRespira{0%,100%{opacity:.45}50%{opacity:.85}}
+</style>`);
+const camada = (id, tag = 'div') => { const e = document.createElement(tag); e.id = id; e.className = 'efeito'; return e; };
+const FX = { eco: camada('fxEco', 'canvas'), cor: camada('fxCor'), aneis: camada('fxAneis'), paz: camada('fxPaz'), sangue: camada('fxSangue'), veias: camada('fxVeias', 'canvas') };
+cv.after(...Object.values(FX));
+const liga = (e, v) => { const d = v ? 'block' : 'none'; if (e.style.display != d) e.style.display = d; };
+const viajando = () => phase == 'play' && !!(S?.high || S?.sixth);
+// rastro: guarda os quadros anteriores, um pouco maiores e girados (tem que copiar logo depois de desenhar)
+const pintaEco = render; render = root => {
+  pintaEco(root);
+  if (!viajando() || root !== scene) return;
+  const e = FX.eco, g = e.getContext('2d'), w = cv.width >> 1, h = cv.height >> 1;
+  if (e.width != w || e.height != h) { e.width = w; e.height = h; }
+  g.globalCompositeOperation = 'source-over'; g.save(); g.translate(w / 2, h / 2); g.rotate(Math.sin(time * .9) * .03); g.scale(1.035, 1.035); g.globalAlpha = .86; g.drawImage(e, -w / 2, -h / 2); g.restore();
+  g.globalAlpha = .16; g.filter = `hue-rotate(${time * 90 % 360}deg) saturate(2)`; g.drawImage(cv, 0, 0, w, h); g.filter = 'none';
+  g.globalAlpha = .06; g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.globalAlpha = 1;
+};
+// enxame de formas coloridas flutuando pelo bar
+let viagem = null;
+function efeitoPacotinho(on) {
+  liga(FX.eco, on); liga(FX.cor, on); liga(FX.aneis, on); FX.eco.style.opacity = .5;
+  if (!on) { if (viagem) { drop(viagem.n); viagem = null; FX.eco.width = 0; } return; }
+  if (!viagem) {
+    const n = scene.add(N({})), cores = ['#ff3090', '#ffd020', '#30ff90', '#20c8ff', '#a050ff'];
+    viagem = { n, bolhas: Array.from({ length: 34 }, (_, i) => ({ b: n.add(N({ geo: i % 3 ? GEO.ball : GEO.cone, c: cores[i % 5], emis: 1, alpha: .6 })), x: rnd(-3.4, 3.4), y: rnd(.6, 3), z: rnd(-5.5, -.5), f: rnd(0, 6) })) };
+    SFX.morph();
+  }
+  viagem.bolhas.forEach((o, i) => { const t = time + o.f, z = .05 + .09 * Math.abs(Math.sin(t * 1.7));
+    o.b.p = [o.x + Math.sin(t * .8) * .8, o.y + Math.sin(t * 1.3) * .45, o.z + Math.cos(t * .6) * .7]; o.b.s = [z, z * (1 + Math.sin(t * 3) * .6), z]; o.b.r = [t, t * 1.4, t * .7];
+    if (i % 4 == 0) o.b.col = [0, 2.1, 4.2].map(d => .55 + .45 * Math.sin(time * 3 + d + i)); });
+}
+// fim da noite 5: veias fechando a tela, batidas vermelhas, vultos surgindo e coisas flutuando
+let pesadelo = null;
+function desenhaVeias(a) {
+  const e = FX.veias, g = e.getContext('2d'), w = innerWidth >> 1, h = innerHeight >> 1; e.width = w; e.height = h;
+  g.strokeStyle = '#0a0002'; g.lineCap = 'round';
+  const ramo = (x, y, ang, len, th) => { if (th < .6 || len < 4) return; const nx = x + Math.cos(ang) * len, ny = y + Math.sin(ang) * len; g.lineWidth = th; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo((x + nx) / 2 + rnd(-9, 9), (y + ny) / 2 + rnd(-9, 9), nx, ny); g.stroke();
+    ramo(nx, ny, ang + rnd(-.7, .7), len * .8, th * .7); if (Math.random() < .6) ramo(nx, ny, ang + rnd(-1.3, 1.3), len * .6, th * .5); };
+  [[0, 0], [w, 0], [0, h], [w, h], [0, h / 2], [w, h / 2], [w / 2, 0]].forEach(([x, y]) => ramo(x, y, Math.atan2(h / 2 - y, w / 2 - x) + rnd(-.3, .3), Math.min(w, h) * .14 * (.5 + a), 7 * a + 2));
+}
+function efeitoNoite5(a, dt) {
+  liga(FX.sangue, !!a); liga(FX.veias, !!a);
+  if (!a) { if (pesadelo) { drop(pesadelo.n); pesadelo = null; } return; }
+  if (!pesadelo) pesadelo = { n: scene.add(N({})), vultos: [], coisas: [], veia: 0, bate: 0, pulso: 0, fim: false };
+  const P = pesadelo, fim = S.min >= 270;
+  if (fim && !P.fim) { P.fim = true; toast('🩸 Falta pouco pro sol. Eles estão TODOS aqui.', true, 5000); SFX.scream(); treme([200, 80, 200]); }
+  // coração cada vez mais rápido
+  if ((P.bate -= dt) <= 0) { P.bate = fim ? .55 : 1.4 - a * .6; P.pulso = 1; SFX.heart(); if (fim) treme(35); }
+  P.pulso = Math.max(0, P.pulso - dt * 3);
+  FX.sangue.style.opacity = Math.min(1, .25 + a * .5 + P.pulso * .3); FX.veias.style.opacity = Math.min(.9, a * .7 + P.pulso * .25);
+  if ((P.veia -= dt) <= 0) { P.veia = fim ? .5 : 2.5; desenhaVeias(a); }
+  // vultos de olhos vermelhos vão ocupando o salão
+  const quantos = Math.min(9, Math.ceil(a * (fim ? 9 : 6)));
+  while (P.vultos.length < quantos) {
+    const i = P.vultos.length, [x, z] = [[-3.2, -6.4], [3.1, -6], [.4, -7.3], [-4.6, -3.6], [4.6, -3.4], [-1.3, -5.2], [1.5, -5.8], [-2.7, -1.9], [2.9, -2.4]][i];
+    const v = P.n.add(N({ p: [x, 0, z] })), cab = v.add(N({ p: [0, 1.72, 0] }));
+    v.add(cyl([0, .78, 0], [.55, 1.56, .28], '#020004', { emis: 1 }), ...[-1, 1].map(d => box([d * .36, .95, 0], [.08, 1.2, .08], '#020004', { r: [0, 0, d * .12], emis: 1 })));
+    cab.add(ball([0, 0, 0], [.32, .46, .28], '#020004', { emis: 1 }), ...[-1, 1].map(d => ball([d * .065, .04, .14], [.04, .024, .02], '#ff2010', { emis: 1 })));
+    P.vultos.push({ v, cab, x, z, nasce: 0, f: rnd(0, 9) }); hiss(.8, { f: 500, to: 80, v: .25 });
+  }
+  P.vultos.forEach(o => { o.nasce = Math.min(1, o.nasce + dt * .7); const tique = Math.random() < (fim ? .08 : .015);
+    o.v.s = [1, o.nasce * (1 + Math.sin(time * 1.3 + o.f) * .05), 1]; o.v.p = [o.x + (tique ? rnd(-.1, .1) : 0), 0, o.z]; o.v.r = [0, Math.atan2(R.eye[0] - o.x, R.eye[2] - o.z), 0];
+    o.cab.r = [0, 0, Math.sin(time * .9 + o.f) * .35 + (tique ? rnd(-1, 1) : 0)]; });
+  // copos, garrafas e brasas subindo sozinhos
+  while (P.coisas.length < (fim ? 46 : 22)) { const vidro = P.coisas.length % 3 == 0, n = P.n.add(vidro ? cyl([0, 0, 0], [.09, .26, .09], pick(['#2a6a30', '#8a3a10', '#7aa0b8']), { emis: .6 }) : box([0, 0, 0], [.025, .025, .025], '#ff3010', { emis: 1 }));
+    P.coisas.push({ n, vidro, x: rnd(-4, 4), z: rnd(-6, -.6), y: rnd(0, 3), v: vidro ? rnd(.05, .18) : rnd(.25, .7), f: rnd(0, 6) }); }
+  P.coisas.forEach(o => { o.y = (o.y + o.v * dt * (1 + a)) % 3.3; o.n.p = [o.x + Math.sin(time + o.f) * .15, o.y, o.z]; if (o.vidro) o.n.r = [time * .6 + o.f, o.f, time * .4]; });
+  if (fim) { cv.style.filter += ` brightness(${1 + P.pulso * .35}) sepia(${P.pulso * .7})`; if (P.pulso > .6) cv.style.transform += ` translate(${rnd(-6, 6)}px,${rnd(-5, 5)}px)`; }
+}
+function efeitosTick(dt) {
+  const jogo = phase == 'play';
+  efeitoPacotinho(viajando());
+  efeitoNoite5(jogo ? assombro() : 0, dt);
+  const paz = jogo && S.paz > S.min;
+  liga(FX.paz, paz);
+  if (paz) { scareT = Math.max(scareT, 8); lurkT = Math.max(lurkT, 20); if (cust?.ready) cust.patience = cust.calma = Math.max(cust.calma || 0, cust.patience); }
+  else if (cust) cust.calma = 0;
+  if (jogo && S.paz && S.paz <= S.min) { S.paz = 0; toast('🌿 O efeito do baseado passou.'); }
+  if (!jogo) { tiraDaBoca('cigarro'); tiraDaBoca('baseado'); }
+  else for (const t in boca) if (boca[t]) posBoca(t, dt);
+}
+const passoEfeitos = step; step = dt => { passoEfeitos(dt); if (!pausado) efeitosTick(dt); };
+const noiteEfeitos = startNight; startNight = (...a) => { if (S) S.paz = 0; tiraDaBoca('cigarro'); tiraDaBoca('baseado'); return noiteEfeitos(...a); };
+
+// ===== show do Kleiton: a partir das 4:50 ninguém mais pede no balcão =====
+const semPedido = () => show?.rock && S.min >= SEM_PEDIDO;
+const pedeShow = showArrive; showArrive = async function () { if (semPedido()) return void (S.wait = 2); return pedeShow(); };
+const fechaBar = showTick; showTick = () => {
+  fechaBar();
+  const c = cust;
+  if (semPedido() && c?.dancer && c.ready && !c.busy) { closeBench(); voltaPraPista('Deixa o trago pra lá... agora é o último solo.'); }
+};
+
+const tiroGato = gunShot; gunShot = (...a) => { arrepia(); return tiroGato(...a); };
+
+// ===== gato vigia: pula pra mesa da janela antes do intruso chegar, fica olhando e mia a cada 1 minuto =====
+const BALCAO_GATO = { p: [.62, 1.145, .9], r: -.4 }, MESA_GATO = { p: [3.78, .797, -1.58], r: 2.3 };
+const vigia = { onde: 'balcao', pulo: null, espera: 0, miado: 0, volta: 0, viu: false };
+function zeraVigia() {
+  Object.assign(vigia, { onde: 'balcao', pulo: null, espera: 0, miado: 0, volta: 0, viu: false });
+  if (gatoBar) { gatoBar.pula(false); gatoBar.livre(); gatoBar.n.p = [...BALCAO_GATO.p]; gatoBar.n.r = [0, BALCAO_GATO.r, 0]; gatoBar.n.s = [1, 1, 1]; }
+}
+function pulaGato(destino) {
+  const g = gatoBar, de = [...g.n.p], para = destino == 'mesa' ? MESA_GATO : BALCAO_GATO;
+  vigia.pulo = { t: 0, de, para, destino, giro: g.n.r[1], rumo: Math.atan2(para.p[0] - de[0], para.p[2] - de[2]) };
+  g.vai('sentado');
+}
+// menor giro entre dois ângulos
+const giraAte = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
+function moveGato(dt) {
+  const g = gatoBar, J = vigia.pulo; J.t += dt;
+  const PREPARA = .45, VOA = .85, POUSA = .55, t = J.t, n = g.n;
+  if (t < PREPARA) { // vira pro destino e se encolhe, tomando impulso
+    const k = suave(t / PREPARA), agacha = Math.sin(k * Math.PI / 2);
+    n.p = [...J.de]; n.r = [0, giraAte(J.giro, J.rumo, Math.min(1, k * 1.4)), 0]; n.s = [1 + .08 * agacha, 1 - .24 * agacha, 1];
+  } else if (t < PREPARA + VOA) { // voo em arco, esticado
+    const u = (t - PREPARA) / VOA;
+    if (!J.voando) { J.voando = true; g.pula(true); SFX.step(); }
+    n.p = J.de.map((v, i) => v + (J.para.p[i] - v) * u + (i == 1 ? Math.sin(u * Math.PI) * .75 : 0));
+    n.r = [-.6 * Math.cos(u * Math.PI), J.rumo, 0]; n.s = [1, 1, 1];
+  } else if (t < PREPARA + VOA + POUSA) { // amortece a queda e vira pra onde vai ficar
+    const k = (t - PREPARA - VOA) / POUSA, amassa = Math.sin(Math.min(1, k * 2) * Math.PI) * .2;
+    if (J.voando) { J.voando = false; g.pula(false); SFX.step(); }
+    n.p = [...J.para.p]; n.r = [0, giraAte(J.rumo, J.para.r, suave(k)), 0]; n.s = [1 + amassa * .4, 1 - amassa, 1];
+  } else {
+    n.p = [...J.para.p]; n.r = [0, J.para.r, 0]; n.s = [1, 1, 1];
+    vigia.onde = J.destino; vigia.pulo = null;
+    if (J.destino == 'mesa') { miau(); vigia.miado = 0; vigia.espera = 0; } else g.livre();
+  }
+}
+const tiqueVigia = benchTick; benchTick = dt => {
+  tiqueVigia(dt);
+  if (!gatoBar || !S?.gato || phase != 'play' || pausado || $('#modal').className == 'on') return;
+  if (vigia.pulo) return moveGato(dt);
+  // quem está (ou já vai estar) na janela: o Velho ou os xerifes
+  const E = encara, P = policia, livre = cust?.def.id != 'velho' && !noShow();
+  const x = E?.p ? E : P?.nos ? P : E && S.min >= E.min && livre ? E : P && !P.nos && S.min >= P.min && livre && !ev ? P : null, vem = !!x;
+  if (vigia.onde == 'balcao') {
+    if (vem && !gatoBar.susto) pulaGato('mesa');
+  } else if (vem) {
+    vigia.volta = 0;
+    if (!x.liberado && (vigia.espera += dt) >= 4) { x.liberado = true; vigia.espera = 0; } // 4 s de vantagem pro gato
+    if ((vigia.miado += dt) >= 60) { vigia.miado = 0; miau(); }
+  } else if ((vigia.volta += dt) >= 2.5 && !gatoBar.susto) { vigia.volta = 0; pulaGato('balcao'); }
+};
+const noiteVigia = startNight; startNight = (...a) => { zeraVigia(); return noiteVigia(...a); };
+const limpaVigia = cleanup; cleanup = () => { zeraVigia(); limpaVigia(); };
 </script>
