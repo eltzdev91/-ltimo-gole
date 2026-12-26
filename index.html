@@ -39,7 +39,7 @@ body:has(#bench.on) #toasts{top:auto;bottom:140px}
 .title small{letter-spacing:5px;font-size:11px;color:#a8d898;font-weight:bold}
 .title h1{font:900 clamp(44px,min(18vw,12vh),112px)/.9 Georgia,serif;letter-spacing:4px;margin:10px 0;background:linear-gradient(#fff0b0,#f0b030 55%,#a84810);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #4a0c04) drop-shadow(0 0 22px #ff802070);animation:lampiao 4s infinite}
 .title p{font-style:italic;color:#f0c0a8;text-shadow:0 2px 4px #000}
-.title p::before,.title p::after{content:' ✦ ';color:#d8a860;font-style:normal}
+.title p::before,.title p::after{content:' ◆ ';color:#d8a860;font-style:normal}
 @keyframes lampiao{0%,90%,94%,100%{opacity:1}92%{opacity:.55}96%{opacity:.8}}
 .mbtns{position:absolute;bottom:max(20px,4vh);left:50%;transform:translateX(-50%);width:min(88vw,340px);display:flex;flex-direction:column;align-items:stretch;gap:11px;padding:16px;background:linear-gradient(#1c0e06e8,#0a0503f2);border:1px solid #c08a48;border-radius:16px;box-shadow:inset 0 0 0 4px #00000050,0 10px 30px #000c;text-align:center}
 .mbtns .duo{display:flex;gap:10px}.mbtns .duo button{flex:1;font-size:12px}
@@ -620,13 +620,17 @@ function buildBar() {
   [.2, 0].forEach(y => tv.add(ball([.52, y, .27], [.09, .09, .05], '#c0c0c0'))); tv.add(box([0, -.52, 0], [1.4, .08, .5], '#3a2010'));
   // cachorro caramelo (comprado)
   const d = W.dog = bar.add(N({ p: [-1.15, 0, -1.3], r: [0, .7, 0], s: [1.25, 1.25, 1.25] }));
-  const car = '#d0903c';
-  d.add(box([0, .34, 0], [.28, .26, .56], car));
-  [-.09, .09].forEach(x => [-.2, .2].forEach(z => d.add(box([x, .11, z], [.07, .22, .08], car))));
-  W.dogHead = d.add(N({ p: [0, .55, .3] })); W.dogHead.add(box([0, 0, 0], [.25, .23, .22], car)); W.dogHead.add(box([0, -.04, .16], [.13, .11, .13], '#e8b870'));
-  W.dogHead.add(box([0, -.01, .23], [.06, .05, .02], '#1a1008')); [-.06, .06].forEach(x => W.dogHead.add(box([x, .04, .112], [.035, .035, .01], '#1a1008')));
-  [-.1, .1].forEach(x => W.dogHead.add(box([x, .14, -.02], [.08, .12, .05], '#a86820', { r: [0, 0, -x * 3] })));
-  W.dogTail = d.add(N({ p: [0, .45, -.28] })); W.dogTail.add(box([0, .1, -.05], [.06, .24, .06], car, { r: [-.5, 0, 0] }));
+  const car = '#d0903c', cre = '#f2d49a', esc = '#96571c', K = '#140c06', R90 = [Math.PI / 2, 0, 0];
+  const bola = (no, p, sz, c, o) => no.add(ball(p, sz, c, o));
+  bola(d, [0, .36, -.04], [.34, .31, .52], car); bola(d, [0, .37, .15], [.33, .35, .3], car); bola(d, [0, .32, .2], [.23, .26, .22], cre); bola(d, [0, .35, -.21], [.36, .33, .3], car);
+  [-.1, .1].forEach(x => [-.2, .19].forEach(z => { d.add(cyl([x, .17, z], [.085, .24, .085], car)); bola(d, [x, .05, z + .03], [.11, .09, .15], cre); if (z < 0) bola(d, [x * 1.3, .28, z], [.13, .2, .17], car); }));
+  d.add(cyl([0, .48, .24], [.22, .05, .22], '#b01c14', { r: [.5, 0, 0] })); bola(d, [0, .43, .35], [.07, .07, .03], '#ffd040', { emis: .5 });
+  W.dogHead = d.add(N({ p: [0, .6, .3] })); const h = W.dogHead;
+  bola(h, [0, 0, 0], [.31, .28, .27], car); bola(h, [0, -.06, .13], [.19, .13, .18], cre); bola(h, [0, -.025, .22], [.085, .06, .055], K); bola(h, [0, -.12, .17], [.075, .025, .09], '#e06070');
+  [-1, 1].forEach(l => { bola(h, [l * .07, .04, .12], [.058, .062, .035], '#fff4e0'); bola(h, [l * .07, .035, .136], [.042, .048, .022], K); bola(h, [l * .062, .048, .149], [.012, .012, .008], '#ffffff', { emis: 1 });
+    bola(h, [l * .072, .095, .118], [.055, .022, .025], cre); bola(h, [l * .165, -.015, -.01], [.09, .23, .13], esc, { r: [0, 0, l * .38] }); bola(h, [l * .055, -.065, .175], [.1, .085, .09], cre); });
+  W.dogTail = d.add(N({ p: [0, .45, -.3] }));
+  [[.02, -.04, .1], [.09, -.08, .09], [.17, -.09, .08], [.23, -.06, .07]].forEach(([y, z, t], i) => bola(W.dogTail, [0, y, z], [t, t * 1.2, t], i == 3 ? cre : car));
   // cartaz de receitas (comprado)
   W.recipes = bar.add(N({ p: [-5.05, 2.08, -7.9] }));
   W.recipes.add(quad([0, 0, 0], [1.5, 2.1, 1], texFrom(canvas(192, 256, g => {
@@ -1655,7 +1659,7 @@ function makeQueue() {
   return filaLigada(q);
 }
 const faltaDJ = () => !noShow() && (S.hoje || []).some(d => d.id == 'gordodj' && S.queue.includes(d));
-const OBRIG = { matheus: 2, bridelas: 2, larissa: 1, radio: 1 };
+const OBRIG = { matheus: 2, bridelas: 2, larissa: 1, radio: 1, coveiro: 1, carol: 1 };
 const tonight = () => S.specials[(S.night - 1) % S.specials.length];
 // sorteia uma fala que ainda não foi dita por aquele personagem
 function line(def, key) {
@@ -1844,10 +1848,13 @@ async function arrive() {
   S.count++;
   if (def == LARISSA) { podeLarissa(); if (!S.noitesLari.includes(S.night)) S.noitesLari.push(S.night); }
   const alvo = S.alvo?.def.id == def.id ? S.alvo : null;
-  const plain = !alvo && !def.fixo && def.id != 'radio' && def.id != 'gordodj' && def != LARISSA && !def.minor && !special && def != AMANDA && def != JORGE;
+  const plain = !alvo && !def.fixo && def.id != 'radio' && def.id != 'gordodj' && def != LARISSA && !def.minor && def.id != 'roqueiro' && !special && def != AMANDA && def != JORGE;
   if (w && plain && Math.random() < .4) def = { ...def, ee: w.ee, an: w.an, disguise: true };
   else if (w) { S.queue.unshift(def); def = w; }
-  else if (S.count >= 3 && S.barter && plain) { S.queue.unshift(def); def = trader(); S.barter = false; }
+  else if (S.barter && plain && Math.random() < .1) { // 10% por cliente, no máximo 1 troca por noite
+    const k = pick(['peixe', 'comida', 'droga']);
+    def = { ...def, barter: k, deal: { peixe: 'Tô sem um pila. Vale um peixe fresco por um {d}?', comida: 'Trouxe uma marmita quentinha. Troco por um {d}, pode ser?', droga: 'Sem grana hoje... mas tenho um pacotinho. Vale um {d}?' }[k] };
+    S.barter = false; }
   if (special) S.specialCame = true;
   if (def.id == 'tecnico') S.profVezes = (S.profVezes || 0) + 1;
   if (def.id == 'gordodj') S.gordoVezes = (S.gordoVezes || 0) + 1;
@@ -1856,7 +1863,7 @@ async function arrive() {
   if (EXTRA[def.id] && def.hi.length < 3) def.hi.push(EXTRA[def.id]);
   // quem vem pelo teto é sempre intruso
   const peloTeto = !alvo && def.id != 'radio' && def.id != 'gordodj' && !special && !def.amanda && !def.barter && !def.minor && !def.fixo && def != JORGE && def != LARISSA && Math.random() < (S.night >= 4 ? .07 : .05);
-  const person = new Person(def, alvo ? (alvo.real ? rollAnomalies(def, true) : []) : def.id == 'radio' ? [] : def.ee ? [...def.an] : def.barter ? [] : def.amanda ? (Math.random() < .75 ? ['cor', 'dentes'] : []) : def == LARISSA || def.id == 'gordodj' ? [] : rollAnomalies(def, peloTeto));
+  const person = new Person(def, alvo ? (alvo.real ? rollAnomalies(def, true) : []) : def.id == 'roqueiro' ? (Math.random() < .1 ? rollAnomalies(def, true) : []) : def.id == 'radio' ? [] : def.ee ? [...def.an] : def.barter ? [] : def.amanda ? (Math.random() < .75 ? ['cor', 'dentes'] : []) : def == LARISSA || def.id == 'gordodj' ? [] : rollAnomalies(def, peloTeto));
   if (!def.disguise) dress(person, def);
   if (alvo) { (S.banidos ||= []).push(def.id); S.alvo = null; }
   if (S.ronda && (person.anom.length || def.ee)) { S.ronda = false; S.caught++; S.wait = 5; toast(`🚪 O Vigia Adão barrou um intruso na porta (${def.name}).`); return; }
@@ -1875,7 +1882,7 @@ async function arrive() {
   const c = cust = { def, person, order, twist, checks: hardOn() ? 1 : 2, ready: false, busy: false, askedId: false, patience: D.patience, inspected: [] };
   c.id = makeId(c);
   if (def.id == 'radio') {
-    const t = pick(makeRegulars().filter(d => !d.minor && !d.ee && !(d.id in OBRIG) && !['gordodj', 'jorge', 'amanda', ...(S.banidos || []), ...SPECIALS.map(x => x.id)].includes(d.id)));
+    const t = pick(makeRegulars().filter(d => !d.minor && !d.ee && !(d.id in OBRIG) && !['roqueiro', 'gordodj', 'jorge', 'amanda', ...(S.banidos || []), ...SPECIALS.map(x => x.id)].includes(d.id)));
     if (t) { S.alvo = { def: t, real: Math.random() < .8 }; S.queue.splice(1, 0, t); c.alvo = t; }
   }
   if (def.id == 'vigia' && !def.ee && Math.random() < .4) { c.ronda = 'oferta'; }
@@ -2296,13 +2303,13 @@ async function shoot() {
   const st = S.stand; if (!st) return;
   S.stand = null; actions([]); say('');
   await pegaArma();
-  if (st.rob) { await gunShot(true); await sleep(.45); robEnd(true); await contaTiro(); return mainActions(); }
+  if (st.rob) { await gunShot(true); if (S.dupla) mascaraAvulsa(0, -.6); await sleep(.45); robEnd(true); await contaTiro(); return mainActions(); }
   const m = monster, z = m.p[2];
   await gunShot(true); bleed(m.p[0], 1.4, z);
   // pedaços da sombra voando
   const bits = []; for (let i = 0; i < 12; i++) { const b = box([rnd(-.3, .3), rnd(.8, 2), z], [.1, .1, .1], '#050307', { emis: 1 }); b.v = [rnd(-2.5, 2.5), rnd(0, 3), rnd(-4, -.5)]; scene.add(b); bits.push(b); }
   const feridas = Array.from({ length: 9 }, () => { const f = ball([rnd(-.2, .2), rnd(1.05, 1.65), rnd(.19, .24)], [rnd(.035, .085), rnd(.04, .1), .03], pick(['#7a0408', '#a00a10']), { emis: .8 }); f.add(box([0, -.9, .1], [.22, 1.6, .2], '#5a0306', { emis: .8 })); return m.add(f); });
-  if (m.masks?.length && Math.random() < .15) estouraMascara(m);
+  if (!S.dupla && m.masks?.length && Math.random() < .15) estouraMascara(m);
   // tranco do impacto
   await tween(.3, k => { const c = Math.sin(k * Math.PI / 2); m.p = [0, 0, z - .35 * c]; m.r = [-.28 * c, .3 * c, .12 * Math.sin(k * 14) * (1 - k)]; });
   await tween(.35, k => { m.p = [0, -.18 * k, z - .35]; m.r = [-.28 + .5 * k, .3, 0]; });
@@ -2776,8 +2783,12 @@ const drop = n => scene.kids = scene.kids.filter(k => k != n);
 async function recarga() {
   const antes = ev, g = W.handGun, arma = g.kids[0].kids[0];
   ev = 'recarga'; W.wallGun.visible = false; g.visible = true;
-  await tween(.4, k => { g.p = [.08 * (1 - k), 1.45 + .12 * k, 1.75 - .15 * k]; g.r = [0, -Math.PI / 2 * k, .12 * k]; g.s = [1 - .12 * k, 1 - .12 * k, 1 - .12 * k]; });
-  const balas = [-.16, 0, .16].map(x => { const c = scene.add(N({ p: [x, 1.33, 1.65] })); c.add(cyl([0, .015, 0], [.055, .1, .055], '#c02018', { emis: .6 }), cyl([0, -.048, 0], [.062, .03, .062], '#d0a040', { emis: .6 })); return c; });
+  const gm = g.kids[0];
+  if (W.maos) W.maos.visible = false; document.body.classList.add('recarregando');
+  gm.r = [0, Math.PI / 2 + .12, .1]; gm.s = [.56, .56, .56];
+  await tween(.4, k => { g.p = [.08, 1.45 + .07 * k, 1.75]; g.r = [0, 0, 0]; g.s = [1, 1, 1]; });
+  const mundo = pt => { const m = mul(mul(trs(g.p, g.r, g.s), trs(gm.p, gm.r, gm.s)), trs(arma.p, arma.r, arma.s)); return [0, 1, 2].map(i => m[i] * pt[0] + m[4 + i] * pt[1] + m[8 + i] * pt[2] + m[12 + i]); };
+  const balas = [-.24, -.15, -.06].map(x => { const c = scene.add(N({ p: [x, 1.33, 1.72] })); c.add(cyl([0, .015, 0], [.055, .1, .055], '#c02018', { emis: .6 }), cyl([0, -.048, 0], [.062, .03, .062], '#d0a040', { emis: .6 })); return c; });
   lookX = 0; cam(HOME(), true);
   const html = document.documentElement, toqueAntes = html.style.touchAction; html.style.touchAction = 'none'; actions([]);
   const limita = v => Math.max(0, Math.min(1, v)), perto = (e, p) => { const [x, y] = project(p); return Math.hypot(e.clientX - x, e.clientY - y); };
@@ -2789,11 +2800,11 @@ async function recarga() {
     const fim = () => { d = null; removeEventListener('pointerdown', down); removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); ok(); };
     addEventListener('pointerdown', down); addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
   });
-  const porta = [-.16, 1.55, 1.62];
+  const porta = mundo([-.27, -.06, 0]);
   for (let i = 0; i < 3; i++) {
     say(`Arraste um cartucho até a arma: <b>${i}/3</b>`);
     const carrega = c => { balas.splice(balas.indexOf(c), 1); const de = [...c.p];
-      tween(.22, k => c.p = de.map((v, i) => v + (porta[i] - v) * k)).then(() => { scene.kids = scene.kids.filter(n => n != c); SFX.shell(); tween(.18, k => g.p = [0, 1.57 + Math.sin(k * Math.PI) * .025, 1.6]); }); };
+      tween(.22, k => c.p = de.map((v, i) => v + (porta[i] - v) * k)).then(() => { scene.kids = scene.kids.filter(n => n != c); SFX.shell(); tween(.18, k => g.p = [.08, 1.52 + Math.sin(k * Math.PI) * .025, 1.75]); }); };
     await arrasto(e => {
       const c = balas.filter(c => perto(e, c.p) < 60).sort((a, b) => perto(e, a.p) - perto(e, b.p))[0];
       if (!c) return null; SFX.pega();
@@ -2807,15 +2818,15 @@ async function recarga() {
     },
     (e, d) => { d.c.p = d.casa; d.c.r = [0, 0, 0]; });
   }
-  say('<b>3/3!</b> Puxe o pump para a esquerda e empurre de volta.');
+  say('<b>3/3!</b> Puxe o pump para baixo e empurre de volta para cima.');
   let atras = false;
-  await arrasto(e => perto(e, [.08, 1.54, 1.62]) < 100 ? { x: e.clientX } : null, (e, d) => {
-    const dx = d.x - e.clientX;
-    if (!atras) { const q = limita(dx / 90); arma.pump.p = [-.21 * q, 0, 0]; if (q == 1) { atras = true; d.x = e.clientX; SFX.pumpTras(); } return false; }
-    const q = limita((e.clientX - d.x) / 90); arma.pump.p = [-.21 * (1 - q), 0, 0];
+  await arrasto(e => perto(e, mundo([.25, -.05, 0])) < 120 ? { y: e.clientY } : null, (e, d) => {
+    const dy = e.clientY - d.y;
+    if (!atras) { const q = limita(dy / 90); arma.pump.p = [-.21 * q, 0, 0]; if (q == 1) { atras = true; d.y = e.clientY; SFX.pumpTras(); } return false; }
+    const q = limita((d.y - e.clientY) / 90); arma.pump.p = [-.21 * (1 - q), 0, 0];
     if (q == 1) { SFX.pumpFrente(); return true; }
   });
-  html.style.touchAction = toqueAntes; say('');
+  html.style.touchAction = toqueAntes; say(''); document.body.classList.remove('recarregando');
   treme(30); await sleep(.25); SFX.pronta(); await sleep(.35);
   S.tiros = 0; g.s = [1, 1, 1]; g.r = [0, 0, 0]; g.visible = false; W.wallGun.visible = true; ev = antes;
 }
@@ -2850,15 +2861,17 @@ function bleed(x, y, z) {
     for (let n = 0; n < 5; n++) { const a = rnd(0, 6.28), d = rnd(.45, .85), t = rnd(.12, .42); p.add(cyl([Math.sin(a) * d, 0, Math.cos(a) * d], [t, .9, t], '#5a0306', { emis: .5 })); }
     scene.add(p); gore.push(p); tween(i ? .5 : 2, k => p.s = [w * k + .01, .004, w * .7 * k + .01]); }
 }
-function estouraMascara(m) {
+function estouraMascara(m, semSangue) {
   const k = pick(m.masks), M = k.m; let pos = [m.p[0], 1.5, m.p[2] + .25];
   (function tira(n, y) { if (n.kids.includes(k)) { n.kids = n.kids.filter(c => c != k); pos = [m.p[0] + k.p[0], k.p[1] * y, m.p[2] + k.p[2]]; } n.kids.forEach(c => tira(c, c.s[1] > 1.2 ? c.s[1] : y)); })(m, 1);
   m.masks = m.masks.filter(c => c != k);
   SFX.thump(); treme(120);
   for (let i = 0; i < 22; i++) { const c = box([...pos], [rnd(.02, .08), rnd(.02, .07), .012], pick(['#e8e0cc', '#cfc4aa', '#a89c84', '#5a0306']), { emis: .7 }), v = [rnd(-1.6, 1.6), rnd(0, 2.8), rnd(-.6, 1.3)], r = [rnd(-12, 12), rnd(-12, 12), rnd(-12, 12)]; scene.add(c);
     tween(rnd(.8, 1.3), t => { c.p = [pos[0] + v[0] * t, Math.max(.03, pos[1] + v[1] * t - 3.6 * t * t), pos[2] + v[2] * t]; c.r = r.map(a => a * Math.min(t, .7)); }).then(() => drop(c)); }
-  bleed(pos[0], pos[1], pos[2] - .1);
+  if (!semSangue) bleed(pos[0], pos[1], pos[2] - .1);
 }
+// máscara solta, para alvos sem máscara própria
+const mascaraAvulsa = (x, z) => estouraMascara({ p: [x, 0, z - .25], kids: [], masks: [{ p: [0, 1.5, 0] }] }, true);
 function clearBlood() { gore.forEach(drop); gore = []; }
 function mopGame(amount, done) {
   let n = S.velho ? S.mortes || 0 : 2 * (S.duplas || 0); S.mortes = 0; S.duplas = 0; let limpo = !amount, fim = false, t = 30, last = null, moves = 0;
@@ -3319,7 +3332,7 @@ function startNight() {
   S.furoNoite = false; S.mortes = 0; S.furoEm = 2 + (Math.random() * 4 | 0);
   cartaoNoite();
   dourar();
-  S.high = false; S.count = 0; S.nights = (S.nights || 0) + 1; S.barter = S.nights % 2 == 0 && Math.random() < .35;
+  S.high = false; S.count = 0; S.nights = (S.nights || 0) + 1; S.barter = true;
   if (!W.decor) { W.decor = true; decorate(W.bar); }
   screen(''); closeModal(); phase = 'play'; S.min = 0; S.earned = 0; S.served = 0; S.caught = 0; S.specialCame = false; S.stayed = false; S.queue = makeQueue(); ev = null; S.robAt = !S.robbed && Math.random() < ([.1, .12, .14, .16, .4][S.night - 1] || 0) ? rnd(40, 240) : 0;
   const D = nightDiff(); S.wait = rnd(D.waitMin, D.waitMax);
@@ -3677,10 +3690,10 @@ function fotoDJ(g) {
   scene.kids = scene.kids.filter(n => n != set);
   W.pool.p = antes.p; W.pool.r = antes.r; delete antes.p; delete antes.r; Object.assign(R, antes); resize();
 }
-// 10% por noite: o Velho te encara do lado de fora da janela; 3 s depois de notado, some
+// 20% por noite: o Velho te encara do lado de fora da janela; 3 s depois de notado, some
 let encara = null;
 const fimEncara = () => { if (encara?.p) scene.kids = scene.kids.filter(n => n != encara.p); encara = null; };
-const noite1 = startNight; startNight = (...a) => { fimEncara(); const r = noite1(...a); if (Math.random() < .1) encara = { min: 40 + Math.random() * 180 }; return r; };
+const noite1 = startNight; startNight = (...a) => { fimEncara(); const r = noite1(...a); if (Math.random() < .2) encara = { min: 40 + Math.random() * 180 }; return r; };
 const limpa1 = cleanup; cleanup = () => { fimEncara(); limpa1(); };
 setInterval(() => { const E = encara; if (!E || phase != 'play') return;
   if (!E.p) { if (S.min < E.min || cust?.def.id == 'velho' || noShow()) return;
@@ -4026,7 +4039,7 @@ async function levanta(s) {
 }
 function limpaSentados() { sentados.forEach(s => scene.kids = scene.kids.filter(n => n != s.p.root && n != s.copo)); sentados = []; }
 const sai1 = depart;
-depart = async line => { const c = cust; if (!c) return; if (sentados.length < 3 && podeSentar(c) && Math.random() < .4) return vaiSentar(line); return sai1(line); };
+depart = async line => { const c = cust; if (!c) return; if (sentados.length < 3 && podeSentar(c) && Math.random() < .6) return vaiSentar(line); return sai1(line); };
 const limpa2 = cleanup; cleanup = () => { limpa2(); limpaSentados(); document.body.classList.remove('recarregando'); };
 const reg1 = makeRegulars; makeRegulars = () => reg1().filter(d => !sentado(d.id));
 const arr3 = arrive; arrive = async () => { S.queue = S.queue.filter(d => !sentado(d.id)); await arr3(); };
@@ -4213,6 +4226,7 @@ const rol2 = rollAnomalies; rollAnomalies = (d, f) => d.fixo ? [] : rol2(d, f);
 const fila2 = makeQueue; makeQueue = () => {
   const q = fila2(); S.engNoite ||= HARD ? 3 : 1 + (Math.random() * 3 | 0);
   if (S.night >= S.engNoite && S.night <= 3 && !S.engVeio && ligado(ENGENHOSO)) q.splice(S.night == 3 ? 1 : 3, 0, ENGENHOSO);
+  if (S.night >= 4 && !S.engVeio && ligado(ENGENHOSO)) { q.splice(1, 0, ENGENHOSO); (S.hoje ||= []).push(ENGENHOSO); }
   return q;
 };
 const ele0 = elenco; elenco = () => [...ele0(), ENGENHOSO];
@@ -4354,7 +4368,7 @@ async function recargaDupla() {
   S.tiros = 2; g.s = [1, 1, 1]; g.r = [0, 0, 0]; g.visible = false; W.wallGun.visible = true; ev = antes;
 }
 const recarga0 = recarga; recarga = async () => S.dupla ? recargaDupla() : recarga0();
-const sangue1 = bleed; bleed = (x, y, z) => { sangue1(x, y, z); if (S.dupla) { S.mortes++; S.duplas = (S.duplas || 0) + 1; sangue1(x + .12, y - .1, z); S.mortes--; } };
+const sangue1 = bleed; bleed = (x, y, z) => { sangue1(x, y, z); if (S.dupla) { if (monster?.masks?.length && Math.abs(monster.p[0] - x) < .6) estouraMascara(monster, true); else mascaraAvulsa(x, z); S.mortes++; S.duplas = (S.duplas || 0) + 1; sangue1(x + .12, y - .1, z); S.mortes--; } };
 
 // ---------- TV: gol ----------
 let golVisto = 0; const tv0 = drawTV;
@@ -4372,19 +4386,22 @@ function tocaDisco() {
 }
 const fila3 = makeQueue; makeQueue = () => { const q = fila3(), d = CLIENTS.find(x => x.id == 'roqueiro'); if (!S.disco && S.night >= 2 && !q.includes(d)) q.splice(2, 0, d); return q; };
 const arr9 = arrive; arrive = async () => {
-  if (show?.rock) { await arr9(); const c = cust; if (c?.dancer) { c.speech = `${pick(['Esse corpo sente sede.', 'Hoje ninguém morde. É rock.', 'A gente só veio beber... e ouvir.'])} Me vê um ${orderText()}.`; say(c.speech, c.def.name); } return; }
-  await arr9(); const c = cust; if (c?.def.id != 'roqueiro' || c.def.ee || S.disco || !c.ready) return;
+  // garantia: se o Kleiton não veio até a 3ª noite, ele fura a fila
+  const kl = CLIENTS.find(x => x.id == 'roqueiro');
+  if (!show && !S.kleitonVeio && !S.disco && S.night >= 3 && ligado(kl)) S.queue = [kl, ...(S.queue || []).filter(d => d != kl)];
+  if (show?.rock) { await arr9(); const c = cust; if (c?.dancer && !c.monstro) { c.speech = `${pick(['Esse corpo sente sede.', 'Hoje ninguém morde. É rock.', 'A gente só veio beber... e ouvir.'])} Me vê um ${orderText()}.`; say(c.speech, c.def.name); } return; }
+  await arr9(); const c = cust; if (c?.def.id == 'roqueiro' && !c.def.ee) S.kleitonVeio = true; if (c?.def.id != 'roqueiro' || c.def.ee || S.disco || S.temDisco || !c.ready) return;
   c.ready = false;
   say('Tenho um disco de rock pra tua jukebox. Troco por um drink, fechado?', c.def.name);
   const segue = () => { c.ready = true; say(c.speech, c.def.name); mainActions(); };
   actions([['💿 Trocar', () => { c.disco = true; c.def = { ...c.def, tip: 0, barter: undefined }; c.order = { ...pick(DRINKS), v: 0 }; c.twist = null; c.speech = `Fechado! Me vê um ${orderText()} que o disco é teu.`; segue(); }, 'go'], ['✋ Não', segue, 'no']]);
 };
 const dep0 = depart; depart = async fala => {
-  const c = cust; if (!c?.disco || !c.feliz || c.convidou) return dep0(fala);
-  c.convidou = true; c.ready = false; c.busy = true; tocaDisco(); toast('💿 Disco de rock na jukebox!');
-  say('Que trago! E aí, quer um show de rock no bar hoje, das 4h às 5h? R$ 100.', c.def.name);
-  const vai = f => { actions([]); S.disco = true; return dep0(f); };
-  actions([['🎸 Fechar (R$ 100)', () => { if (S.money < 100) return toast(`Faltam R$ ${100 - S.money}.`, true); S.money -= 100; S.rock = 'marcado'; SFX.cash(); hud(); vai('Às quatro a gente liga os amplificadores!'); }, 'go'], ['✋ Recusar', () => vai('Beleza. Fica com o disco.'), 'no']]);
+  const c = cust; if (c?.def.id != 'roqueiro' || c.def.ee || c.convidou || show || S.rock || S.disco || S.min >= 300) return dep0(fala);
+  c.convidou = true; c.ready = false; c.busy = true; if (c.disco) { S.temDisco = true; tocaDisco(); toast('💿 Disco de rock na jukebox!'); }
+  say((c.feliz ? 'Que trago!' : 'Sem ressentimento.') + ' E aí, quer um show de rock no bar hoje, das 4h às 5h? R$ 100.', c.def.name);
+  const vai = f => { actions([]); return dep0(f); };
+  actions([['🎸 Fechar (R$ 100)', () => { if (S.money < 100) return toast(`Faltam R$ ${100 - S.money}.`, true); S.money -= 100; S.disco = true; S.rock = 'marcado'; SFX.cash(); hud(); vai('Às quatro a gente liga os amplificadores!'); }, 'go'], ['✋ Recusar', () => vai('Beleza. Fica pra próxima.'), 'no']]);
 };
 function rockStart() {
   if (back) viraFrente();
@@ -4441,6 +4458,322 @@ function alivio() {
   g.connect(ac.destination); o.start(t); o.stop(t + 1.2); hiss(.9, { type: 'bandpass', f: 1000, at: .1, v: .05 });
 }
 
+// ===== show do Kleiton: 4:50, a música entorta e todo mundo encara o balcão =====
+const ENCARA = 350;
+let entorta = null;
+const sm0 = showMusic; showMusic = i => {
+  if (!show?.rock || S.min < ENCARA) return sm0(i);
+  if (!ac) return;
+  if (!entorta) { entorta = ac.createWaveShaper(); const c = new Float32Array(256); for (let k = 0; k < 256; k++) c[k] = Math.tanh((k / 128 - 1) * 18); entorta.curve = c;
+    const g = ac.createGain(); g.gain.value = .22; entorta.connect(g); g.connect(master); }
+  const t = SHOW_TRACKS[i], now = ac.currentTime; if (showNext < now) showNext = now + .05;
+  while (showNext < now + .2) {
+    const at = showNext - now, b = showBeat++, m = t.mel[b % t.mel.length], n = t.bass[(b >> 3) % t.bass.length];
+    if (m) tone(hz(m), rnd(.2, .7), { type: 'sawtooth', at, v: .25, det: rnd(-350, 90), out: entorta });
+    if (b % 2 == 0) tone(hz(n) * rnd(.93, 1.02), .45, { type: 'square', at, v: .2, out: entorta });
+    if (b % 16 == 0) tone(46, 2.2, { type: 'sawtooth', to: 33, at, v: .5, out: entorta });
+    showNext += t.step * rnd(.9, 2.4);
+  }
+};
+const st1 = showTick; showTick = () => {
+  st1();
+  if (!show?.rock || S.min < ENCARA) return;
+  if (!show.encarando) { show.encarando = true; SFX.sting(); toast('👁 A música entortou. Tá todo mundo te olhando.', true); }
+  const olha = (p, x, z) => [0, Math.atan2(R.eye[0] - x, R.eye[2] - z), 0];
+  show.banda.forEach(m => { m.root.r = olha(m, m.root.p[0], m.root.p[2]); m.head.r = [0, 0, 0]; });
+  show.dancers.forEach(d => {
+    if (d.away) return void (d.parado = null);
+    const n = d.m || d.p.root; d.parado ||= [n.p[0], 0, n.p[2]]; n.p = [...d.parado]; n.r = olha(n, n.p[0], n.p[2]);
+    if (d.p) { d.p.head.r = [0, 0, 0]; d.p.pose(); }
+  });
+  if ($('#bench').className != 'on') { R.lights = LIGHTS.map(l => [l[0], l[1], l[2], .95, .04, .03]); R.fog = [.09, 0, 0]; R.amb = .24; }
+};
+
+// ===== os intrusos também pedem bebida, na forma de monstro (30% dos pedidos no show de rock) =====
+const CHANCE_MONSTRO = .3;
+const FALAS_MONSTRO = [
+  'Kleiton pediu pra não te matar, sorte tua que ele é gente fina. Me vê um {d}.',
+  'Relaxa, hoje eu já jantei. Dois roqueiros e um porteiro. Um {d} pra rebater.',
+  'Se errar o drinque, eu fico com a tua cara emprestada. Devolvo... talvez. Um {d}.',
+  'Tô de folga. Segunda eu volto pra te assombrar. Agora me serve um {d}.',
+  'Teu pescoço tá com um cheiro bom. Não, foco. Eu prometi. Um {d}, ligeiro.',
+  'Tenho três caras e nenhuma identidade. Vai pedir? Achei que não. Um {d}.',
+  'Eu moro embaixo da tua cama. Passa uma vassoura lá, por favor. E me vê um {d}.',
+  'Esse solo me deu uma sede... e uma fome. Resolve a sede primeiro: um {d}.',
+  'Não grita. Quando gritam eu fico tímido, e quando fico tímido eu mordo. Um {d}.'
+];
+const OBRIGADO_MONSTRO = ['Hmm. Tu vive mais uma noite.', 'Melhor que o último atendente. O trago, digo. Ele era meio salgado.', 'Avisa o Kleiton que eu me comportei.', 'Bah, desceu pelas três goelas.'];
+const ERRO_MONSTRO = ['Isso aí não é o que eu pedi. Agradece o Kleiton por ainda ter braços.', 'Eu pedi um trago, não um castigo. Vou lembrar da tua cara. Literalmente.'];
+const DEMORA_MONSTRO = ['Demorou tanto que me deu fome. Vou sair antes que eu quebre a promessa.', 'Deixa. Eu bebo mais tarde... no teu quarto.'];
+const sa0 = showArrive; showArrive = async function () {
+  if (!show?.rock) return sa0();
+  const livres = show.dancers.filter(x => x.m && !x.away);
+  if (!livres.length || Math.random() >= CHANCE_MONSTRO) return sa0();
+  const d = pick(livres), festa = show, m = d.m, base = CLIENTS.find(x => x.id == 'roqueiro');
+  const def = { ...base, id: 'monstro', name: 'Criatura da Pista', fixo: true, minor: false, barter: undefined, exit: undefined, marca: undefined, pede: undefined, tip: 3 + (Math.random() * 10 | 0),
+    hi: FALAS_MONSTRO, thanks: OBRIGADO_MONSTRO, unfair: DEMORA_MONSTRO, wrong: pick(ERRO_MONSTRO), bye: undefined };
+  const person = new Person(def, []); person.body.s = [0, 0, 0];
+  d.away = true; d.p = person; festa.g.kids = festa.g.kids.filter(n => n != m);
+  m.p = [0, 0, 0]; m.r = [0, 0, 0]; m.s = [.85, .85, .85]; person.root.add(m); person.real = m; person.root.p = [...d.casa]; scene.add(person.root);
+  const c = cust = { def, person, dancer: d, monstro: true, order: pick(DRINKS), twist: null, checks: 1, ready: false, busy: false, askedId: false, patience: 60, inspected: [] };
+  c.id = makeId(c); SFX.growl();
+  await walk(person, [[d.casa[0] * .4, 0, -1.6], PATH[2]], 2.6);
+  if (cust != c) return;
+  person.root.r = [0, 0, 0]; c.ready = true;
+  c.speech = line(def, 'hi').replace('{d}', orderText());
+  say(c.speech, def.name); mainActions();
+};
+const vp1 = voltaPraPista; voltaPraPista = async function (fala) {
+  const c = cust, d = c.dancer, festa = show;
+  await vp1(fala);
+  if (!c.monstro || show != festa) return;
+  const m = c.person.real; festa.g.kids = festa.g.kids.filter(n => n != c.person.root);
+  m.p = [...d.casa]; m.s = [.8, .8, .8]; festa.g.add(m); d.p = undefined; d.copo = null; d.away = false;
+};
+
+// ===== fim da noite: a loja 3D do Bridelas (no lugar do menu de compras) =====
+const LX = -40; // fica longe do salão
+let lojaUI = null, loja = null;
+const clona = n => { const c = N(); Object.assign(c, { p: [...n.p], r: [...n.r], s: [...n.s], geo: n.geo, tex: n.tex, col: [...n.col], emis: n.emis, alpha: n.alpha, m: n.m, visible: true }); c.kids = n.kids.map(clona); return c; };
+const FALAS_LOJA = ['Bah, chega mais! Aqui é tudo de procedência... mais ou menos.', 'Fiado só amanhã. E amanhã eu não abro.', 'Sobreviveu à noite? Então merece gastar.', 'Toca no que quiser ver. Só não toca no cachorro sem pagar.'];
+function montaLoja() {
+  const g = scene.add(N({ p: [LX, 0, 0] })), escuro = wood('#4a2a14', 4, false), parede = wood('#17141a', 8), chao = woodFino('#6e4424', { n: 5, vert: true });
+  for (let x = -7; x <= 7; x += 2) for (let z = -3; z <= 3; z += 2) g.add(quad([x, 0, z], [2, 2, 1], chao, { r: [-Math.PI / 2, 0, 0], geo: GEO.grade }));
+  for (let x = -7; x <= 7; x += 2) g.add(quad([x, 1.9, -2.75], [2, 3.8, 1], parede));
+  for (let x = -7; x <= 7; x += 2) g.add(quad([x, 5.2, -2.75], [2, 2.8, 1], parede));
+  g.add(box([0, 4.72, -2.6], [16, .18, .22], '#ffffff', { tex: escuro }));
+  // balcão igual ao do bar
+  g.add(box([0, .53, .95], [5, 1.06, .45], '#ffffff', { tex: woodFino('#5c3216', { w: 1024, n: 12, vert: true, emendas: 0 }), geo: GEO.tabua }));
+  g.add(box([0, 1.08, .93], [5.2, .09, .62], '#ffffff', { tex: woodFino('#8c5326', { w: 1024, n: 3, emendas: 2 }), geo: GEO.tabua }));
+  const prateleira = (x, y, w, z = -2.45) => g.add(box([x, y, z], [w, .07, .55], '#ffffff', { tex: escuro }));
+  g.add(quad([0, 4.12, -2.62], [2.5, .53, 1], label('BODEGA DO BRIDELAS', { w: 320, h: 64, bg: '#f0dca8', fg: '#7a1408', size: 28 }), { emis: .6 }));
+  // TV de tubo passando basquete
+  prateleira(-1.9, 2.2, 1.25);
+  const tvB = texFrom(canvas(128, 80));
+  g.add(box([-1.9, 2.62, -2.5], [1.04, .76, .36], '#2a2624'), box([-1.9, 2.62, -2.31], [.98, .7, .03], '#4a4440'),
+    quad([-1.98, 2.63, -2.29], [.74, .56, 1], tvB, { emis: 1 }),
+    cyl([-1.5, 2.78, -2.29], [.07, .04, .07], '#c8c4bc', { r: [Math.PI / 2, 0, 0] }), cyl([-1.5, 2.64, -2.29], [.07, .04, .07], '#c8c4bc', { r: [Math.PI / 2, 0, 0] }),
+    box([-2.07, 3.12, -2.45], [.015, .34, .015], '#b8bcc4', { r: [0, 0, .5] }), box([-1.75, 3.12, -2.45], [.015, .34, .015], '#b8bcc4', { r: [0, 0, -.5] }));
+  cenarioLoja(g, escuro);
+  // cardápios
+  const card = g.add(clona(W.recipes)); card.p = [1.9, 2.0, -2.68]; card.s = [.38, .38, .38];
+  // bebidas (reposição do estoque)
+  prateleira(0, 2.45, 1.3);
+  ['cachaca', 'whisky', 'vodka', 'conhaque', 'vermute', 'butia'].forEach((k, i) => { const b = g.add(bottle(k)); b.p = [-.5 + i * .2, 2.49, -2.4]; b.s = [.85, .85, .85]; });
+  // cachorro em cima de um caixote
+  g.add(box([-1.85, .4, -1.55], [.9, .8, .8], '#ffffff', { tex: wood('#7a4a22', 5) }));
+  const dog = g.add(clona(W.dog)); dog.p = [-1.85, .8, -1.55]; dog.r = [0, .5, 0]; dog.s = [1.15, 1.15, 1.15];
+  const rabo = dog.kids[W.dog.kids.indexOf(W.dogTail)], cabeca = dog.kids[W.dog.kids.indexOf(W.dogHead)];
+  // tintas
+  prateleira(1.85, .92, 1.3, -2.1); g.add(box([1.85, .46, -2.1], [1.2, .92, .4], '#ffffff', { tex: escuro }));
+  [['#c02818', 1.45], ['#2e8a34', 1.85], ['#e0c880', 2.25]].forEach(([cor, x]) => { g.add(cyl([x, 1.14, -2.05], [.32, .36, .32], '#b8bcc4', { emis: .2 }), cyl([x, 1.33, -2.05], [.34, .04, .34], cor, { emis: .45 }), box([x, 1.14, -1.885], [.2, .18, .01], cor, { emis: .45 }), box([x + .07, 1.24, -1.88], [.04, .2, .012], cor, { emis: .45 })); });
+  // o Bridelas do outro lado do balcão
+  const def = CLIENTS.find(x => x.id == 'bridelas'), b = new Person(def, []); dress(b, def); b.root.p = [0, 0, .12]; b.reach = 1; b.pose(); g.add(b.root);
+  return { g, b, rabo, cabeca, tvB, poster: null };
+}
+// profundidade, rádio, mesa de carteado e detalhes atrás do Bridelas
+function cenarioLoja(g, escuro) {
+  const P = n => g.add(n);
+  // paredes laterais em ângulo, pilares e rodapé
+  [-1, 1].forEach(l => { P(box([l * 4.75, 1.9, -1.9], [.12, 3.8, 1.9], '#ffffff', { tex: wood('#121014', 9), r: [0, l * .35, 0] })); P(box([l * 2.68, 1.9, -2.6], [.2, 3.8, .24], '#ffffff', { tex: escuro })); });
+  P(box([0, .08, -2.68], [5.6, .16, .1], '#ffffff', { tex: escuro }));
+  // nichos escuros e mãos-francesas dão fundo às prateleiras
+  [[-1.9, 2.63, 1.3, .84], [0, 2.77, 1.4, .72], [1.9, 2.0, .92, .94]].forEach(([x, y, w, h]) => { P(box([x, y, -2.72], [w, h, .02], '#2e1a0c')); [-1, 1].forEach(l => P(box([x + l * w / 2, y, -2.64], [.05, h, .14], '#ffffff', { tex: escuro }))); });
+  [-2.45, -1.35, -.6, .6].forEach(x => P(box([x, x < -.7 ? 2.08 : 2.33, -2.55], [.05, .2, .26], '#ffffff', { tex: escuro })));
+  // fileira de garrafas no fundo
+  ['whisky', 'vodka', 'cachaca', 'vermute', 'conhaque'].forEach((k, i) => { const b = P(bottle(k)); b.p = [-.4 + i * .2, 2.49, -2.62]; b.s = [.7, .7, .7]; });
+  // entalhes: arcos, rosetas, colunas torneadas e molduras em latão
+  const ouro = '#b8883c', ouroC = '#e8c070', f = [Math.PI / 2, 0, 0];
+  const arco = (x, y, rx, ry, z, n = 14) => { for (let i = 0; i < n; i++) { const a = Math.PI * i / n, b = Math.PI * (i + 1) / n, t = box([0, 0, 0], [1, 1, 1], ouro, { emis: .3 }); t.bone([x + rx * Math.cos(a), y + ry * Math.sin(a), z], [x + rx * Math.cos(b), y + ry * Math.sin(b), z], .035); P(t); P(ball([x + rx * Math.cos(a), y + ry * Math.sin(a), z], [.05, .05, .04], ouro, { emis: .3 })); } };
+  const roseta = (x, y, z, d = .2) => { P(cyl([x, y, z], [d, .03, d], ouro, { r: f, emis: .3 })); P(cyl([x, y, z + .02], [d * .65, .03, d * .65], '#201810', { r: f })); P(ball([x, y, z + .045], [d * .35, d * .35, .05], ouroC, { emis: .5 })); };
+  arco(-1.9, 3.08, .68, .3, -2.62); arco(0, 4.4, 1.5, .24, -2.62, 20); roseta(-1.6, 4.12, -2.6, .3); roseta(1.6, 4.12, -2.6, .3); arco(0, 3.25, .8, .3, -2.66); arco(1.9, 2.5, .52, .16, -2.62);
+  [-2.58, -1.12, 1.12, 2.58].forEach(x => { P(cyl([x, 1.9, -2.66], [.1, 3.6, .1], '#2c2228', { emis: .15 })); [.3, 1.2, 1.3, 3.2, 3.55].forEach(y => P(cyl([x, y, -2.66], [.17, .06, .17], ouro, { emis: .3 }))); roseta(x, 3.4, -2.55); });
+  [-1.85, -.62, .62, 1.85].forEach(x => { arco(x, .72, .4, .22, -2.68, 10); [-.4, .4].forEach(l => P(box([x + l, .46, -2.68], [.03, .52, .02], ouro, { emis: .3 }))); });
+  [-1.8, -.6, .6, 1.8].forEach(x => { arco(x, .6, .42, .26, 1.195, 10); [-.42, .42].forEach(l => P(box([x + l, .38, 1.195], [.035, .46, .02], ouro, { emis: .3 }))); roseta(x, .55, 1.195, .18); });
+  [-1, 1].forEach(l => { const x = l * 3.65; arco(x, 3.1, .6, .4, -2.66); roseta(x, 3.72, -2.6, .26);
+    [1.55, 2.4].forEach(y => { P(box([x, y, -2.5], [1.15, .07, .45], '#ffffff', { tex: escuro })); ['vodka', 'whisky', 'cachaca', 'vermute'].forEach((k, i) => { const b = P(bottle(k)); b.p = [x - .36 + i * .24, y + .04, -2.45]; }); });
+    P(cyl([x, .5, -1.9], [.8, 1, .8], '#ffffff', { tex: wood('#6a3c1c', 10) })); [.15, .85].forEach(y => P(cyl([x, y, -1.9], [.84, .07, .84], ouro, { emis: .2 }))); });
+  // lampião pendurado
+  P(box([1.3, 4.2, -1.3], [.012, 1, .012], '#111111')); P(cyl([1.3, 3.72, -1.3], [.3, .1, .3], '#2a5a3a')); P(ball([1.3, 3.64, -1.3], [.12, .12, .12], '#ffe8a0', { emis: 1 }));
+  // rádio
+  P(box([-.72, 1.42, -2.45], [.66, .06, .4], '#ffffff', { tex: escuro }));
+  P(box([-.72, 1.63, -2.45], [.54, .36, .2], '#8a2a1c', { emis: .2 })); P(cyl([-.86, 1.63, -2.34], [.24, .03, .24], '#1c1a18', { r: [Math.PI / 2, 0, 0] }));
+  for (let i = -2; i <= 2; i++) P(box([-.86, 1.63 + i * .04, -2.32], [.19, .012, .01], '#c8c4bc'));
+  P(box([-.59, 1.69, -2.34], [.2, .07, .01], '#ffd870', { emis: .9 })); P(box([-.57, 1.69, -2.33], [.012, .07, .01], '#c01808', { emis: .9 }));
+  [-.65, -.53].forEach(x => P(cyl([x, 1.55, -2.33], [.06, .04, .06], '#e0dcd0', { r: [Math.PI / 2, 0, 0] })));
+  P(box([-.55, 1.98, -2.45], [.012, .42, .012], '#b8bcc4', { r: [0, 0, -.5] }));
+  // mesa com cartas, cinzeiro e baseados
+  const m = P(N({ p: [.72, 0, -1.05] }));
+  m.add(cyl([0, .82, 0], [.92, .07, .92], '#ffffff', { tex: escuro })); m.add(cyl([0, .862, 0], [.82, .012, .82], '#1e6a3a', { emis: .2 }));
+  m.add(cyl([0, .41, 0], [.11, .8, .11], '#3a2010')); m.add(cyl([0, .03, 0], [.5, .06, .5], '#3a2010'));
+  const carta = (x, z, a, naipe, y = .874) => { const c = m.add(N({ p: [x, y, z], r: [0, a, 0] })); c.add(box([0, 0, 0], [.11, .006, .16], '#f4efe0', { emis: .4 }));
+    c.add(quad([0, .005, 0], [.1, .15, 1], texFrom(canvas(40, 60, q => { q.fillStyle = naipe ? '#f8f4e8' : '#8a1c14'; q.fillRect(0, 0, 40, 60); q.fillStyle = naipe && '♥♦'.includes(naipe) ? '#c01808' : '#141014'; q.font = 'bold 30px serif'; q.textAlign = 'center'; if (naipe) q.fillText(naipe, 20, 40); else { q.strokeStyle = '#f0dca8'; q.lineWidth = 3; q.strokeRect(5, 5, 30, 50); } })), { r: [-Math.PI / 2, 0, 0], emis: .6 })); };
+  carta(-.24, .14, .5, '♠'); carta(-.15, .18, .1, '♥'); carta(-.05, .19, -.3, '♣'); carta(.2, .2, -.8, '♦'); carta(-.2, -.18, 1.2, ''); carta(-.19, -.17, 1.45, '', .882);
+  const cz = P(N({ p: [.46, .257, .99] }));
+  cz.add(cyl([.16, .885, -.04], [.26, .035, .26], '#8aa0a8', { emis: .25 })); cz.add(cyl([.16, .905, -.04], [.2, .008, .2], '#3a3a40'));
+  [[.14, -.07, .4], [.19, -.02, -.5], [.15, .01, 1.3]].forEach(([x, z, a]) => { const j = cz.add(N({ p: [x, .925, z], r: [0, a, 0] })); j.add(cyl([0, 0, 0], [.028, .15, .028], '#e8dcc0', { r: [0, 0, Math.PI / 2], emis: .5 })); j.add(cyl([.085, 0, 0], [.03, .025, .03], '#ff7a20', { r: [0, 0, Math.PI / 2], emis: 1 })); j.add(cyl([-.085, 0, 0], [.022, .025, .022], '#c8a060', { r: [0, 0, Math.PI / 2] })); });
+  // alças e aros das latas de tinta
+  [1.45, 1.85, 2.25].forEach(x => { [1.0, 1.28].forEach(y => P(cyl([x, y, -2.05], [.34, .02, .34], '#70747c'))); P(box([x, 1.44, -2.05], [.26, .015, .015], '#d8dce0')); [-.13, .13].forEach(d => P(box([x + d, 1.39, -2.05], [.015, .11, .015], '#d8dce0'))); });
+}
+function desenhaBasquete(t, tex) {
+  const g = tex.canvas.getContext('2d');
+  g.fillStyle = '#c8843c'; g.fillRect(0, 0, 128, 80); g.fillStyle = '#3a2438'; g.fillRect(0, 0, 128, 18);
+  for (let i = 0; i < 40; i++) { g.fillStyle = ['#e0c0a0', '#8a5a40', '#d04030', '#3060c0'][i % 4]; g.fillRect(i * 13 % 126, 3 + i % 3 * 5, 3, 3); }
+  g.strokeStyle = '#fff'; g.strokeRect(4, 22, 120, 54); g.strokeRect(4, 37, 24, 24); g.strokeRect(100, 37, 24, 24); g.beginPath(); g.arc(64, 49, 11, 0, 7); g.moveTo(64, 22); g.lineTo(64, 76); g.stroke();
+  [8, 116].forEach(x => { g.fillStyle = '#fff'; g.fillRect(x, 30, 4, 12); g.fillStyle = '#f05010'; g.fillRect(x - 2, 42, 8, 2); });
+  [[30, 45], [45, 62], [52, 36], [76, 58], [88, 40], [100, 66]].forEach(([x, y], i) => { const px = x + Math.sin(t * 1.6 + i * 2) * 9, py = y + Math.cos(t * 2 + i) * 4; g.fillStyle = i % 2 ? '#1840b0' : '#f4f4f4'; g.fillRect(px, py, 6, 9); g.fillStyle = '#6a4230'; g.fillRect(px + 1, py - 4, 4, 4); });
+  // arremessos em arco, alternando as cestas
+  const k = t % 2 / 2, ida = Math.floor(t / 2) % 2, de = ida ? 90 : 38, ate = ida ? 12 : 118;
+  g.fillStyle = '#e86010'; g.beginPath(); g.arc(de + (ate - de) * k, 52 - 12 * k - Math.sin(k * Math.PI) * 24, 3, 0, 7); g.fill();
+  g.fillStyle = '#000c'; g.fillRect(3, 2, 74, 12); g.fillStyle = '#fff'; g.font = 'bold 9px monospace'; g.fillText('POA 88 x 86 RIO', 6, 11);
+  updTex(tex);
+}
+function posterDJ() {
+  const foto = canvas(480, 380); fotoDJ(foto.getContext('2d'));
+  const tex = texFrom(canvas(480, 470, x => {
+    x.fillStyle = '#f4efe0'; x.fillRect(0, 0, 480, 470); x.drawImage(foto, 10, 10, 460, 364);
+    x.fillStyle = '#7a1470'; x.textAlign = 'center'; x.font = 'bold 40px Georgia'; x.fillText('SHOW DO GORDO DJ', 240, 420); x.font = 'bold 26px Georgia'; x.fillStyle = '#2a1608'; x.fillText('flashback · pista cheia · 00:00', 240, 456);
+  }));
+  const p = N({ p: [1.9, 3.14, -2.66] }); p.add(box([0, 0, -.02], [.92, .9, .02], '#2a1608'), quad([0, 0, 0], [.88, .86, 1], tex, { emis: .75 })); return p;
+}
+const temOferta = () => S.gordoVezes && (!S.showFeito || S.showComprado);
+// onde fica a etiqueta de cada item (coordenadas dentro da loja)
+const ETIQUETAS = [
+  ['tv', 'TV', [-1.9, 2.12, -2.2]], ['recipes', 'Cardápios', [1.9, 1.62, -2.6]], ['bebidas', 'Bebidas', [0, 2.39, -2.15]],
+  ['dog', 'Cachorro', [-1.85, .76, -1.1]], ['tintas', 'Tintas', [2.1, .95, -1.85]], ['dj', 'Show do DJ', [1.9, 2.72, -2.6]], ['multipla', 'Múltipla do Bridelas', [-1.05, 1.1, 1.2]]
+];
+const custoRepor = k => Math.ceil(ING[k].price * nightDiff().restockMul * (4 - S.stock[k]) / 4);
+const faltando = () => Object.keys(ING).filter(k => ING[k].price && S.stock[k] < 4);
+const falaLoja = t => say(t, 'Bridelas');
+function vendeu(t = 'Negócio fechado!') { SFX.cash(); applyUpgrades(); closeModal(); falaLoja(t); shop(); }
+function abreItem(k) {
+  const volta = '<button id="x">Voltar</button>';
+  if (k == 'bebidas') {
+    const need = faltando(), total = need.reduce((a, i) => a + custoRepor(i), 0);
+    modal(`<h2>Repor bebidas</h2><p class="mut">Caixa: R$ ${S.money}</p>${need.length ? `<button class="wide go" id="all" ${S.money < total ? 'disabled' : ''}>Repor tudo · R$ ${total}</button><div class="restock-loja">${need.map(i => `<button data-r="${i}" ${S.money < custoRepor(i) ? 'disabled' : ''}>${ING[i].n} <small>${S.stock[i]}/4</small> <b>R$ ${custoRepor(i)}</b></button>`).join('')}</div>` : '<p>Estoque cheio.</p>'}${volta}`);
+    document.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { const i = b.dataset.r; S.money -= custoRepor(i); S.stock[i] = 4; SFX.cash(); shop(); abreItem('bebidas'); });
+    if ($('#all')) $('#all').onclick = () => { S.money -= total; need.forEach(i => S.stock[i] = 4); vendeu('Carreguei as caixas. Não quebra nada no caminho.'); };
+  } else if (k == 'tintas') {
+    modal(`<h2>Tintas</h2><p class="mut">Caixa: R$ ${S.money}</p>${SHOP.filter(i => i[0] in PAINTS).map(([i, ic, n, d, v]) => `<button class="wide" data-p="${i}" ${S.paint == i || (!S.owned[i] && S.money < v) ? 'disabled' : ''}>${ic} ${n} · ${S.paint == i ? '✔ no bar' : S.owned[i] ? 'usar' : 'R$ ' + v}</button>`).join('')}${volta}`);
+    document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const i = b.dataset.p, it = SHOP.find(s => s[0] == i); if (!S.owned[i]) { S.money -= it[4]; S.owned[i] = true; } S.paint = i; vendeu('Vai ficar um luxo essa parede.'); });
+  } else if (k == 'multipla') {
+    const feita = S.apostaNoite == S.night;
+    modal(`<h2>Múltipla do Bridelas</h2><p>Deixa R$ 10 comigo que eu aposto. Se bater, vira R$ 100 e eu te entrego na próxima noite.</p><p class="mut">Caixa: R$ ${S.money}</p><button class="wide go" id="apostar" ${feita || S.money < 10 ? 'disabled' : ''}>${feita ? '✔ Aposta feita' : 'Apostar R$ 10'}</button>${volta}`);
+    $('#apostar').onclick = () => { S.money -= 10; S.apostaNoite = S.night; S.premio = Math.random() < .1 ? 100 : 0; vendeu('Tá na mão. Amanhã a gente vê no que deu.'); };
+  } else if (k == 'dj') {
+    modal(`<h2>Show do Gordo DJ</h2><img class="fotodj" alt="Gordo DJ na cabine" src="${(() => { const c = canvas(480, 380); fotoDJ(c.getContext('2d')); return c.toDataURL(); })()}"><p>Pode relaxar: com o Gordo no som, assombração fica sem convite. Zero intrusos, só flashback, pista cheia e sede. 🕺</p><p class="mut">Caixa: R$ ${S.money}</p><button class="wide go" id="showdj" ${S.showComprado || S.money < 150 ? 'disabled' : ''}>${S.showComprado ? '✔ Amanhã à 00:00' : 'Contratar · R$ 150'}</button>${volta}`);
+    $('#showdj').onclick = () => { S.money -= 150; S.showComprado = S.showFeito = true; vendeu('Fechado! O Gordo chega à meia-noite.'); };
+  } else {
+    const [, ic, n, d, v] = SHOP.find(s => s[0] == k), tem = S.owned[k];
+    modal(`<h2>${n}</h2><div class="vitrine">${arte(k)}</div><p class="desc">${d}</p><dl class="conta"><dt>Caixa</dt><dd>R$ ${S.money}</dd><dt>Preço</dt><dd>R$ ${v}</dd><dt>${tem ? 'Situação' : S.money < v ? 'Falta' : 'Sobra'}</dt><dd>${tem ? 'comprado' : 'R$ ' + Math.abs(S.money - v)}</dd></dl><button class="wide go" id="comprar" ${tem || S.money < v ? 'disabled' : ''}>${tem ? '✔ Já está no teu bar' : `${ic} Comprar · R$ ${v}`}</button>${volta}`);
+    $('#comprar').onclick = () => { S.money -= v; S.owned[k] = true; vendeu(); };
+  }
+  $('#x').onclick = closeModal;
+}
+function fechaLoja() {
+  if (!lojaUI) return;
+  lojaUI.remove(); lojaUI = null; loja.g.visible = false; closeModal(); say(''); actions([]); R.fog = [.02, .015, .03]; R.lights = LIGHTS; document.body.classList.remove('naloja');
+}
+shop = function () {
+  screen('');
+  const nova = !lojaUI; if (nova) $('#toasts').innerHTML = '';
+  loja ||= montaLoja(); loja.g.visible = true;
+  if (temOferta() && !loja.poster) loja.poster = loja.g.add(posterDJ());
+  if (loja.poster) loja.poster.visible = !!temOferta();
+  if (nova) {
+    lookX = 0; document.body.classList.add('naloja');
+    document.body.insertAdjacentHTML('beforeend', '<div id="loja"><div id="lojaTopo"></div><div id="lojaTags"></div></div>'); lojaUI = $('#loja');
+    cam({ eye: [LX, 2.45, 3.3], at: [LX, 1.8, -1], fov: innerWidth > innerHeight ? 1.1 : 1.0 }, true); R.fog = [.02, .015, .03];
+    R.lights = [[LX, 3.2, 1.2, 1.3, 1.05, .75], [LX - 3, 2.8, -1, .9, .65, .45], [LX + 3, 2.8, -1, .8, .65, .6]];
+    SFX.door(); falaLoja(pick(FALAS_LOJA)); requestAnimationFrame(vidaLoja);
+  }
+  $('#lojaTopo').innerHTML = `<h1>Fim da noite ${S.night}</h1><div><span>${ico('moeda')} Caixa <b>R$ ${S.money}</b></span><span>Vendas <b>R$ ${S.earned}</b></span><span>Atendidos <b>${S.served}</b></span><span>Intrusos <b>${S.caught}</b></span></div>`;
+  $('#lojaTags').innerHTML = ETIQUETAS.filter(([k]) => k != 'dj' || temOferta()).map(([k, n]) => {
+    const it = SHOP.find(s => s[0] == k);
+    const info = k == 'multipla' ? (S.apostaNoite == S.night ? '✔ feita' : 'R$ 10') : it ? (S.owned[k] ? '✔ no bar' : 'R$ ' + it[4]) : k == 'dj' ? (S.showComprado ? '✔ amanhã' : 'R$ 150') : k == 'bebidas' ? (faltando().length ? 'repor' : 'cheio') : S.paint == 'madeira' ? 'R$ 65' : 'trocar';
+    return `<button data-i="${k}">${n} <b>${info}</b></button>`;
+  }).join('');
+  document.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { SFX.click(); abreItem(b.dataset.i); });
+  actions([canMate() ? ['🧉 Tomar chimarrão', () => { audioInit(); drinkMate(); }, 'go'] : null, ['Abrir a próxima noite ▶', () => { fechaLoja(); S.night++; startNight(); }, 'go']]);
+  posicionaEtiquetas();
+};
+function posicionaEtiquetas() {
+  if (!lojaUI || !R.vp) return;
+  document.querySelectorAll('[data-i]').forEach(b => { const p = ETIQUETAS.find(e => e[0] == b.dataset.i)[2], [x, y] = project([LX + (b.dataset.i == 'multipla' && innerWidth > innerHeight ? -1.9 : p[0]), p[1], p[2]]), w = b.offsetWidth / 2;
+    b.style.left = Math.max(w + 4, Math.min(innerWidth - w - 4, x)) + 'px'; b.style.top = y + 'px'; });
+}
+function vidaLoja() {
+  if (!lojaUI) return;
+  if (phase != 'shop') return fechaLoja();
+  loja.b.head.r = [Math.sin(time * 1.7) * .03, Math.sin(time * .6) * .12, 0]; loja.b.body.p = [0, Math.sin(time * 2.1) * .007, 0];
+  loja.rabo.r = [0, 0, Math.sin(time * 7) * .5]; loja.cabeca.r = [Math.sin(time * 1.3) * .08, Math.sin(time * .7) * .3, 0];
+  desenhaBasquete(time, loja.tvB);
+  posicionaEtiquetas(); requestAnimationFrame(vidaLoja);
+}
+// paga a múltipla no começo da noite seguinte
+const noiteAposta = startNight; startNight = (...a) => { const r = noiteAposta(...a); if (S.premio && S.night > S.apostaNoite) { S.money += S.premio; S.premio = 0; SFX.cash(); hud(); toast('💰 Bridelas: a múltipla bateu! Toma teus R$ 100.', false, 6000); } return r; };
+const menuL = menu; menu = (...a) => { fechaLoja(); return menuL(...a); };
+const noite2 = startNight; startNight = (...a) => { fechaLoja(); return noite2(...a); };
+document.head.insertAdjacentHTML('beforeend', `<style>
+body.naloja #hud,body.naloja #btPausa{display:none!important}
+#loja{position:fixed;inset:0;z-index:2;pointer-events:none}
+#lojaTopo{margin:8px auto 0;max-width:720px;width:calc(100% - 16px);text-align:center;color:#e8d8b0;background:#120a05e6;border:2px solid #c08a48;padding:6px 8px;font:16px Alegreya,Georgia,serif}
+#lojaTopo h1{margin:0 0 4px;font:400 22px Rye,Georgia,serif;color:#ffd860}
+#lojaTopo div{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px}#lojaTopo b{color:#fff}#lojaTopo svg{width:16px;height:16px;vertical-align:-3px}
+#lojaTags button{position:absolute;transform:translate(-50%,0);pointer-events:auto;white-space:nowrap;text-shadow:none;font:700 13px Alegreya,Georgia,serif;padding:5px 8px;line-height:1.15;background:#f4e6c4;color:#2a1608;border:2px solid #5a3418;box-shadow:0 3px 0 #0009}
+#lojaTags button b{margin-left:4px;color:#8a1c0c;text-shadow:none}
+body.pc #lojaTags button{font-size:17px}body.pc #lojaTopo{font-size:19px}
+body.pc.naloja #say{bottom:74px;width:clamp(420px,44vw,760px)}
+.naloja #modal .card{border-radius:90px 90px 14px 14px!important;background:radial-gradient(circle at 50% 0,#2a2026,#0c0a0e 70%);color:#f0e0bc;border:3px solid #b8883c;border-radius:90px 90px 14px 14px;outline:1px solid #e8c070;outline-offset:-9px;padding:26px 22px 20px;box-shadow:0 12px 40px #000c;text-align:center}
+.naloja #modal h2{font-family:Rye,Georgia,serif;font-weight:400;color:#ffd860;text-shadow:none}.naloja #modal p{color:#f0e0bc}
+.naloja #modal button{border-radius:24px}
+.vitrine{margin:0 auto;width:150px;padding:14px 0 8px;border:2px solid #b8883c;border-radius:75px 75px 8px 8px;background:radial-gradient(#f4e6c4,#a8845c)}
+.conta{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:10px 0;padding:8px 14px;border-block:1px dashed #b8883c;text-align:left}.conta dd{margin:0;text-align:right;font-weight:700}
+.fotodj{display:block;width:100%;max-width:300px;margin:0 auto 8px;border:3px solid #b8883c;border-radius:50% 50% 10px 10px/30% 30% 10px 10px}
+.restock-loja{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+</style>`);
+
+// ===== desenhos do jogo no lugar dos emojis =====
+{ const O = '#e89830', V = '#4a9a4a', R = '#c83828', C = '#f4e6c4', A = '#5a8ac0', M = '#8a5226';
+  const p = (d, f = 'none') => `<path d="${d}" fill="${f}"/>`, c = (x, y, r, f = 'none') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`, q = (x, y, w, h, f) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${f}"/>`;
+  const seta = p('M7 4l13 8-13 8z', O), ok = p('M4 13l5 6L20 5'), copo = q(6, 7, 10, 14, O) + p('M16 10q6 0 4 6l-4 1') + p('M6 7q2-5 5-2 3-3 5 2z', C);
+  const I = {
+    '🧉': p('M6 11h12q0 10-6 10T6 11z', M) + p('M13 11l5-9h3') + p('M7 11q5-4 10 0', V), '⚽': c(12, 12, 9, C) + p('M12 8l4 3-2 4h-4l-2-4zM12 3v5M16 11l5-2M14 15l3 5M10 15l-3 5M8 11L3 9', '#222'),
+    '🚪': q(6, 3, 12, 18, M) + c(15, 12, 1.3, O), '🎧': p('M4 15v-3a8 8 0 0116 0v3') + q(3, 13, 5, 8, R) + q(16, 13, 5, 8, R),
+    '✋': p('M7 13V6h3v5V3h3v8V4h3v8V7h3v8q0 7-7 7-4 0-8-7l2-2z', C), '▶': seta, '🎬': q(3, 10, 18, 11, '#333') + p('M3 9l17-6 1 4-17 6z', C) + p('M8 7l3 3M13 5l3 3'),
+    '🐕': p('M7 7Q2 8 4 16l4-3zM17 7q5 1 3 9l-4-3z', M) + c(12, 12, 7, O) + c(9.5, 10, .8, '#111') + c(14.5, 10, .8, '#111') + c(12, 15, 2, '#111'),
+    '🎸': c(8, 16, 5, R) + c(12, 12, 3.5, R) + p('M13 11l8-8M19 2l3 3') + c(9, 15, 1.5, '#111'), '★': p('M12 2l3 7h7l-6 5 2 8-6-4-6 4 2-8-6-5h7z', O),
+    '✨': p('M10 3l2 6 6 2-6 2-2 7-2-7-5-2 5-2zM19 2l1 3 3 1-3 1-1 3-1-3-3-1 3-1z', O), '🔧': p('M14 4a5 5 0 016 7l-3-3-3 1-1-3zM14 10L4 20', '#aab'),
+    '👁': p('M2 12q10-11 20 0-10 11-20 0z', C) + c(12, 12, 4, R) + c(12, 12, 1.5, '#111'), '📖': p('M12 6Q7 2 2 5v14q5-3 10 1 5-4 10-1V5q-5-3-10 1v14', C),
+    '😵': c(12, 12, 9, V) + p('M7 8l4 4M11 8l-4 4M13 8l4 4M17 8l-4 4M8 17q4-3 8 0'), '🍺': copo, '📺': p('M8 2l4 5 5-5') + q(2, 7, 20, 14, M) + q(5, 10, 11, 8, A) + c(19, 12, 1, C),
+    '🕺': c(13, 4, 2.5, C) + p('M13 8l-2 7 5 6M11 15l-5 5M13 9l6-5M12 10l-7 2'), '💀': p('M5 16Q2 3 12 3t7 13l-3 1v4H8v-4z', C) + c(9, 11, 2, '#111') + c(15, 11, 2, '#111'),
+    '🚬': q(2, 14, 17, 4, C) + q(2, 14, 5, 4, O) + p('M19 11q-4-3 0-5t0-4'), '⛶': p('M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6'),
+    '💿': c(12, 12, 10, A) + c(12, 12, 4, C) + c(12, 12, 1.2, '#111'), '🃏': q(5, 2, 14, 20, C) + p('M12 7l4 5-4 5-4-5z', R),
+    '➕': c(12, 12, 9, V) + p('M12 7v10M7 12h10'), '🗑': p('M5 7h14l-2 15H7z', '#99a') + p('M3 7h18M9 7V3h6v4M10 11v7M14 11v7'), '✅': c(12, 12, 10, V) + ok,
+    '👊': p('M4 9q0-3 3-2 1-3 4-1 2-3 4 0 5-1 5 4v5l-4 6H8l-4-6z', C) + p('M7 7v6M11 6v7M15 6v7'), '🔊': p('M3 9h4l6-5v16l-6-5H3z', O) + p('M17 8q3 4 0 8M20 5q5 7 0 14'),
+    '🔇': p('M3 9h4l6-5v16l-6-5H3z', O) + p('M16 9l6 6M22 9l-6 6'), '🔍': c(10, 10, 7, A) + p('M15 15l7 7'), '🍹': p('M4 6h16l-8 9z', R) + p('M12 15v6M7 21h10M14 8l5-6'),
+    '🐟': p('M3 12q7-10 15 0-8 10-15 0zM18 12l4-5v10z', A) + c(7, 11, .9, '#111'), '🍲': p('M3 11h18q0 10-9 10T3 11z', R) + p('M8 8q-2-3 0-5M13 8q-2-3 0-5M18 8q-2-3 0-5'),
+    '🐔': c(11, 14, 7, C) + c(16, 7, 4, C) + p('M20 7l3 1-3 2', O) + p('M14 3q2-3 4 0', R) + c(17, 6, .7, '#111'), '🌬': p('M2 8h12q5 0 3-4M2 13h17q5 1 2 5M2 18h9q4 0 2 4'),
+    '🎵': p('M9 18V5l11-2v13') + c(6, 18, 3, O) + c(17, 16, 3, O), '⚠': p('M12 2l11 19H1z', O) + p('M12 9v6M12 18v.5'), '📜': q(5, 4, 14, 16, C) + q(3, 2, 18, 4, M) + q(3, 18, 18, 4, M) + p('M8 10h8M8 14h6'),
+    '🟥': q(4, 4, 16, 16, R), '🟩': q(4, 4, 16, 16, V), '🟨': q(4, 4, 16, 16, '#d8c090'), '✔': ok, '✘': p('M5 5l14 14M19 5L5 19'),
+    '🔑': c(7, 12, 5, O) + p('M12 12h10M18 12v5M22 12v4'), '🏆': p('M7 3h10v6q0 6-5 6T7 9zM7 5H3q0 6 5 6M17 5h4q0 6-5 6', O) + p('M12 15v4M7 21h10'),
+    '🩸': p('M12 2q8 11 7 14a7 7 0 01-14 0Q4 13 12 2z', R), '📋': q(5, 4, 14, 18, C) + q(9, 2, 6, 4, M) + p('M8 11h8M8 15h8'), '🪙': c(12, 12, 9, O) + c(12, 12, 5.5),
+    '🏡': p('M4 11v10h16V11', C) + p('M2 12l10-9 10 9z', R) + q(10, 14, 4, 7, M), '🔒': p('M8 11V7a4 4 0 018 0v4') + q(5, 11, 14, 11, O), '💰': p('M9 7q-9 8-5 13 2 2 8 2t8-2q4-5-5-13zM8 3h8l-2 4h-4z', M) + c(12, 15, 3, O),
+    '🔫': p('M2 7h20v4H11l-2 3 2 7H6l-1-7-3-3z', '#778') + p('M9 14h4v-3'), '⏸': q(6, 4, 4, 16, O) + q(14, 4, 4, 16, O) };
+  I['🍻'] = copo; I['✅'] ||= ok; I['♪'] = I['🎵'];
+  const re = new RegExp('(' + Object.keys(I).join('|') + ')\\uFE0F?', 'u');
+  const troca = n => {
+    if (n.nodeType == 1) return [...n.childNodes].forEach(troca);
+    const pai = n.parentNode; if (n.nodeType != 3 || !pai || pai.closest('svg,script,style,option,textarea')) return;
+    const m = re.exec(n.data); if (!m) return;
+    const resto = n.splitText(m.index); resto.data = resto.data.slice(m[0].length);
+    const t = document.createElement('template'); t.innerHTML = `<svg class="ic" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${I[m[1]]}</svg>`;
+    pai.insertBefore(t.content, resto); troca(resto);
+  };
+  document.head.insertAdjacentHTML('beforeend', '<style>svg.ic{width:1.3em!important;height:1.3em!important;vertical-align:-.3em;margin:0 .08em;display:inline-block}</style>');
+  new MutationObserver(l => l.forEach(m => m.type == 'childList' ? m.addedNodes.forEach(troca) : troca(m.target))).observe(document.body, { subtree: true, childList: true, characterData: true });
+  troca(document.body);
+}
 requestAnimationFrame(loop);
 
 </script>
