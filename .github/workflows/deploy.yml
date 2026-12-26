@@ -1,0 +1,40 @@
+name: Deploy Jogo Sem Cache
+
+on:
+  push:
+    branches: ["main"]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Atualizar versão (Cache Buster)
+        run: |
+          SHORT_SHA=$(echo "${{ github.sha }}" | cut -c1-7)
+          # Adiciona o código da versão em links de .css e .js que já não tenham ?v=
+          sed -i "s/\(\.css\|\.js\)\"/\1?v=$SHORT_SHA\"/g" index.html
+          # Se já tiver um ?v= antigo, substitui pelo novo
+          sed -i "s/\?v=[a-zA-Z0-9_-]*/?v=$SHORT_SHA/g" index.html
+
+      - name: Configurar Pages
+        uses: actions/configure-pages@v5
+
+      - name: Enviar arquivos
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+      - name: Publicar no GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
