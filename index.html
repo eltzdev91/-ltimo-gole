@@ -1100,7 +1100,7 @@ function makeMonster(kind) {
     part([0, 2.26, .22], [.34, .34, .3]);
     masks = [put([0, 2.26, .42], 0), put([-.3, 1.3, .3], 1), put([.3, 1.3, .3], 2)];
     masks[0].s = [1.15, 1.15, 1];
-    [-1, 1].forEach(d => { masks[0].add(ball([d * .056, .012, .02], [.034, .03, .012], '#ff1808', { emis: 1 }));
+    [-1, 1].forEach(d => { masks[0].add(ball([d * .056, .034, .064], [.034, .03, .012], '#ff1808', { emis: 1 }));
       m.add(box([0, 0, 0], [1, 1, 1], K, { emis: 1 })).bone([d * .09, 2.38, .2], [d * .14, 2.56, .2], .045); part([d * .14, 2.57, .2], [.09, .09, .09]); });
     [[-.07, 1.5, .18], [.06, 1.75, .23], [-.05, 1.98, .27], [-.2, 1.05, .22], [.18, 1.0, .22]].forEach(p => m.add(ball(p, [.09, .12, .04], '#3a2414', { emis: 1 })));
     for (const d of [-1, 1]) { limb([d * .28, 1.1, .12], [d * .42, .62, .28], [d * .4, .08, .3], .1); limb([d * .24, 1.05, -.2], [d * .5, .6, -.4], [d * .48, .08, -.25], .09); }
@@ -1128,7 +1128,7 @@ function makeMonster(kind) {
   for (let i = 0; i < (kind == 3 ? 0 : 7); i++) m.add(N({ geo: GEO.cone, p: [(i - 3) * (kind == 1 ? .16 : .06), (kind == 1 ? 1.55 : kind == 2 ? 1.92 : 2.52) - Math.abs(i - 3) * .045, -.08], r: [-.3, 0, -(i - 3) * .24], s: [.045, .28 - Math.abs(i - 3) * .03, .045], c: K, emis: 1 }));
   limbs.filter(l => l.fing).forEach(l => { const g = m.add(box([0, 0, 0], [1, 1, 1], '#c8c0b0', { emis: .9 })); const p = [l.c[0] + l.i * .09, l.c[1] - .17, l.c[2] + .13]; g.bone(p, [p[0] + l.i * .02, p[1] - .07, p[2] + .05], .016); });
   const brilho = [];
-  masks.forEach(k => { [-1, 1].forEach(d => brilho.push(k.add(ball([d * .056, .012, .012], [.02, .02, .01], '#ff2a18', { emis: 1 })))); k.add(box([.035, .13, .006], [.006, .09, .002], '#282018', { r: [0, 0, .5], emis: 1 }), box([.008, .085, .006], [.006, .06, .002], '#282018', { r: [0, 0, -.6], emis: 1 }), box([-.06, -.1, .006], [.008, .11, .002], '#400608', { emis: 1 })); });
+  masks.forEach(k => { [-1, 1].forEach(d => brilho.push(k.add(ball([d * .056, .034, .062], [.02, .02, .01], '#ff2a18', { emis: 1 })))); });
   m.anim = t => {
     farrapos.forEach(o => { const vai = Math.sin(t * 2.4 + o.fase) * .05; o.f.bone([o.x, o.y, o.z], [o.x + vai, o.y - o.len, o.z + vai * .6], .028); });
     brilho.forEach((b, i) => b.s = Math.sin(t * 3 + (i >> 1) * 2) > -.7 ? [.022, .022, .01] : [.022, .003, .01]);
@@ -1567,7 +1567,7 @@ function mainActions() {
   if (cust && cust.ready && !cust.busy) {
     list.push([ico('id') + (cust.askedId ? ' Ver identidade' : ' Pedir identidade'), showId, 'q4']);
     list.push([`${ico('lupa')} Verificar (${cust.checks})`, checkMenu, 'q4']);
-    list.push([ico('copo') + ' Preparar', openBench, 'go q4']);
+    list.push([ico('copo') + ' ' + cust.order.n + (cust.twist ? ' + ' + ING[cust.twist].n : ''), openBench, 'go q4 preparar']);
     list.push([ico('mao') + ' Recusar', refuse, 'no q4']);
   }
   if (canMate() && !cust?.busy) list.push(['🧉 Tomar chimarrão', drinkMate, 'go']);
@@ -1591,7 +1591,7 @@ let DESLIGADOS = new Set();
 try { DESLIGADOS = new Set(JSON.parse(localStorage.getItem('gole-diretor')) || []); } catch {}
 const ligado = d => !DESLIGADOS.has(d.id);
 let SHOW_TESTE = false;
-const elenco = () => [...new Map([JORGE, AMANDA, LARISSA, ...CLIENTS, ...VILA, ...SPECIALS, ...WEIRD].map(d => [d.id, d])).values()];
+let elenco = () => [...new Map([JORGE, AMANDA, LARISSA, ...CLIENTS, ...VILA, ...SPECIALS, ...WEIRD].map(d => [d.id, d])).values()];
 function filaLigada(q) {
   q = q.filter(ligado);
   return q.length ? q : elenco().filter(ligado).sort(() => Math.random() - .5);
@@ -1829,7 +1829,7 @@ async function arrive() {
   S.count++;
   if (def == LARISSA) { podeLarissa(); if (!S.noitesLari.includes(S.night)) S.noitesLari.push(S.night); }
   const alvo = S.alvo?.def.id == def.id ? S.alvo : null;
-  const plain = !alvo && def.id != 'radio' && def.id != 'gordodj' && def != LARISSA && !def.minor && !special && def != AMANDA && def != JORGE;
+  const plain = !alvo && !def.fixo && def.id != 'radio' && def.id != 'gordodj' && def != LARISSA && !def.minor && !special && def != AMANDA && def != JORGE;
   if (w && plain && Math.random() < .4) def = { ...def, ee: w.ee, an: w.an, disguise: true };
   else if (w) { S.queue.unshift(def); def = w; }
   else if (S.count >= 3 && S.barter && plain) { S.queue.unshift(def); def = trader(); S.barter = false; }
@@ -1840,7 +1840,7 @@ async function arrive() {
   S.visits[def.id] = (S.visits[def.id] || 0) + 1; if (def.ee == 'mula') S.mulaVista = true; try { localStorage.setItem('gole-visitas', JSON.stringify(S.visits)); } catch {}
   if (EXTRA[def.id] && def.hi.length < 3) def.hi.push(EXTRA[def.id]);
   // quem vem pelo teto é sempre intruso
-  const peloTeto = !alvo && def.id != 'radio' && def.id != 'gordodj' && !special && !def.amanda && !def.barter && !def.minor && def != JORGE && def != LARISSA && Math.random() < (S.night >= 4 ? .07 : .05);
+  const peloTeto = !alvo && def.id != 'radio' && def.id != 'gordodj' && !special && !def.amanda && !def.barter && !def.minor && !def.fixo && def != JORGE && def != LARISSA && Math.random() < (S.night >= 4 ? .07 : .05);
   const person = new Person(def, alvo ? (alvo.real ? rollAnomalies(def, true) : []) : def.id == 'radio' ? [] : def.ee ? [...def.an] : def.barter ? [] : def.amanda ? (Math.random() < .75 ? ['cor', 'dentes'] : []) : def == LARISSA || def.id == 'gordodj' ? [] : rollAnomalies(def, peloTeto));
   if (!def.disguise) dress(person, def);
   if (alvo) { (S.banidos ||= []).push(def.id); S.alvo = null; }
@@ -2192,7 +2192,7 @@ async function attack() {
 }
 // agacha, salta em arco e para com a máscara na frente dos olhos
 async function pulo(m) {
-  const head = m.kids.find(k => k.kids.length && k.p[2] > .1), hp = head.p, de = [...m.p];
+  const alt = m.kids[0]?.s?.[1] > 1.2 ? m.kids[0].s[1] : 1, k0 = m.masks?.[0]?.p || [0, 1.88, .13], hp = [k0[0], k0[1] * alt, k0[2]], de = [...m.p];
   await tween(.22, t => { m.s = [1 + .2 * t, 1 - .35 * t, 1]; m.p = [de[0], de[1] - .25 * t, de[2]]; });
   const ini = [...m.p];
   SFX.scream(); $('#fx').className = 'scare'; treme([90, 40, 160]);
@@ -2206,7 +2206,7 @@ async function pulo(m) {
 }
 async function lunge(m) {
   await sleep(.35);
-  await pulo(m);
+  try { await pulo(m); } catch (e) { console.error(e); } // o ataque nunca pode deixar o jogo preso
 }
 const SINAIS = {
   lagarto: 'Olhos: eram de lagarto, com a pupila em fenda.',
@@ -2811,7 +2811,8 @@ async function gunShot(pronta) {
   tween(.55, k => { const c = Math.sin(Math.min(1, k * 2.2) * Math.PI) * (1 - k * .4); g.p = [.08, 1.45 + c * .12, 1.75 + c * .3]; g.r = [c * .8, 0, c * .15]; });
   tween(.4, k => R.eye = [R.eye[0] + rnd(-.05, .05) * (1 - k), R.eye[1] + rnd(-.05, .05) * (1 - k), R.eye[2]]);
   for (let i = 0; i < 9; i++) { const b = ball([.11, 1.47, 1.2], [.05, .05, .05], '#b8b0a8', { alpha: .5, emis: .8 }), dx = rnd(-.3, .3), dy = rnd(.1, .5); scene.add(b); tween(rnd(.6, 1.1), k => { const z = .05 + k * .3; b.s = [z, z, z]; b.alpha = .5 * (1 - k); b.p = [.11 + dx * k, 1.47 + dy * k, 1.2 - k * .4]; }).then(() => drop(b)); }
-  [-1, 1].forEach(d => { const c = cyl([.25, 1.4, 1.7], [.035, .1, .035], '#c02018', { emis: .5 }); scene.add(c); tween(.7, k => { c.p = [.25 + k * (.5 + d * .1), 1.4 + k * .9 - k * k * 2.2, 1.7]; c.r = [k * 12, 0, k * 9 * d]; }).then(() => drop(c)); });
+  if (S.dupla) { SFX.shot(); treme(160); }
+  (S.dupla ? [] : [-1, 1]).forEach(d => { const c = cyl([.25, 1.4, 1.7], [.035, .1, .035], '#c02018', { emis: .5 }); scene.add(c); tween(.7, k => { c.p = [.25 + k * (.5 + d * .1), 1.4 + k * .9 - k * k * 2.2, 1.7]; c.r = [k * 12, 0, k * 9 * d]; }).then(() => drop(c)); });
 }
 function bleed(x, y, z) {
   SFX.chew();
@@ -2842,8 +2843,8 @@ function estouraMascara(m) {
 }
 function clearBlood() { gore.forEach(drop); gore = []; }
 function mopGame(amount, done) {
-  let n = S.velho ? S.mortes || 0 : 0; S.mortes = 0; let limpo = !amount, fim = false, t = 30, last = null, moves = 0;
-  screen(`<div class="panel end"><h1>Limpa o sangue!</h1><p>Esfrega o sangue${n ? ' e clica em cada máscara (R$ 10)' : ''}. <b id="mt"></b></p><div class="chao"><canvas id="mop" width="300" height="340"></canvas></div><button id="skip">Deixar o sangue</button></div>`);
+  let n = S.velho ? S.mortes || 0 : 2 * (S.duplas || 0); S.mortes = 0; S.duplas = 0; let limpo = !amount, fim = false, t = 30, last = null, moves = 0;
+  screen(`<div class="panel end"><h1>Limpa o sangue!</h1><p>Esfrega o sangue${n ? ' e clica em cada máscara' + (S.velho ? ' (R$ 10)' : '') : ''}. <b id="mt"></b></p><div class="chao"><canvas id="mop" width="300" height="340"></canvas></div><button id="skip">Deixar o sangue</button></div>`);
   const c = $('#mop'), g = c.getContext('2d'), chao = $('.chao');
   const bola = (x, y, r, cor) => { g.fillStyle = cor; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
   for (let i = 0; i < Math.min(14, amount); i++) { const x = rnd(50, 250), y = rnd(50, 290), R0 = rnd(18, 32);
@@ -2860,7 +2861,7 @@ function mopGame(amount, done) {
   const timer = setInterval(() => { if (!c.isConnected) return clearInterval(timer); if (limpo || pausado) return; t--; show(); if (t <= 0) sangue(false); }, 1000);
   for (let i = 0, q = n; i < q; i++) { const m = document.createElement('canvas'); m.width = 64; m.height = 80; m.className = 'masc'; desenhaMascara(m.getContext('2d'), i % 3);
     m.style.left = (i * 37 + rnd(3, 12)) % 80 + '%'; m.style.top = rnd(4, 74) + '%'; m.style.transform = `rotate(${rnd(-35, 35) | 0}deg)`;
-    m.onclick = () => { m.onclick = null; m.remove(); n--; S.money += 10; SFX.cash(); toast('+R$ 10'); show(); fecha(); }; chao.appendChild(m); }
+    m.onclick = () => { m.onclick = null; m.remove(); n--; if (S.velho) { S.money += 10; toast('+R$ 10'); } else toast('Máscara recolhida.'); SFX.cash(); show(); fecha(); }; chao.appendChild(m); }
   const wipe = e => { if (limpo) return; const r = c.getBoundingClientRect(), q = [(e.clientX - r.left) * 300 / r.width, (e.clientY - r.top) * 340 / r.height]; g.globalCompositeOperation = 'destination-out'; g.strokeStyle = '#000'; g.lineWidth = 46; g.lineCap = 'round'; g.beginPath(); g.moveTo(...(last || q)); g.lineTo(q[0] + .1, q[1]); g.stroke(); last = q; if (++moves % 8 == 0) { show(); if (count() < total * .06) sangue(true); } };
   c.onpointerdown = e => { c.setPointerCapture(e.pointerId); last = null; wipe(e); };
   c.onpointermove = e => { if (e.buttons) wipe(e); };
@@ -3316,7 +3317,7 @@ function cleanup() {
   showEnd(true); if (cust) scene.kids = scene.kids.filter(n => n != cust.person.root); cust = null; if (monster) killMonster();
   tweens = []; atJuke = false; clearLurk(); clearBlood(); back = false; backBtn.style.display = 'none'; lurkT = 100; ev = null; clearExtras(); themeOff(); if (S) { S.apagao = 0; if (S.bandeira) { scene.kids = scene.kids.filter(n => n != S.bandeira); S.bandeira = null; } } gunBack(); W.flash.visible = false; if (S) { S.stand = null; S.drinking = false; } W.cuia.p = [-.95, 1.05, .9]; W.cuia.r = [0, 0, 0]; $('#bench').className = ''; $('#tags').innerHTML = ''; $('#fx').className = ''; actions([]); say(''); closeModal(); R.lights = LIGHTS;
 }
-function endNight() { const sujo = gore.length; cleanup(); phase = 'shop'; $('#hud').style.display = 'none'; musicState('off'); const next = () => S.night > NIGHTS - 1 ? victory() : shop(); S.night < NIGHTS && (sujo || (S.velho && S.mortes)) ? mopGame(sujo, next) : (clearBlood(), next()); }
+function endNight() { const sujo = gore.length; cleanup(); phase = 'shop'; $('#hud').style.display = 'none'; musicState('off'); const next = () => S.night > NIGHTS - 1 ? victory() : shop(); S.night < NIGHTS && (sujo || S.duplas || (S.velho && S.mortes)) ? mopGame(sujo, next) : (clearBlood(), next()); }
 
 const SHOP = [
   ['tv', '📺', 'TV de tubo', 'Passa futebol. Clientes esperam mais.', 95],
@@ -3330,15 +3331,16 @@ function shop() {
   const mul = nightDiff().restockMul;
   const need = Object.keys(ING).filter(k => ING[k].price && S.stock[k] < 4), cost = k => Math.ceil(ING[k].price * mul * (4 - S.stock[k]) / 4), total = need.reduce((a, k) => a + cost(k), 0);
   screen(`<div class="panel shop"><h1>Fim da noite ${S.night}</h1>
-  <div class="sum"><span class="caixa">${ico('moeda')}<small>Dinheiro no caixa</small><b>R$ ${S.money}</b></span><span>${ico('copo')}<small>Vendas</small><b>R$ ${S.earned}</b></span><span>${ico('id')}<small>Atendidos</small><b>${S.served}</b></span><span>${ico('arma')}<small>Intrusos</small><b>${S.caught}</b></span></div>
+  <div class="shop-col esq"><div class="sum"><span class="caixa">${ico('moeda')}<small>Dinheiro no caixa</small><b>R$ ${S.money}</b></span><span>${ico('copo')}<small>Vendas</small><b>R$ ${S.earned}</b></span><span>${ico('id')}<small>Atendidos</small><b>${S.served}</b></span><span>${ico('arma')}<small>Intrusos</small><b>${S.caught}</b></span></div>
   <p class="mut" style="margin-top:6px">Melhorias caras — junte até a última noite. Estoque sobe ${Math.round((mul-1)*100)}% esta madrugada.</p>
+  <h3>Repor bebidas</h3>${need.length ? `<button class="wide" id="all" ${S.money < total ? 'disabled' : ''}>Repor tudo · R$ ${total}</button><div class="restock">${need.map(k => `<button data-r="${k}" ${S.money < cost(k) ? 'disabled' : ''}>${ING[k].n} <small>${S.stock[k]}/4</small><b>R$ ${cost(k)}</b></button>`).join('')}</div>` : '<p class="mut">Estoque cheio.</p>'}
+  ${canMate() ? '<button class="go wide" id="mate">🧉 Tomar chimarrão (recupera a mão)</button>' : ''}</div><div class="shop-col dir">
   <h3>Melhorias do bar</h3><div class="grid">${SHOP.map(([k, ic, n, d, v]) => {
     const paint = k in PAINTS, own = paint ? S.paint == k : S.owned[k], had = paint && S.owned[k];
     return `<button class="item ${own ? 'own' : ''}" data-k="${k}" ${own || (!had && S.money < v) ? 'disabled' : ''}><i>${arte(k)}</i><b>${n}</b><small>${d}</small><span>${own ? '✔ no bar' : had ? 'usar' : 'R$ ' + v}</span></button>`;
   }).join('')}</div>
-  ${S.gordoVezes && (!S.showFeito || S.showComprado) ? `<h3>Oferta secreta</h3><canvas id="djfoto" width="480" height="380" style="display:block;width:100%;max-width:420px;height:auto;margin:0 auto 8px;border:6px solid #f4efe0;border-radius:3px"></canvas><button class="wide" id="showdj" ${S.showComprado || S.money < 150 ? 'disabled' : ''}>🎧 Show do Gordo DJ · ${S.showComprado ? '✔ amanhã à 00:00' : 'R$ 150'}</button><p class="mut">Pode relaxar: com o Gordo no som, assombração fica sem convite. Zero intrusos, só flashback, pista cheia e sede. 🕺</p>` : ''}
-  <h3>Repor bebidas</h3>${need.length ? `<button class="wide" id="all" ${S.money < total ? 'disabled' : ''}>Repor tudo · R$ ${total}</button><div class="restock">${need.map(k => `<button data-r="${k}" ${S.money < cost(k) ? 'disabled' : ''}>${ING[k].n} <small>${S.stock[k]}/4</small><b>R$ ${cost(k)}</b></button>`).join('')}</div>` : '<p class="mut">Estoque cheio.</p>'}
-  ${canMate() ? '<button class="go wide" id="mate">🧉 Tomar chimarrão (recupera a mão)</button>' : ''}
+  ${S.gordoVezes && (!S.showFeito || S.showComprado) ? `<div class="oferta"><h3>Oferta secreta</h3><canvas id="djfoto" width="480" height="380" style="display:block;width:100%;max-width:420px;height:auto;margin:0 auto 8px;border:6px solid #f4efe0;border-radius:3px"></canvas><button class="wide" id="showdj" ${S.showComprado || S.money < 150 ? 'disabled' : ''}>🎧 Show do Gordo DJ · ${S.showComprado ? '✔ amanhã à 00:00' : 'R$ 150'}</button><p class="mut">Pode relaxar: com o Gordo no som, assombração fica sem convite. Zero intrusos, só flashback, pista cheia e sede. 🕺</p></div>` : ''}
+  </div>
   <button class="big" id="next">Abrir a próxima noite ▶</button></div>`);
   if ($('#mate')) $('#mate').onclick = () => { S.mateNight = S.night; S.bites--; audioInit(); SFX.mate(); redo(); };
   const sc = $('#screen').scrollTop;
@@ -3464,7 +3466,7 @@ function step(dt) {
       if (S.juke == 'ok' && !S.muted && !noShow()) { S.jukeAt -= dt; if (S.jukeAt <= 0) { S.juke = Math.random() < .65 ? 'warp' : 'off'; musicState(S.juke); toast(S.juke == 'off' ? 'A jukebox parou.' : 'A jukebox está distorcendo...', true); mainActions(); } }
       if (S.min >= 300 && !cust && !monster && !ev && !S.stand && phase == 'play') endNight();
       // trava de segurança: se sobrou algo preso depois das 4h, fecha o boteco mesmo assim
-      S.preso = S.min >= 300 && phase == 'play' && !cust && !S.stand && ev != 'mascaras' ? (S.preso || 0) + dt : 0;
+      S.preso = S.min >= 300 && phase == 'play' && !cust && !S.stand && ev != 'mascaras' && ev != 'recarga' ? (S.preso || 0) + dt : 0;
       if (S.preso > 8) { S.preso = 0; endNight(); }
     }
     if (phase == 'play') { musicTick(assombro() || noShow() ? 'off' : S.juke); hud.t = (hud.t || 0) + dt; if (hud.t > .5) { hud.t = 0; hud(); } }
@@ -3745,16 +3747,13 @@ victory = () => { if (!(!S.peteMorto && !S.bites && !S.complaints && S.money >= 
 
 // cigarro: 10% dos clientes
 const arr0 = arrive;
-arrive = async () => { await arr0(); const c = cust; if (!c?.ready || c.def.minor || c.def.id == 'pete' || Math.random() > .1) return;
-  const h = c.person.head; c.cigarro = 1; h.add(cyl([.07, -.11, .2], [.016, .13, .016], '#f4efe6', { r: [1.4, .4, 0], emis: .6 }), ball([.095, -.1, .265], [.026, .026, .026], '#ff6a10', { emis: 1 }));
-  c.fumaca = [0, 1, 2, 3, 4].map(() => h.add(ball([0, 0, 0], [.03, .03, .03], '#d8d8d8', { alpha: .3, emis: 1 })));
+arrive = async () => { await arr0(); const c = cust; if (!c?.ready || c.def.minor || c.def.id == 'pete' || c.def.fixo || Math.random() > .1) return;
+  c.cigarro = 1; poeCigarro(c.person);
   c.speech += ' <i>Aceita um cigarro?</i>'; say(c.speech, c.def.name); mainActions(); };
 const act0 = actions;
 actions = list => { const c = cust; if (c?.cigarro == 1 && c.ready && list.length && $('#bench').className != 'on') list = [...list, ['🚬 Aceitar cigarro', fumar]]; act0(list); };
 function fumar() { if ($('#fumo')) return; cust.cigarro = 2; S.complaints = Math.max(0, S.complaints - 1); hud(); toast('🚬 Cigarro aceito: 1 queixa a menos.');
   document.body.insertAdjacentHTML('beforeend', `<div id="fumo"><svg width="240" height="160" viewBox="0 0 240 160"><defs><linearGradient id="fPapel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfc9bc"/><stop offset="0.3" stop-color="#fffdf6"/><stop offset="1" stop-color="#77716a"/></linearGradient><linearGradient id="fFiltro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9742c"/><stop offset="0.3" stop-color="#eeb466"/><stop offset="1" stop-color="#5e3510"/></linearGradient><linearGradient id="fCinza" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a8a8a"/><stop offset="0.3" stop-color="#c9c9c9"/><stop offset="1" stop-color="#3c3c3c"/></linearGradient></defs><g transform="translate(20 130) rotate(-28)"><path d="M0-23L70-21V21L0 23Z" fill="url(#fFiltro)"/><path d="M70-21L196-16V16L70 21Z" fill="url(#fPapel)"/><path d="M70-21V21" stroke="#d9b04a" stroke-width="4"/><path d="M196-16L212-15V15L196 16Z" fill="url(#fCinza)"/><ellipse cx="212" rx="7" ry="15" fill="#ff6a10"/><ellipse cx="213" rx="3.5" ry="8" fill="#ffd060"/></g></svg>${[0, .6, 1.2, 1.8].map(t => `<i style="animation-delay:${t}s"></i>`).join('')}</div>`); setTimeout(() => $('#fumo')?.remove(), 20000); mainActions(); }
-const step0 = step;
-step = dt => { step0(dt); cust?.fumaca?.forEach((n, i) => { const t = (time * .5 + i / 5) % 1, s = .025 + t * .1; n.p = [.095 + Math.sin(t * 7 + i) * .04, -.08 + t * .5, .27]; n.s = [s, s, s]; }); };
 
 buildBar(); buildOutside(); buildBench(); newGame(); menu();
 // ---------- botão de pausa e volta ao menu ----------
@@ -3808,7 +3807,7 @@ function ajustaCena() {
   let alvo = 0;
   if (livre && R.vp) {
     const atual = R.sobe || 0, maos = project([0, 1.04, .42])[1] + atual, topo = project([0, 2.02, .12])[1] + atual, hud = $('#hud').getBoundingClientRect().bottom;
-    const r = fala.getBoundingClientRect();
+    const r = (document.body.classList.contains('pc') ? $('#actions') : fala).getBoundingClientRect();
     if (r.height) alvo = Math.max(0, Math.min(maos + 10 - r.top, topo - hud + 6, 170));
   }
   R.sobe = (R.sobe || 0) + (alvo - (R.sobe || 0)) * .14;
@@ -3845,6 +3844,486 @@ document.head.insertAdjacentHTML('beforeend', `<meta name="apple-mobile-web-app-
 #semCheia>div{max-width:360px;padding:16px;text-align:center;color:#fbeed0;background:#22130a;border:2px solid #c99a52;border-radius:16px}
 #semCheia h3{margin:0 0 8px;color:#ffd860}#semCheia p{margin:8px 0}
 </style>`);
+
+// ================= atualização: PC, clientes sentados, fumantes, máscaras 3D, teto, engenhoso =================
+document.head.insertAdjacentHTML('beforeend', `<style>
+#actions button.preparar{line-height:1.05;font-weight:bold}
+.menu-list .rec.sel{background:#2f8f3a!important;outline:3px solid #b8ff8a;outline-offset:-3px;position:relative}
+.menu-list .rec.sel b,.menu-list .rec.sel small{color:#fff!important}
+.menu-list .rec.sel::after{content:'PEDIDO';position:absolute;top:3px;right:4px;font:bold 10px Verdana,sans-serif;color:#123a14;background:#b8ff8a;padding:1px 5px;border-radius:5px}
+.pedido-topo{color:#b8ff8a;font-weight:bold}
+.shop-col{display:contents}
+/* tela cheia no celular: o jogo ocupa a altura toda, sem sobra onde ficava o endereço */
+html:fullscreen,html:fullscreen body{width:100%;height:100%;min-height:100vh;background:#07050a}
+html:fullscreen #gl{width:100vw;height:100vh}
+html:-webkit-full-screen,html:-webkit-full-screen body{width:100%;height:100%;min-height:100vh}
+html:-webkit-full-screen #gl{width:100vw;height:100vh}
+@media (display-mode:standalone),(display-mode:fullscreen){html,body{height:100vh}#gl{height:100vh}}
+
+/* ---------- computador ---------- */
+body.pc{--u:clamp(13px,min(1.25vw,2.15vh),21px)}
+body.pc #hud{width:min(860px,64vw);zoom:1;top:14px;gap:22px!important;background:none;border:0;box-shadow:none;padding:0}
+body.pc #hud .st{height:auto;min-height:calc(var(--u)*4.4);padding:8px 10px;gap:4px;background:linear-gradient(#2a190cf2,#0e0704f2);border:2px solid #c08a48;border-radius:14px;box-shadow:0 6px 16px #000b}
+body.pc #hud small,body.pc #hud em{font-size:calc(var(--u)*.78)}body.pc #hud b{font-size:calc(var(--u)*1.55)}
+body.pc #hud .mao svg{width:calc(var(--u)*1.6);height:calc(var(--u)*1.85)}
+body.pc #btPausa{top:16px;right:18px;width:52px;height:52px}
+body.pc #toasts{top:calc(var(--u)*4.4 + 44px);font-size:var(--u)}
+body.pc #bottom{bottom:18px}
+body.pc #say{zoom:1;position:fixed;left:22px;top:50%;transform:translateY(-50%);width:clamp(250px,23vw,430px);max-height:62vh;font-size:calc(var(--u)*1.12);padding:14px 18px}
+body.pc #say b.who{font-size:var(--u)}
+body.pc #actions{max-width:min(1240px,97vw);gap:14px 26px}
+body.pc #actions:not(:empty){background:none;border:0;padding:0}
+body.pc #actions button:not(.tiro){zoom:1;font-size:var(--u);padding:calc(var(--u)*.7) calc(var(--u)*1.1);min-width:calc(var(--u)*9)}
+body.pc #actions button.q4{flex:0 1 auto;height:calc(var(--u)*3.6);min-width:calc(var(--u)*13)}
+body.pc button.atras{zoom:1;position:fixed;right:18px;top:50%;font-size:var(--u)!important;padding:10px 16px!important}
+body.pc .card{zoom:1;font-size:var(--u);max-width:min(640px,92vw);padding:22px;gap:14px}
+body.pc .card img{width:auto;max-width:100%;max-height:66vh;margin:0 auto;object-fit:contain}
+body.pc .card button{font-size:var(--u);padding:12px}
+body.pc .card .bite svg{height:22vh;width:auto}
+body.pc .mut{font-size:calc(var(--u)*.9)}
+/* cardápio */
+body.pc .card:has(.menu-list){max-width:min(1180px,95vw);padding:18px 20px;gap:12px}
+body.pc .menu-list{grid-template-columns:repeat(4,1fr);gap:10px;max-height:72vh!important}
+body.pc .menu-list .rec{padding:8px 10px;gap:10px}
+body.pc .menu-list .rec svg{width:calc(var(--u)*2.9);height:calc(var(--u)*4)}
+body.pc .menu-list .rec b{font-size:calc(var(--u)*1.02)}body.pc .menu-list .rec small{font-size:calc(var(--u)*.9)}
+body.pc .card:has(.menu-list) #x{width:280px;margin:0 auto}
+/* bancada */
+body.pc #benchTop{zoom:1;left:22px;top:110px;font-size:var(--u);max-width:24vw}
+body.pc #benchTop .order{font-size:calc(var(--u)*1.1)}body.pc #benchTop .mix{font-size:var(--u)}
+body.pc .tag{font-size:calc(var(--u)*.8)}body.pc .tag small{font-size:calc(var(--u)*.62)}
+body.pc.bancada #hud{opacity:.95}
+/* fim da noite */
+body.pc .panel{zoom:1;font-size:var(--u)}
+body.pc .panel.shop{max-width:min(1240px,96vw);min-height:100%;display:grid;grid-template-columns:minmax(300px,4fr) 7fr;grid-template-rows:auto 1fr auto;column-gap:28px;row-gap:12px;align-content:start;padding:14px 28px}
+body.pc .shop h1{grid-column:1/-1;font-size:calc(var(--u)*1.8);margin:0}
+body.pc .shop .shop-col{display:flex;flex-direction:column;gap:10px;min-width:0}
+body.pc .shop h3{margin:0;font-size:calc(var(--u)*1.1)}
+body.pc .shop .sum .caixa b{font-size:calc(var(--u)*2.6)}body.pc .shop .sum b{font-size:calc(var(--u)*1.4)}body.pc .shop .sum small{font-size:calc(var(--u)*.85)}
+body.pc .shop .sum span{padding:6px 4px}
+body.pc .shop .grid{grid-template-columns:repeat(3,1fr);gap:12px}
+body.pc .shop .item svg{width:auto;height:min(72px,9vh)}
+body.pc .shop .item{padding:10px}
+body.pc .shop .item b{font-size:var(--u)}body.pc .shop .item small,body.pc .shop .mut{font-size:calc(var(--u)*.85);margin:0!important}
+body.pc .shop .item span,body.pc .shop .restock button,body.pc .shop .wide{font-size:var(--u)}
+body.pc .shop .restock{grid-template-columns:repeat(3,1fr);margin-top:0}
+body.pc .shop .oferta{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;align-items:center}
+body.pc .shop .oferta h3{grid-column:1/-1}
+body.pc .shop .oferta #djfoto{width:auto!important;height:min(170px,22vh)!important;margin:0!important;grid-row:span 2}
+body.pc .shop #next{grid-column:1/-1;position:sticky;bottom:8px;margin:4px auto 0;width:min(520px,100%);font-size:calc(var(--u)*1.25)}
+/* como jogar, modo diretor, finais e limpeza */
+body.pc .panel.guia,body.pc .panel.fim{max-width:min(1100px,94vw)}
+body.pc .panel.guia:has(.passo){display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;align-content:center}
+body.pc .panel.guia:has(.passo)>h1,body.pc .panel.guia:has(.passo)>p.mut,body.pc .panel.guia:has(.passo)>#go{grid-column:1/-1}
+body.pc .panel.guia:has(.passo)>.passo{margin:0;font-size:var(--u)}body.pc .panel.guia:has(.passo)>.sinais,body.pc .panel.guia:has(.passo)>.gente{margin:0}
+body.pc .panel.guia:has(.passo) .passo b{font-size:var(--u)}body.pc .sinais{grid-template-columns:repeat(3,1fr)}body.pc .gente{font-size:calc(var(--u)*.9)}
+body.pc .panel.guia:has(.passo)>#go{width:420px;margin:4px auto 0}
+body.pc #screen .elenco{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+body.pc .fim .carta{font-size:var(--u);max-width:760px;margin:0 auto}body.pc .fim .metas{width:min(640px,100%);margin:0 auto}
+body.pc .fim>button{width:min(420px,100%);margin:0 auto}
+body.pc .chao{max-width:min(520px,58vh);width:100%}
+body.pc #pausa button{font-size:var(--u)}
+body.pc.recarregando #say{left:50%;top:auto;bottom:24px;transform:translateX(-50%);width:min(620px,60vw);text-align:center}
+@media (max-height:640px){body.pc{--u:13px}body.pc .shop .item small{display:none}}
+</style>`);
+
+// ---------- tela cheia: redimensiona de novo depois que a barra do navegador some ----------
+const reajusta = () => { [0, 120, 350, 800].forEach(t => setTimeout(() => { if (cheia()) scrollTo(0, 0); resize(); dispatchEvent(new Event('resize')); }, t)); };
+['fullscreenchange', 'webkitfullscreenchange', 'orientationchange'].forEach(e => document.addEventListener(e, reajusta));
+addEventListener('orientationchange', reajusta);
+{ let ultimo = ''; const confere = () => { const k = innerWidth + 'x' + innerHeight; if (k != ultimo) { ultimo = k; resize(); } }; visualViewport?.addEventListener('resize', confere); setInterval(confere, 500); }
+alternaCheia = async () => {
+  try {
+    if (cheia()) await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else { const pedir = raiz.requestFullscreen || raiz.webkitRequestFullscreen; if (!pedir) return avisoCheia(); await pedir.call(raiz, { navigationUI: 'hide' }); }
+  } catch { avisoCheia(); }
+};
+document.querySelectorAll('.btCheia').forEach(b => b.onclick = alternaCheia);
+
+// ---------- cardápio com o pedido em destaque ----------
+recipeHtml = () => { const o = cust?.order; return DRINKS.map(d => `<div class="rec ${o && d.n == o.n ? 'sel' : ''}">${desenhoDrink(d)}<div><b>${d.n}</b><small>${d.i.map(k => `<span><i style="background:${ING[k].c}"></i>${ING[k].n.replace('Licor de ', '')}</span>`).join('')}</small></div></div>`).join(''); };
+openMenuCard = () => {
+  const o = cust?.order, fora = o && !DRINKS.some(d => d.n == o.n);
+  const linha = o && (fora || cust.twist) ? `<p class="pedido-topo">Pedido: ${o.n}${fora ? ' (só ' + o.i.map(k => ING[k].n).join(' + ') + ')' : ''}${cust.twist ? ' + ' + ING[cust.twist].n + ' extra' : ''}</p>` : '';
+  modal(`<h2>Cardápio</h2>${linha}<div class="menu-list">${recipeHtml()}</div><button id="x">Fechar</button>`);
+  $('#x').onclick = closeModal;
+};
+
+// ---------- clientes que ficam nas mesas ----------
+let sentados = [];
+const LUGARES = [[-3.8, -2.6, -1], [-3.8, -2.6, 1], [3.9, -1.5, -1], [3.9, -1.5, 1]]; // mesa x, z, lado da cadeira
+const sentado = id => sentados.some(s => s.def.id == id);
+function poseSentado(p) {
+  p.legs.forEach(l => { l.r = [-Math.PI / 2, 0, 0]; l.joelho.r = [Math.PI / 2, 0, 0]; });
+}
+function podeSentar(c) {
+  return c.feliz && !c.dancer && !c.paraDJ && !c.person.anom.length && !c.person.real && !c.def.ee && !c.def.minor && !c.def.amanda && !c.def.barter && !c.def.exit && !c.def.fixo && !S.apagao && !noShow()
+    && !['velho', 'tecnico', 'truco', 'radio', 'gordodj', 'pete', 'coveiro'].includes(c.def.id) && c.def != tonight() && S.min < 270;
+}
+async function vaiSentar(line) {
+  const c = cust, p = c.person, livres = LUGARES.filter(l => !sentados.some(s => s.lugar == l));
+  const lugar = pick(livres), [mx, mz, lado] = lugar, cz = mz + lado * .78, k = p.body.s[1];
+  const s = { p, def: c.def, lugar, ate: Infinity, copo: c.copo, saindo: false }; sentados.push(s);
+  c.ready = false; c.busy = true; actions([]); cam(HOME());
+  say(line, c.def.name); await sleep(1.3);
+  await tween(.6, t => { p.reach = 1 - t; p.pose(); });
+  // o balcão fica livre para o próximo; ele segue sozinho até a mesa
+  c.person = { root: N(), anom: [] }; say(''); removeCust();
+  const ladoFora = mx + (mx < 0 ? .75 : -.75);
+  await walk(p, [[mx < 0 ? -1.7 : 1.9, 0, -.9], [ladoFora, 0, cz]], 2.2);
+  if (!sentados.includes(s)) return;
+  await virar(p, lado < 0 ? 0 : Math.PI);
+  p.sombra.visible = false;
+  await tween(.5, t => { p.root.p = [ladoFora + (mx - ladoFora) * t, (.56 - .8 * k) * t, cz]; p.legs.forEach(l => { l.r = [-Math.PI / 2 * t, 0, 0]; l.joelho.r = [Math.PI / 2 * t, 0, 0]; }); });
+  p.sentado = true; p.root.r = [0, lado < 0 ? 0 : Math.PI, 0];
+  if (s.copo) { p.root.kids = p.root.kids.filter(n => n != s.copo); p.grab = null; s.copo.p = [mx + .12, .8, mz + lado * .24]; s.copo.r = [0, 0, 0]; s.copo.s = [1, 1, 1]; scene.add(s.copo); }
+  await tween(.5, t => { p.reach = t; p.pose(); });
+  s.ate = S.min + 15; // 15 minutos no relógio do jogo
+}
+async function levanta(s) {
+  s.saindo = true; const p = s.p, [mx, , lado] = s.lugar, cz = s.lugar[1] + lado * .78, k = p.body.s[1], fora = mx + (mx < 0 ? .75 : -.75), y0 = .56 - .8 * k;
+  await tween(.4, t => { p.reach = 1 - t; p.pose(); });
+  p.sentado = false; p.gesto = null;
+  await tween(.5, t => { p.root.p = [mx + (fora - mx) * t, y0 * (1 - t), cz]; p.legs.forEach(l => { l.r = [-Math.PI / 2 * (1 - t), 0, 0]; l.joelho.r = [Math.PI / 2 * (1 - t), 0, 0]; }); });
+  p.sombra.visible = true; p.pose();
+  if (s.copo) scene.kids = scene.kids.filter(n => n != s.copo);
+  await walk(p, [PATH[1], PATH[0]], 2.2);
+  if (!sentados.includes(s)) return;
+  await mexePorta(p, true); await fechaPorFora(p);
+  sentados = sentados.filter(x => x != s);
+}
+function limpaSentados() { sentados.forEach(s => scene.kids = scene.kids.filter(n => n != s.p.root && n != s.copo)); sentados = []; }
+const sai1 = depart;
+depart = async line => { const c = cust; if (!c) return; if (sentados.length < 3 && podeSentar(c) && Math.random() < .4) return vaiSentar(line); return sai1(line); };
+const limpa2 = cleanup; cleanup = () => { limpa2(); limpaSentados(); document.body.classList.remove('recarregando'); };
+const reg1 = makeRegulars; makeRegulars = () => reg1().filter(d => !sentado(d.id));
+const arr3 = arrive; arrive = async () => { S.queue = S.queue.filter(d => !sentado(d.id)); await arr3(); };
+const festa0 = showStart; showStart = () => { limpaSentados(); festa0(); };
+const pen0 = penalti; penalti = async (...a) => { const v = sentados.flatMap(s => [s.p.root, s.copo]).filter(Boolean); v.forEach(n => n.visible = false); try { return await pen0(...a); } finally { v.forEach(n => n.visible = true); } };
+
+// ---------- pose: sentado, engatinhando no teto, bandagens ----------
+const pose0 = Person.prototype.pose;
+Person.prototype.pose = function (walk = 0) {
+  pose0.call(this, walk);
+  if (this.sentado) poseSentado(this);
+  if (this.rasteja) {
+    const sc = this.body.s[1], H = .5 / sc;
+    this.arms.forEach((a, i) => {
+      const fase = walk + i * Math.PI, passo = Math.sin(fase), ergue = Math.max(0, Math.cos(fase)) * .16;
+      const mao = [a.d * .66, 1.5 + passo * .3, H - ergue], cot = [a.d * .8, 1.2 + passo * .14, H * .25];
+      a.trap.bone(a.base, a.sh, a.om * .98); a.bola.p = a.sh;
+      a.up.bone(a.sh, cot, .13); a.lo.bone(cot, mao, .11); a.punho.bone(cot, cot.map((v, j) => v + (mao[j] - v) * .24), .12);
+      a.cot.p = cot; a.hand.p = mao; a.hand.r = [1.57, 0, 0];
+    });
+    this.legs.forEach((l, i) => { const f = walk + (i ? 0 : Math.PI); l.r = [-1.3 + Math.sin(f) * .4, 0, (i ? 1 : -1) * .85]; l.joelho.r = [1.45 - Math.max(0, Math.cos(f)) * .35, 0, 0]; });
+  }
+  if (this.faixas) this.faixas.forEach(f => {
+    const a = this.arms[f.i], de = f.cima ? a.bola.p : a.cot.p, ate = f.cima ? a.cot.p : a.hand.p;
+    const P = t => de.map((v, j) => v + (ate[j] - v) * t);
+    f.n.bone(P(f.t), P(f.t + f.len), f.th);
+  });
+};
+
+// ---------- pelo teto: de quatro, da porta até o balcão ----------
+peloForro = async p => {
+  const fim = PATH[PATH.length - 1], ini = [...p.root.p], TETO = 3.42, sombra = p.sombra.s, sc = p.body.s[1];
+  p.sombra.s = [0, 0, 0]; SFX.sting(); toast('Algo vem vindo pelo forro...', true);
+  p.teto = p.rasteja = true;
+  const olha = (z, y) => cam({ eye: [0, 1.25, 2.7], at: [p.root.p[0] * .6, y, z], fov: 1.05 });
+  const corpo = k => { p.body.r = [Math.PI / 2 * k, 0, 0]; p.body.p = [0, .5 * k, -.8 * sc * k]; p.head.r = [-1.3 * k, 0, 0]; };
+  // sobe pela parede dos fundos, virando de barriga para o forro
+  await tween(1.2, k => { corpo(k); p.root.p = [ini[0], TETO * suave(k), ini[2] + .5 * k]; p.root.r = [0, 0, Math.PI * suave(k)]; p.pose(k * 9); olha(ini[2], 1.4 + 1.2 * k); });
+  const de = [...p.root.p]; let passo = -1;
+  await tween(4.6, k => {
+    const u = k + Math.sin(k * Math.PI * 16) * .012; // avança aos trancos
+    p.root.p = [de[0] + (fim[0] - de[0]) * u, TETO, de[2] + (fim[2] - .25 - de[2]) * u];
+    p.root.r = [0, Math.sin(k * 21) * .09, Math.PI]; p.pose(k * 38);
+    p.head.r = [-1.3, Math.sin(k * 9) * .5, Math.sin(k * 5) * .35];
+    olha(p.root.p[2], 2.65);
+    if ((k * 16 | 0) != passo) { passo = k * 16 | 0; SFX.thump(); }
+  });
+  SFX.growl(); await tween(.7, k => p.head.r = [-1.3 - .3 * Math.sin(k * Math.PI), 0, Math.PI * .5 * Math.sin(k * Math.PI)]);
+  // solta do forro e cai de pé na frente do balcão
+  cam(HOME());
+  const alto = [...p.root.p];
+  await tween(.6, k => { const u = k * k; corpo(1 - k); p.root.p = [fim[0], alto[1] + (fim[1] - alto[1]) * u, alto[2] + (fim[2] - alto[2]) * k]; p.root.r = [0, 0, Math.PI * (1 - k)]; p.pose(); });
+  p.teto = p.rasteja = false; corpo(0); p.root.p = [...fim]; p.root.r = [0, 0, 0]; p.sombra.s = sombra; p.pose(); SFX.thump(); treme(60);
+};
+
+// ---------- cigarro: tira da boca, solta a fumaça e põe de volta, a cada 7 s ----------
+let fumantes = [];
+function poeCigarro(p) {
+  const cig = p.body.add(N());
+  cig.add(cyl([0, 0, .07], [.022, .13, .022], '#f4efe6', { r: [Math.PI / 2, 0, 0], emis: .7 }), cyl([0, 0, .005], [.024, .045, .024], '#c8883c', { r: [Math.PI / 2, 0, 0], emis: .6 }), ball([0, 0, .14], [.03, .03, .03], '#ff6a10', { emis: 1 }));
+  fumantes.push({ p, cig, t: 3, fio: [0, 1, 2, 3].map(() => p.body.add(ball([0, 0, 0], [.02, .02, .02], '#d8d8d8', { alpha: .28, emis: 1 }))), nuvens: [], g: { k: 0, h: [0, 0, 0], e: [0, 0, 0] } });
+}
+function vivo(no, raiz) { return raiz == no || raiz.kids.some(k => vivo(no, k)); }
+function fumaTick(dt) {
+  fumantes = fumantes.filter(f => vivo(f.p.root, scene));
+  fumantes.forEach(f => {
+    const p = f.p, boca = [p.head.p[0] + .045, p.head.p[1] - .11, p.head.p[2] + .19], senta = !!p.sentado;
+    const podia = !p.grab && !p.rasteja && p.root.visible && (senta || (cust?.person == p && cust.ready && !cust.busy && !cust.inspecting)) && (!p.gesto || p.gesto == f.g);
+    p.coca = 99; // não coça a cabeça com o cigarro
+    if (podia) f.t += dt; else { f.t = 0; if (p.gesto == f.g) { p.gesto = null; p.pose(); } }
+    const t = f.t % 7, s = x => suave(Math.max(0, Math.min(1, x)));
+    const perto = [boca[0] - .11, boca[1] - .08, boca[2] + .03], longe = [-.44, boca[1] - .2, .34];
+    let naMao = false;
+    if (podia && t > 3.6) {
+      const sobe = s((t - 3.6) / .5), afasta = s((t - 4.1) / .4) - s((t - 5.7) / .4), desce = s((t - 6.4) / .5);
+      f.g.k = sobe * (1 - desce); f.g.h = perto.map((v, i) => v + (longe[i] - v) * afasta); f.g.e = [-.5, 1.18, .18];
+      p.gesto = f.g; p.pose(); naMao = t > 4.1 && t < 6.1;
+      if (t > 4.6 && t < 5.8) {
+        p.head.r = [-.16 * Math.sin((t - 4.6) / 1.2 * Math.PI), p.head.r[1], 0];
+        if ((f.solta = (f.solta || 0) - dt) <= 0) { f.solta = .07; f.nuvens.push({ n: p.body.add(ball(boca, [.02, .02, .02], '#e4e4e4', { alpha: .32, emis: 1 })), t: 0, o: [...boca], vx: rnd(-.06, .06), vy: rnd(.01, .12) }); }
+      }
+    } else if (p.gesto == f.g) { p.gesto = null; p.pose(); }
+    const mao = p.arms[0].hand.p;
+    f.cig.p = naMao ? [mao[0] + .05, mao[1] + .06, mao[2] + .02] : boca; f.cig.r = naMao ? [-.35, .5, 0] : [.12, .28, 0];
+    const ponta = [f.cig.p[0] + .04, f.cig.p[1], f.cig.p[2] + .13];
+    f.fio.forEach((n, i) => { const u = (time * .5 + i / 4) % 1, z = .015 + u * .06; n.p = [ponta[0] + Math.sin(u * 7 + i) * .03, ponta[1] + u * .34, ponta[2]]; n.s = [z, z, z]; });
+    f.nuvens.forEach(v => { v.t += dt; const u = v.t / 1.4; v.n.p = [v.o[0] + v.vx * u * 3, v.o[1] + v.vy * u * 2 + u * u * .12, v.o[2] + u * .42]; const z = .02 + u * .13; v.n.s = [z, z, z]; v.n.alpha = .32 * Math.max(0, 1 - u); });
+    const velhas = f.nuvens.filter(v => v.t >= 1.4).map(v => v.n);
+    if (velhas.length) { p.body.kids = p.body.kids.filter(n => !velhas.includes(n)); f.nuvens = f.nuvens.filter(v => v.t < 1.4); }
+  });
+}
+const step1 = step;
+step = dt => { step1(dt); if (pausado) return; fumaTick(dt); if (phase == 'play' && $('#modal').className != 'on') sentados.forEach(s => { if (s.p.sentado && !s.saindo && S.min >= s.ate) levanta(s); }); document.body.classList.toggle('bancada', $('#bench').className == 'on'); };
+
+// ---------- máscaras com volume ----------
+const MASCARA_GEO = {};
+function mascaraGeo() {
+  if (MASCARA_GEO.g) return MASCARA_GEO.g;
+  const d = [], NX = 30, NY = 40, g = (x, y, cx, cy, rx, ry) => Math.exp(-(((x - cx) / rx) ** 2) - (((y - cy) / ry) ** 2));
+  const larg = y => .15 * Math.sqrt(Math.max(.02, 1 - Math.abs(y / .202) ** (y > 0 ? 2.4 : 1.9)));
+  const z = (x, y) => .085 * Math.sqrt(Math.max(0, 1 - (x / .162) ** 2 - (y / .22) ** 2))
+    + [-1, 1].reduce((t, l) => t + .03 * g(x, y, l * .062, .078, .05, .018) - .05 * g(x, y, l * .058, .034, .033, .028) + .022 * g(x, y, l * .09, -.028, .032, .026) - .016 * g(x, y, l * .085, -.085, .035, .045), 0)
+    + .05 * g(x, y, 0, -.025, .017, .028) + .024 * g(x, y, 0, .022, .012, .05) - .026 * g(x, y, 0, -.098, .06, .024) + .026 * g(x, y, 0, -.165, .035, .025);
+  const P = (i, j) => { const y = .2 - j / NY * .4, x = (i / NX * 2 - 1) * larg(y), h = .004;
+    return { p: [x, y, z(x, y)], n: norm([-(z(x + h, y) - z(x - h, y)) / (2 * h), -(z(x, y + h) - z(x, y - h)) / (2 * h), 1]), uv: [.5 + x / .3, .5 - y / .4] }; };
+  for (let i = 0; i < NX; i++) for (let j = 0; j < NY; j++) { const a = P(i, j + 1), b = P(i + 1, j + 1), c = P(i + 1, j), e = P(i, j); for (const v of [a, b, c, a, c, e]) d.push(...v.p, ...v.n, ...v.uv); }
+  return MASCARA_GEO.g = mesh(d);
+}
+const MASCARA_TEX = [];
+function mascaraTex(sad) {
+  return MASCARA_TEX[sad] ||= texFrom(canvas(256, 320, g => {
+    const oval = (x, y, a, b, c, r = 0) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, a, b, r, 0, 7); g.fill(); };
+    const luz = g.createRadialGradient(118, 110, 20, 128, 165, 190); luz.addColorStop(0, '#fbf6e8'); luz.addColorStop(.55, '#d8d0bc'); luz.addColorStop(1, '#5a5244'); g.fillStyle = luz; g.fillRect(0, 0, 256, 320);
+    for (let i = 0; i < 700; i++) oval(rnd(0, 256), rnd(0, 320), rnd(.6, 2.6), rnd(.6, 2.6), `rgba(70,56,34,${rnd(.08, .3)})`);
+    [-1, 1].forEach(d => { const x = 128 + d * 50; const s = g.createRadialGradient(x, 133, 6, x, 133, 46); s.addColorStop(0, '#000'); s.addColorStop(.6, '#0a0606'); s.addColorStop(1, '#3a1a1400'); g.fillStyle = s; g.fillRect(x - 50, 85, 100, 100);
+      oval(x, 133, 30, sad == 2 ? 38 : 19, '#020101', sad == 1 ? d * .45 : -d * .42);
+      g.strokeStyle = '#3a2a1c'; g.lineWidth = 6; g.beginPath(); g.moveTo(x - d * 38, sad == 1 ? 84 : 112); g.lineTo(x + d * 34, sad == 1 ? 112 : 82); g.stroke();
+      if (sad == 1) { g.strokeStyle = '#1a0204'; g.lineWidth = 5; g.beginPath(); g.moveTo(x, 148); g.quadraticCurveTo(x + d * 8, 200, x + d * 2, 262); g.stroke(); oval(x + d * 2, 264, 4, 9, '#1a0204'); }
+      oval(128 + d * 70, 215, 16, 34, 'rgba(60,46,30,.38)', d * .3); oval(128 + d * 9, 185, 5, 7, '#1a120c'); });
+    g.fillStyle = '#0c0303'; g.beginPath();
+    if (sad == 0) { g.moveTo(52, 214); g.quadraticCurveTo(128, 236, 204, 214); g.quadraticCurveTo(128, 300, 52, 214); }
+    else if (sad == 1) { g.moveTo(70, 262); g.quadraticCurveTo(128, 196, 186, 262); g.quadraticCurveTo(128, 236, 70, 262); }
+    else g.ellipse(128, 243, 31, 50, 0, 0, 7);
+    g.fill(); g.strokeStyle = '#4a0a0a'; g.lineWidth = 4; g.stroke();
+    if (sad == 0) for (let i = 0; i < 9; i++) { g.fillStyle = '#d8c890'; g.beginPath(); g.moveTo(66 + i * 14, 219); g.lineTo(74 + i * 14, 242); g.lineTo(80 + i * 14, 221); g.fill(); }
+    if (sad == 1) { g.strokeStyle = '#2a1c12'; g.lineWidth = 3; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(84 + i * 18, 214 + Math.abs(i - 2.5) * 6); g.lineTo(90 + i * 18, 262 - Math.abs(i - 2.5) * 2); g.stroke(); } }
+    g.lineWidth = 3; g.strokeStyle = '#2c2418';
+    const racha = pts => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.stroke(); };
+    racha([[162, 0], [140, 44], [156, 66], [134, 96], [142, 108]]); racha([[140, 44], [110, 58], [104, 78]]); racha([[20, 180], [52, 188], [60, 206], [82, 212]]); racha([[222, 96], [200, 106], [204, 122]]);
+    oval(170, 34, 5, 24, 'rgba(90,4,8,.75)', -.4); oval(172, 62, 3, 16, 'rgba(90,4,8,.6)');
+  }));
+}
+mask = sad => {
+  const m = N();
+  m.add(N({ geo: mascaraGeo(), s: [1.06, 1.06, 1], tex: mascaraTex(sad), emis: .42 }));
+  m.add(ball([0, 0, -.02], [.37, .48, .09], '#0a0608', { emis: 1 })); // borda escura atrás
+  if (sad != 1) { const n = sad == 0 ? 6 : 5; for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * (sad == 0 ? .026 : .014), cima = sad == 0 ? -.085 : -.062, baixo = sad == 0 ? -.132 : -.165;
+    m.add(N({ geo: GEO.cone, p: [x, cima - .012, .07], r: [Math.PI, 0, 0], s: [.014, .03, .014], c: '#e8dcb0', emis: .55 }), N({ geo: GEO.cone, p: [x * .85, baixo + .008, .068], s: [.012, .022, .012], c: '#c8b888', emis: .55 })); } }
+  return m;
+};
+// detalhes próprios de cada um dos 6 intrusos
+const monstro0 = makeMonster;
+makeMonster = kind => {
+  const m = monstro0(kind); if (kind == 'pete') return m;
+  const alvo = kind == 1 ? m.kids[0] : m, K = '#050307', osso = '#8a8272', sangue = '#5a060a';
+  const fio = (a, b, th, c = K, e = 1) => { const n = box([0, 0, 0], [1, 1, 1], c, { emis: e }); n.bone(a, b, th); return alvo.add(n); };
+  const cone = (p, s, c, r = [0, 0, 0]) => alvo.add(N({ geo: GEO.cone, p, s, c, r, emis: .6 }));
+  const bola = (p, s, c, e = .6) => alvo.add(ball(p, s, c, { emis: e }));
+  if (kind == 0) { // cabelo escorrido, vértebras expostas, costas com ganchos
+    for (let i = 0; i < 16; i++) { const x = (i / 15 - .5) * .42, z = .08 - Math.abs(x) * .3; fio([x * .6, 2.53, 0], [x * 1.25, 1.75 + Math.random() * .45 + (Math.abs(x) < .12 ? .55 : 0), z], .014); }
+    for (let i = 0; i < 9; i++) [-1, 1].forEach(d => bola([d * .2, 1.85 - i * .11, .06], [.045, .05, .05], osso, .45));
+  } else if (kind == 1) { // espinhos de osso na corcunda e baba
+    for (let i = 0; i < 11; i++) { const a = (i / 10 - .5) * 2.3; cone([Math.sin(a) * .64, 1.05 + Math.cos(a) * .47, -.05], [.07, .24, .07], osso, [0, 0, -a]); }
+    [-.07, .03, .09].forEach((x, i) => { fio([x, 1.32, .47], [x, 1.08 - i * .05, .47], .008, '#b8c8c0'); bola([x, 1.06 - i * .05, .47], [.022, .03, .022], '#b8c8c0'); });
+  } else if (kind == 2) { // olhos de aranha e presas curvas
+    [[-.1, 1.86, .24], [.02, 1.9, .24], [-.16, 1.76, .24], [.1, 1.8, .24], [.14, 2.26, .2], [.44, 2.24, .2]].forEach(p => bola(p, [.035, .035, .025], '#ff2a18', 1));
+    [-1, 1].forEach(d => { fio([d * .11, 1.45, .25], [d * .19, 1.29, .42], .045, '#241c26'); fio([d * .19, 1.29, .42], [d * .05, 1.14, .46], .028, osso, .6); });
+    for (let i = 0; i < 4; i++) bola([0, 1.3 - i * .08, .24], [.11 - i * .016, .045, .03], sangue);
+  } else if (kind == 3) { // anéis de vértebra no pescoço, cascos e orelhas
+    for (let i = 0; i < 8; i++) { const t = i / 8; bola([0, 1.3 + t * .82, .065 + t * .14], [.2, .035, .2], '#2a2028', .8); bola([0, 1.3 + t * .82, -.02 + t * .14], [.06, .06, .07], osso, .45); }
+    [-1, 1].forEach(d => { cone([d * .25, 2.39, .2], [.07, .19, .05], '#2a1a10', [0, 0, -d * 1.1]); [[d * .4, .06, .3], [d * .48, .06, -.25]].forEach(p => bola(p, [.15, .11, .17], '#2a241c')); });
+    bola([0, 2.08, .42], [.03, .15, .03], sangue);
+  } else if (kind == 4) { // corda de forca com nó
+    for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283, b = (i + 1) / 14 * 6.283; [0, .035].forEach(dy => fio([.18 + Math.cos(a) * .12, 2.1 + dy + Math.sin(a) * .04, Math.sin(a) * .12], [.18 + Math.cos(b) * .12, 2.1 + dy + Math.sin(b) * .04, Math.sin(b) * .12], .03, '#a88a52', .65)); }
+    for (let i = 0; i < 7; i++) bola([.26, 2.05 - i * .055, .13], [.055, .065, .055], i % 2 ? '#a88a52' : '#7a5e34');
+    fio([.18, 2.12, -.12], [.05, 3.3, -.02], .028, '#8a6e40', .65);
+    fio([.3, 2.27, .3], [.33, 2.1, .33], .04, '#6a1020', .7);
+  } else if (kind == 5) { // costurados um no outro
+    for (let i = 0; i < 8; i++) { const y = 1.75 - i * .1; fio([-.15, y, .17], [.15, y - .06, .17], .012, '#a01018', .8); fio([.15, y, .17], [-.15, y - .06, .17], .012, '#a01018', .8); }
+    [-1, 1].forEach(d => { for (let i = 0; i < 7; i++) fio([d * (.34 + i * .025), 2.23, 0], [d * (.36 + i * .045), 1.78 + Math.random() * .2, .06], .012); });
+  }
+  if (kind != 3) [-1, 1].forEach(d => cone([d * .17, kind == 1 ? 1.68 : kind == 2 ? 2.02 : kind == 4 ? 1.72 : 2.5, .02], [.06, .2, .06], '#3a3028', [0, 0, -d * .55]));
+  return m;
+};
+rostoMascara = () => {
+  if (!cust?.ready || cust.person.real || !eIntruso()) return;
+  const h = cust.person.head, m = mask(2); m.p = [0, 0, .19]; m.s = [1.35, 1.25, 1.2]; h.add(m); SFX.sting(); setTimeout(() => h.kids = h.kids.filter(k => k != m), 500);
+};
+
+// ---------- o velho engenhoso e a escopeta de dois canos ----------
+const ENGENHOSO = C('engenhoso', 'O Engenhoso', { s: '#c89c80', h: '#d4d0c6', st: 'long', e: '#5a7a8a', nose: 2, brow: 1, beard: 'full', old: 1 }, { shirt: '#4a3c2c', pants: '#2c2620', thin: 1 },
+  { hi: ['Boa noite, guri. Que peça bonita essa tua escopeta na parede...'], order: ['Me vê um {d}.'], unfair: ['Que desfeita.'], thanks: ['Trago honesto. Agora vou-me indo.'] }, { fixo: true });
+const rol2 = rollAnomalies; rollAnomalies = (d, f) => d.fixo ? [] : rol2(d, f);
+const fila2 = makeQueue; makeQueue = () => {
+  const q = fila2(); S.engNoite ||= HARD ? 3 : 1 + (Math.random() * 3 | 0);
+  if (S.night >= S.engNoite && S.night <= 3 && !S.engVeio && ligado(ENGENHOSO)) q.splice(S.night == 3 ? 1 : 3, 0, ENGENHOSO);
+  return q;
+};
+const ele0 = elenco; elenco = () => [...ele0(), ENGENHOSO];
+Person = class extends Person { constructor(def, anom) {
+  super(def, anom); if (def.id != 'engenhoso') return;
+  const h = this.head, t = this.body, pelo = '#d4d0c6', som = '#b4b0a6', lt = '#d8b050';
+  const fio = (pai, a, b, th, c) => { const n = box([0, 0, 0], [1, 1, 1], c, { emis: .25 }); n.bone(a, b, th); return pai.add(n); };
+  for (let i = 0; i < 26; i++) { const u = i / 25 * 2 - 1, atras = Math.sqrt(1 - u * u * .9), x = u * .2; fio(h, [x * .85, .2 - u * u * .05, -.05 - atras * .09], [x * 1.3, -.38 - (i % 3) * .05, -.06 - atras * .13], .04, i % 2 ? pelo : som); }
+  for (let i = 0; i < 17; i++) { const u = i / 16 * 2 - 1, x = u * .115; fio(h, [x, -.11 - (1 - u * u) * .055, .15 + (1 - u * u) * .035], [x * .45, -.46 + u * u * .15 - (i % 2) * .03, .2 + (1 - u * u) * .03], .026, i % 3 ? pelo : som); }
+  // monóculo de latão com correntinha
+  const cx = .066, cy = .03, z = .175;
+  for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283, b = (i + 1) / 16 * 6.283; fio(h, [cx + Math.cos(a) * .046, cy + Math.sin(a) * .046, z], [cx + Math.cos(b) * .046, cy + Math.sin(b) * .046, z], .011, lt); }
+  h.add(ball([cx, cy, z - .004], [.08, .08, .008], '#c8f0ff', { alpha: .35, emis: 1 }), ball([cx - .015, cy + .017, z + .004], [.016, .016, .004], '#ffffff', { emis: 1 }));
+  fio(h, [cx + .046, cy, z], [.15, -.14, .13], .006, lt); fio(h, [.15, -.14, .13], [.13, -.3, .1], .006, lt);
+  // faixas e bandagens nos dois braços
+  this.faixas = [];
+  [0, 1].forEach(i => { [[0, .14, .11], [.2, .1, .1], [.36, .16, .095], [.58, .09, .088], [.74, .15, .082]].forEach(([tt, len, th], k) => this.faixas.push({ i, t: tt, len, th, n: t.add(box([0, 0, 0], [1, 1, 1], k % 2 ? '#c8bca0' : '#e8e0c8', { emis: .35 })) }));
+    this.faixas.push({ i, cima: true, t: .55, len: .28, th: .12, n: t.add(box([0, 0, 0], [1, 1, 1], '#d8ceb4', { emis: .35 })) }, { i, t: .42, len: .03, th: .1, n: t.add(box([0, 0, 0], [1, 1, 1], '#7a1a14', { emis: .4 })) }); });
+  this.pose();
+} };
+
+// escopeta de dois canos que abre no meio
+function escopetaDupla() {
+  const g = N(), { perfil, pecas, veios, faixas } = W.armas, nogueira = veios('#4a2410', '#1c0a02', '#8a4a20'), aco = '#8a8894', lat = '#d0a850';
+  const canos = g.add(N({ p: [-.24, -.02, 0] })), c = canos.add(N({ p: [.24, .02, 0] })), A = pecas(c), B = pecas(g);
+  [-.036, .036].forEach(z => { A.cl([.31, .03, z], [.066, 1.1, .066], aco); A.cl([.862, .03, z], [.074, .024, .074], '#2a2428'); A.cl([.866, .03, z], [.042, .028, .042], '#050505'); });
+  A.bx([.3, .062, 0], [1.08, .012, .022], '#a89a90'); A.bx([.85, .08, 0], [.018, .022, .014], lat); [.02, .4, .74].forEach(x => A.bx([x, .03, 0], [.036, .085, .15], lat));
+  c.add(perfil([[-.22, .01, -.075], [-.14, 0, -.072], [.2, .005, -.062], [.26, .012, -.045]], .15, nogueira));
+  g.add(perfil([[-.46, .06, -.085], [-.4, .085, -.09], [-.26, .08, -.085], [-.24, .06, -.07]], .14, faixas(false), { c: '#c8b498' }));
+  g.add(perfil([[-.93, -.07, -.3], [-.75, -.035, -.22], [-.6, .002, -.13], [-.52, .018, -.1], [-.46, .06, -.085]], .1, nogueira));
+  B.bx([-.94, -.185, 0], [.024, .235, .106], lat);
+  [-.04, .04].forEach(z => { B.bx([-.4, .11, z], [.03, .08, .022], '#565058', { r: [0, 0, .55] }); B.bx([-.425, .15, z], [.055, .024, .022], '#565058'); });
+  [-.37, -.31].forEach(x => B.bx([x, -.12, 0], [.014, .06, .016], '#565058', { r: [0, 0, .35] }));
+  [[-.42, -.12, .6], [-.34, -.16, 0], [-.265, -.125, -.7]].forEach(([x, y, a]) => B.bx([x, y, 0], [.09, .014, .034], lat, { r: [0, 0, a] }));
+  g.canos = canos; g.pump = N(); return g;
+}
+const ARMAS = { pump: W.handGun.kids[0].kids[0], parede: W.wallGun.kids[0].kids[0] };
+// a espingarda enfeite da parede (para sumir depois do conserto)
+const enfeite = W.bar.kids.find(n => Math.abs(n.p[0] - 2.6) < .01 && Math.abs(n.p[1] - 2.35) < .01);
+function usaArma(dupla) {
+  W.handGun.kids[0].kids[0] = dupla ? (ARMAS.dmao ||= escopetaDupla()) : ARMAS.pump;
+  W.wallGun.kids[0].kids[0] = dupla ? (ARMAS.dbalcao ||= escopetaDupla()) : ARMAS.parede;
+  if (enfeite) enfeite.visible = !dupla;
+  if (dupla) { W.handGun.kids[0].kids[0].canos.r = [0, 0, 0]; S.tiros = 2; } // cada disparo pede recarga
+}
+const novo0 = newGame; newGame = () => { novo0(); limpaSentados(); usaArma(false); };
+
+const arr4 = arrive; arrive = async () => {
+  await arr4(); const c = cust; if (c?.def.id != 'engenhoso') return;
+  S.engVeio = true; c.ready = false; c.cigarro = 0;
+  say('Boa noite, guri. Muito me interessa aquela escopeta de dois canos na parede. Tá emperrada, né? Por <b>R$ 50</b> eu conserto ela pra ti.', c.def.name);
+  const pergunta = () => actions([[`🔧 Aceitar (R$ 50)`, aceita, 'go'], ['✋ Recusar', recusa, 'no']]);
+  pergunta();
+  async function aceita() {
+    if (cust != c) return;
+    if (S.money < 50) { toast(`Tu só tem R$ ${S.money}. Faltam R$ ${50 - S.money}.`, true); return; }
+    actions([]); S.money -= 50; SFX.cash(); hud();
+    say('Deixa comigo. Esses dedos já consertaram coisa bem pior.', c.def.name);
+    cam({ eye: [1.4, 2, -3.2], at: [2.6, 2.3, -7.6], fov: .75 }); await sleep(1);
+    for (let i = 0; i < 5; i++) { [SFX.cock, SFX.thump, SFX.shell][i % 3](); enfeite.r = [.65 + (i % 2 ? .06 : -.06), 0, 0]; await sleep(.45); }
+    enfeite.r = [.65, 0, 0]; if (cust != c) return;
+    S.dupla = true; usaArma(true); cam(HOME());
+    say('Pronto. Ela cospe os dois canos de uma vez. Depois de cada tiro: abre, tira as cápsulas, põe duas novas e fecha. Deixei ela aqui no balcão.', c.def.name);
+    actions([['Valeu, seu moço!', async () => { actions([]); if (cust == c) await depart('Cuida bem dela. E mira direito.'); }, 'go']]);
+  }
+  function recusa() {
+    if (cust != c) return;
+    c.order = { n: 'Shot de Whisky', i: ['whisky'], v: 10 }; c.twist = null; c.ready = true; c.patience = 90;
+    c.speech = `Tu que sabe. Então me vê um <b>${c.order.n}</b>, puro, que já vou indo.`; say(c.speech, c.def.name); mainActions();
+  }
+};
+
+// ---------- recarga da escopeta de dois canos ----------
+async function recargaDupla() {
+  const antes = ev, g = W.handGun, gm = g.kids[0], arma = gm.kids[0];
+  ev = 'recarga'; W.wallGun.visible = false; g.visible = true; if (W.maos) W.maos.visible = false;
+  document.body.classList.add('recarregando'); actions([]); say('');
+  gm.r = [0, Math.PI / 2 + .12, .1]; gm.s = [.56, .56, .56];
+  await tween(.4, k => { g.p = [.08 * (1 - k), 1.45 + .14 * k, 1.75 - .15 * k]; g.r = [0, -Math.PI / 2 * k, .12 * k]; g.s = [1 - .1 * k, 1 - .1 * k, 1 - .1 * k]; });
+  lookX = 0; cam(HOME(), true);
+  const html = document.documentElement, toqueAntes = html.style.touchAction; html.style.touchAction = 'none';
+  const lim = v => Math.max(0, Math.min(1, v));
+  // ponto local da arma -> mundo
+  const mundo = (pt, noCano) => { let m = mul(mul(trs(g.p, g.r, g.s), trs(gm.p, gm.r, gm.s)), trs(arma.p, arma.r, arma.s)); if (noCano) m = mul(m, trs(arma.canos.p, arma.canos.r, arma.canos.s));
+    return [0, 1, 2].map(i => m[i] * pt[0] + m[4 + i] * pt[1] + m[8 + i] * pt[2] + m[12 + i]); };
+  const perto = (e, p) => { const [x, y] = project(p); return Math.hypot(e.clientX - x, e.clientY - y); };
+  const gesto = (pega, move, solta) => new Promise(ok => {
+    let d = null;
+    const down = e => { if (e.target.closest('button')) return; audioInit(); d = pega(e); };
+    const mv = e => { if (d && move(e, d)) fim(); };
+    const up = e => { if (d && solta?.(e, d)) fim(); d = null; };
+    const fim = () => { d = null; removeEventListener('pointerdown', down); removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); ok(); };
+    addEventListener('pointerdown', down); addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  });
+  const escala = () => { const a = project([0, 1.5, 1.6]), b = project([0, 1.6, 1.6]); return Math.abs(a[1] - b[1]) / .1 || 300; };
+  const cartucho = fumega => { const n = scene.add(N()); n.corpo = n.add(cyl([0, 0, 0], [1, 1, 1], '#c02018', { emis: .7 })); n.base = n.add(cyl([0, 0, 0], [1, 1, 1], fumega ? '#8a7040' : '#e0b040', { emis: .7 })); return n; };
+  const deita = (n, a, dir) => { const P = k => a.map((v, i) => v + dir[i] * k); n.corpo.bone(P(0), P(.085), .042); n.base.bone(P(-.022), P(0), .05); n.pos = P(.03); };
+  const boca = z => ({ a: mundo([0, .05, z], true), dir: norm(sub(mundo([1, .05, z], true), mundo([0, .05, z], true))) });
+  // 1) abrir
+  say('Disparou os dois canos. <b>Abra a arma:</b> arraste para baixo.');
+  const abre = k => { arma.canos.r = [0, 0, -.72 * k]; };
+  await gesto(e => ({ y: e.clientY }), (e, d) => { const k = lim((e.clientY - d.y) / 90); abre(k); return k == 1; }, () => { abre(0); });
+  SFX.cock(); treme(30);
+  // 2) tirar as cápsulas fumegando
+  const velhas = [-.036, .036].map(z => { const n = cartucho(true), b = boca(z); deita(n, b.a.map((v, i) => v - b.dir[i] * .05), b.dir); n.z = z; return n; });
+  const fumo = []; let fumando = true;
+  (async () => { while (fumando) { velhas.filter(v => v.parent !== 0 && scene.kids.includes(v)).forEach(v => { const f = scene.add(ball(v.pos, [.02, .02, .02], '#c8c8c8', { alpha: .5, emis: 1 })), o = [...v.pos], dx = rnd(-.04, .04); tween(.9, k => { f.p = [o[0] + dx * k, o[1] + .28 * k, o[2]]; const s = .025 + .08 * k; f.s = [s, s, s]; f.alpha = .45 * (1 - k); }).then(() => drop(f)); }); await sleep(.12); } })();
+  let restam = 2;
+  while (restam) {
+    say(`<b>Tire as cápsulas fumegando</b> (arraste para fora): ${2 - restam}/2`);
+    let tirada;
+    await gesto(e => { const c = velhas.filter(v => scene.kids.includes(v) && !v.saiu).sort((a, b) => perto(e, a.pos) - perto(e, b.pos))[0]; return c && perto(e, c.pos) < 90 ? { c, x: e.clientX, y: e.clientY } : null; },
+      (e, d) => { if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 45) { tirada = d; return true; } },
+      (e, d) => { tirada = d; return true; }); // um toque também puxa
+    const c = tirada.c; c.saiu = true; restam--; SFX.shell();
+    const b = boca(c.z), ini = [...b.a], voo = [rnd(-.5, -.3), .25, .1];
+    tween(.7, k => deita(c, ini.map((v, i) => v - b.dir[i] * .2 * Math.min(1, k * 3) + voo[i] * k - (i == 1 ? 1.4 * k * k : 0)), b.dir)).then(() => drop(c));
+  }
+  // 3) duas novas
+  const novas = [-.09, .09].map(x => { const n = cartucho(false); n.casa = [x, 1.33, 1.72]; deita(n, n.casa, [0, 1, 0]); return n; });
+  const livres = [-.036, .036];
+  while (livres.length) {
+    say(`<b>Coloque 2 cartuchos novos:</b> arraste até o cano aberto (${2 - livres.length}/2)`);
+    let pego;
+    await gesto(e => { const c = novas.filter(n => !n.usada).sort((a, b) => perto(e, a.pos) - perto(e, b.pos))[0]; if (!c || perto(e, c.pos) > 80) return null; SFX.pega(); return { c, x: e.clientX, y: e.clientY }; },
+      (e, d) => { const s = escala(), p = [d.c.casa[0] + (e.clientX - d.x) / s, d.c.casa[1] - (e.clientY - d.y) / s, d.c.casa[2]]; deita(d.c, p, [0, 1, 0]); if (perto(e, boca(livres[0]).a) < 55) { pego = d.c; return true; } },
+      (e, d) => { if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 8) { pego = d.c; return true; } deita(d.c, d.c.casa, [0, 1, 0]); });
+    pego.usada = true; const z = livres.shift(), b = boca(z), de = pego.pos.map((v, i) => v - (i == 1 ? .03 : 0));
+    await tween(.3, k => { const fora = b.a.map((v, i) => v - b.dir[i] * .1), alvo = k < .6 ? de.map((v, i) => v + (fora[i] - v) * (k / .6)) : fora.map((v, i) => v + (b.a[i] - b.dir[i] * .04 - v) * ((k - .6) / .4)); deita(pego, alvo, b.dir); });
+    SFX.shell();
+  }
+  // 4) fechar
+  say('<b>Feche a arma:</b> arraste para cima.');
+  const juntas = a => novas.forEach((n, i) => { const b = boca([-.036, .036][i]); deita(n, b.a.map((v, j) => v - b.dir[j] * .045), b.dir); });
+  await gesto(e => ({ y: e.clientY }), (e, d) => { const k = lim((d.y - e.clientY) / 90); abre(1 - k); juntas(); return k == 1; }, () => { abre(1); juntas(); });
+  fumando = false; novas.forEach(drop); velhas.forEach(drop);
+  SFX.pumpFrente(); treme(40); await sleep(.25); SFX.pronta(); await sleep(.3);
+  html.style.touchAction = toqueAntes; say(''); document.body.classList.remove('recarregando');
+  S.tiros = 2; g.s = [1, 1, 1]; g.r = [0, 0, 0]; g.visible = false; W.wallGun.visible = true; ev = antes;
+}
+const recarga0 = recarga; recarga = async () => S.dupla ? recargaDupla() : recarga0();
+const sangue1 = bleed; bleed = (x, y, z) => { sangue1(x, y, z); if (S.dupla) { S.mortes++; S.duplas = (S.duplas || 0) + 1; sangue1(x + .12, y - .1, z); S.mortes--; } };
+
 requestAnimationFrame(loop);
 
 </script>
