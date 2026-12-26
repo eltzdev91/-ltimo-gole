@@ -815,17 +815,17 @@ function drawFace(g, f, o = {}) {
     const x = 128 + d * sp;
     if (o.blink) { g.strokeStyle = '#2a1408'; g.lineWidth = 6; g.beginPath(); g.moveTo(x - 27, ey); g.quadraticCurveTo(x, ey + 9, x + 27, ey); g.stroke(); }
     else {
-      g.save(); g.beginPath(); g.ellipse(x, ey, 28, 17, 0, 0, 7); g.clip();
+      g.save(); g.beginPath(); g.ellipse(x, ey, 28, o.vidrado ? 21 : 17, 0, 0, 7); g.clip();
       const branco = g.createRadialGradient(x, ey, 4, x, ey, 30); branco.addColorStop(0, o.lizard ? '#e8e880' : '#fbf8f0'); branco.addColorStop(1, o.lizard ? '#7a7a20' : '#b8a8a0'); g.fillStyle = branco; g.fillRect(x - 30, ey - 20, 60, 40);
       g.strokeStyle = o.red ? '#b81810b0' : '#b0404038'; g.lineWidth = o.red ? 1.3 : .8; for (let i = 0; i < (o.red ? 16 : 6); i++) { const l = i % 2 ? -1 : 1, y = ey + rnd(-11, 11); g.beginPath(); g.moveTo(x + l * 29, y); g.quadraticCurveTo(x + l * 21, y + rnd(-6, 6), x + l * rnd(11, 18), y + rnd(-5, 5)); g.stroke(); }
       const cor = o.eye || f.e; g.fillStyle = cor; g.beginPath(); g.arc(x, ey, 14, 0, 7); g.fill();
       for (let i = 0; i < 36; i++) { const t = i / 36 * 6.283; g.strokeStyle = i % 2 ? '#ffffff40' : '#00000050'; g.lineWidth = 1; g.beginPath(); g.moveTo(x + Math.cos(t) * 6, ey + Math.sin(t) * 6); g.lineTo(x + Math.cos(t + .08) * rnd(9, 13), ey + Math.sin(t + .08) * rnd(9, 13)); g.stroke(); }
       g.strokeStyle = '#000000a0'; g.lineWidth = 2; g.beginPath(); g.arc(x, ey, 13.5, 0, 7); g.stroke();
-      g.fillStyle = '#050302'; g.beginPath(); o.lizard ? g.ellipse(x, ey, 2.6, 13.5, 0, 0, 7) : g.arc(x, ey, 6, 0, 7); g.fill();
+      g.fillStyle = '#050302'; g.beginPath(); o.lizard ? g.ellipse(x, ey, 2.6, 13.5, 0, 0, 7) : g.arc(x, ey, o.vidrado ? 2.4 : 6, 0, 7); g.fill();
       g.fillStyle = '#fff'; g.beginPath(); g.arc(x + 5, ey - 5, 3, 0, 7); g.fill(); g.beginPath(); g.arc(x - 5, ey + 5, 1.4, 0, 7); g.fill();
       g.fillStyle = '#00000038'; g.fillRect(x - 30, ey - 20, 60, 9); g.restore();
       g.fillStyle = '#c0605880'; g.beginPath(); g.arc(x - d * 25, ey + 1, 3.5, 0, 7); g.fill();
-      g.strokeStyle = '#1c0c04'; g.lineWidth = 4.5; g.beginPath(); g.ellipse(x, ey, 28, 17, 0, Math.PI, 0); g.stroke();
+      g.strokeStyle = '#1c0c04'; g.lineWidth = 4.5; g.beginPath(); g.ellipse(x, ey, 28, o.vidrado ? 21 : 17, 0, Math.PI, 0); g.stroke();
       g.lineWidth = 1.6; for (let i = 0; i < 9; i++) { const t = Math.PI + .35 + i * .3, px = x + Math.cos(t) * 28, py = ey + Math.sin(t) * 17; g.beginPath(); g.moveTo(px, py); g.quadraticCurveTo(px + d * 2, py - 5, px + d * 5, py - 7); g.stroke(); }
       g.strokeStyle = '#50241470'; g.lineWidth = 2; g.beginPath(); g.ellipse(x, ey, 27, 17, 0, .15, Math.PI - .15); g.stroke();
     }
@@ -1843,7 +1843,7 @@ async function arrive() {
   S.queue = S.queue.filter(d => !(S.banidos || []).includes(d.id) && !(d.id == 'radio' && S.vezes?.radio?.length) && !(d.id == 'tecnico' && S.profVezes >= 2));
   if (S.alvo && !S.queue.some(d => d.id == S.alvo.def.id)) S.queue.splice(1, 0, S.alvo.def);
   if (!S.queue.length) S.queue = makeRegulars().filter(d => !(S.banidos || []).includes(d.id));
-  let def = S.queue.shift(); const special = def == tonight(), sorteado = !special && weirdPick(), w = sorteado && ligado(sorteado) ? sorteado : null;
+  const forca = S.carolForca; S.carolForca = null; if (forca) S.queue = S.queue.filter(d => d.id != forca.id); let def = forca || S.queue.shift(); const special = def == tonight(), sorteado = !forca && !special && weirdPick(), w = sorteado && ligado(sorteado) ? sorteado : null;
   if (def == AMANDA) S.amanda = true;
   S.count++;
   if (def == LARISSA) { podeLarissa(); if (!S.noitesLari.includes(S.night)) S.noitesLari.push(S.night); }
@@ -4733,6 +4733,203 @@ body.pc.naloja #say{bottom:74px;width:clamp(420px,44vw,760px)}
 .restock-loja{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 </style>`);
 
+// ===== Carol: o serviço da pistola tranquilizante =====
+const XERIFES = [['xerife1', 'Xerife Nogueira', '#c99470', '#3a2412', 'mustache'], ['xerife2', 'Xerife Bastos', '#8a5a40', '#14100c', 'stubble']].map(([id, n, pele, cabelo, barba]) =>
+  C(id, n, { s: pele, h: cabelo, st: 'short', e: '#2e1c10', nose: 2, brow: 2, beard: barba }, { shirt: '#8a7448', pants: '#3a2c1c', hat: ['chapeu', '#4a2c14'], strong: 1 }, { hi: ['...'], order: ['...'], unfair: ['...'], thanks: ['...'] }));
+const pergunta = ops => new Promise(ok => actions(ops.map(([t, v, c]) => [t, () => { actions([]); ok(v); }, c])));
+const figura = def => { const p = new Person(def, []); dress(p, def); p.root.p = [...DOOR_IN]; scene.add(p.root); return p; };
+const some = (...ps) => scene.kids = scene.kids.filter(n => !ps.some(p => p.root == n));
+// ----- clima creepy: sombra nas bordas, cantiga desafinada e cabeça torta -----
+document.querySelector('#fx').insertAdjacentHTML('afterend', '<div id="carolfx" style="position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity 1.2s;background:radial-gradient(ellipse at 50% 42%,#0000 18%,#12000ae0 68%,#000 100%)"></div>');
+const climaCarol = on => $('#carolfx').style.opacity = on ? 1 : 0;
+const cantiga = () => [659, 622, 659, 523, 494, 523, 440].forEach((f, i) => tone(f, .55, { type: 'sine', at: i * .42, v: .07, a: .08, det: i % 2 ? 28 : -18 }));
+let cenaCarol = []; // tudo que as cenas põem no bar, para limpar se a partida for interrompida
+const poeCena = n => (cenaCarol.push(n), scene.add(n));
+const caraDeCarol = p => p.face({ smile: true, vidrado: true });
+const saiCarol = depart; depart = async fala => {
+  const c = cust; if (!c) return;
+  if (c.carolAlvo) { S.carolJob = null; toast('A Carol desistiu e foi embora de trás da porta.', true); return saiCarol(fala); }
+  // a oferta só aparece uma vez por partida
+  if (c.def.id != 'carol' || !c.feliz || S.carolOfertou || S.carolJob || show || noShow() || S.min > FIM() - 60) return saiCarol(fala);
+  const fora = ['carol', 'gordodj', 'jorge', 'amanda', 'roqueiro', ...Object.keys(OBRIG), ...SPECIALS.map(x => x.id), ...(S.banidos || [])];
+  const alvo = pick(makeRegulars().filter(d => !d.minor && !d.ee && !d.fixo && !d.amanda && ligado(d) && !fora.includes(d.id)));
+  if (!alvo) return saiCarol(fala);
+  S.carolOfertou = true; c.ready = false; c.busy = true; actions([]); say('');
+  const p = c.person, alt = 1.66 * p.body.s[1];
+  p.reach = 1; p.pose(); p.body.r = [0, 0, 0];
+  climaCarol(true); SFX.heart();
+  cam({ eye: [0, alt + .06, 1.55], at: [0, alt - .07, 0], fov: .72 });
+  await sleep(.9); SFX.heart(); caraDeCarol(p); cantiga();
+  await tween(1.8, k => p.head.r = [.1 * suave(k), 0, .38 * suave(k)]);
+  say('Shhh... Sabia que tu pisca bem pouco? Eu contei. <i>Todas as noites.</i>', 'Carol');
+  await sleep(3.2); SFX.heart();
+  p.head.r = [.1, 0, -.42]; SFX.click(); // estala o pescoço para o outro lado
+  await sleep(.7);
+  if (cust != c) return;
+  say(`Quer ganhar um dinheiro fácil? Tem gente que paga por quem volta <b>diferente</b> pra casa. <b>${alvo.name}</b> vem aí... Um dardinho no pescoço, ele dorme bem quietinho, e eu te dou <b>R$ 100</b>.`, 'Carol');
+  const sim = await pergunta([['🔫 Aceitar a pistola', true, 'go'], ['✋ Recusar', false, 'no']]);
+  if (cust != c) return;
+  if (sim) { S.carolJob = { def: alvo, falta: 1 + (Math.random() * 2 | 0) }; c.def = { ...c.def, fixo: true }; }
+  SFX.heart(); setTimeout(() => climaCarol(false), 2400);
+  return saiCarol(sim ? 'Fico atrás da porta. Eu sei esperar sem fazer barulho nenhum.' : 'Tudo bem... Esquece. Eu sei que horas tu fecha.');
+};
+// no balcão, de vez em quando ela entorta a cabeça e fica encarando
+const tiqueCarol = benchTick; benchTick = dt => {
+  tiqueCarol(dt);
+  const c = cust; if (c?.def.id != 'carol' || !c.ready || c.busy || c.inspecting || c.person.gesto) return;
+  c.encara = (c.encara ?? 0) + dt; const u = c.encara % 9, k = suave(Math.max(0, Math.min(1, (u - 3) * 1.2, (7 - u) * 1.2)));
+  c.person.head.r = [.08 * k, 0, .36 * k];
+};
+const chegaCarol = arrive; arrive = async () => {
+  const x = S.xerife;
+  if (x && S.night > x.noite && !ev && !noShow()) return xerifes(x);
+  const j = S.carolJob;
+  if (j && !j.veio && --j.falta <= 0) S.carolForca = { ...j.def, fixo: true };
+  await chegaCarol();
+  if (j && cust?.def.id == j.def.id) { j.veio = true; cust.carolAlvo = true; mainActions(); }
+};
+const acoesCarol = actions; actions = list => {
+  if (cust?.carolAlvo && cust.ready && !cust.busy && list.length && $('#bench').className != 'on') list = [...list, ['🔫 Tranquilizar', tranquiliza, 'warn']];
+  acoesCarol(list);
+};
+// dobra o quadril e os joelhos e leva as duas mãos até o que está no chão
+function agacha(p, k, passo = null) {
+  p.pose();
+  const sc = p.body.s[1], f = .75 * k;
+  p.body.r = [f, 0, 0]; p.body.p = [0, (.8 - .8 * Math.cos(f) - .35 * k) * sc, -.8 * Math.sin(f) * sc];
+  p.legs.forEach((l, i) => { const w = passo === null ? null : passo + i * Math.PI;
+    l.r = [-1.15 * k - f + (w === null ? 0 : Math.sin(w) * .28), 0, 0]; l.joelho.r = [2 * k + (w === null ? 0 : Math.max(0, -Math.cos(w)) * .35), 0, 0]; });
+  p.arms.forEach(a => {
+    const S0 = a.bola.p, hand = a.hand.p.map((v, i) => v + ([a.d * .2, 1.04, .64][i] - v) * k);
+    const v = sub(hand, S0), dist = Math.hypot(...v) || .001, L = Math.max(.34, dist / 2 + .012), dir = v.map(x => x / dist);
+    const polo = [a.d * .7, -.1, -.7], pp = polo[0] * dir[0] + polo[1] * dir[1] + polo[2] * dir[2], lado = norm(polo.map((x, i) => x - dir[i] * pp)), dobra = Math.sqrt(Math.max(0, L * L - dist * dist / 4));
+    const cot = S0.map((x, i) => x + v[i] / 2 + lado[i] * dobra);
+    a.up.bone(S0, cot, .1); a.lo.bone(cot, hand, .085); a.punho.bone(cot, cot.map((x, i) => x + (hand[i] - x) * .24), .11);
+    a.cot.p = cot; a.hand.p = hand; a.hand.r = [a.hand.r[0] * (1 - k) + .5 * k, 0, 0];
+    a.dedos.forEach(d => { d.dedo.r = [.8 * k, d.ry * (1 - k), 0]; d.ponta.r = [d.rx + .7 * k, 0, 0]; });
+  });
+  p.head.r = [-.55 * k, 0, 0];
+}
+async function tranquiliza() {
+  const c = cust, p = c?.person, j = S.carolJob, jogo = S; if (!c?.carolAlvo || !j || ev) return;
+  ev = 'carol'; c.carolAlvo = false; c.ready = false; c.busy = true; actions([]); say(''); W.wallGun.visible = true;
+  const sc = p.body.s[1], x0 = p.root.p[0], z0 = p.root.p[2];
+  p.body.r = [0, 0, 0]; p.body.p = [0, 0, 0]; p.head.r = [0, 0, 0];
+  cam({ eye: [.12, 1.8, 2.5], at: [0, 1.4 * sc, 0], fov: .88 });
+  // ----- a pistola de dardos sobe e mira no pescoço -----
+  const pescoco = [x0 + .04, 1.5 * sc, z0 + .11];
+  const arma = poeCena(N({ p: [.45, .8, 1.65], s: [1.25, 1.25, 1.25] }));
+  arma.add(box([0, 0, 0], [.08, .09, .34], '#56687a', { emis: .5 }), cyl([0, .012, -.24], [.045, .17, .045], '#d8dce4', { r: [Math.PI / 2, 0, 0], emis: .45 }),
+    cyl([0, .012, -.33], [.062, .03, .062], '#30343c', { r: [Math.PI / 2, 0, 0], emis: .3 }), box([0, -.12, .11], [.07, .18, .09], '#7a4420', { r: [.3, 0, 0], emis: .45 }),
+    box([0, .075, .02], [.045, .05, .15], '#f0a030', { emis: .8 }), box([0, -.07, .02], [.02, .05, .02], '#20242c'), ball([.01, -.13, .13], [.11, .13, .12], '#c99470', { emis: .25 }));
+  const mira = [.17, 1.36, 1.62];
+  const yaw = Math.atan2(mira[0] - pescoco[0], mira[2] - pescoco[2]), inc = Math.atan2(pescoco[1] - mira[1], Math.hypot(pescoco[0] - mira[0], pescoco[2] - mira[2]));
+  SFX.pega();
+  await tween(.6, k => { const e = suave(k); arma.p = [.45, .8, 1.65].map((v, i) => v + (mira[i] - v) * e); arma.r = [inc * e, yaw * e, 0]; });
+  SFX.heart();
+  await tween(.8, k => arma.p = [mira[0] + Math.sin(k * 17) * .012 * (1 - k), mira[1] + Math.sin(k * 11) * .009 * (1 - k), mira[2]]);
+  SFX.cock(); await sleep(.3);
+  // ----- disparo: clarão, coice, fumaça e o dardo cortando o ar -----
+  const boca = mira.map((v, i) => v + (pescoco[i] - v) * .3);
+  const clarao = poeCena(ball(boca, [.17, .17, .17], '#fff0a0', { emis: 1 }));
+  const fumaca = [0, 1, 2, 3].map(() => poeCena(ball(boca, [.02, .02, .02], '#d8d8d0', { emis: .8, alpha: .5 })));
+  const dardo = poeCena(N({ p: boca, r: [inc, yaw, 0] }));
+  dardo.add(cyl([0, 0, -.02], [.035, .17, .035], '#e8ecf0', { r: [Math.PI / 2, 0, 0], emis: 1 }), cyl([0, 0, -.14], [.012, .09, .012], '#ffffff', { r: [Math.PI / 2, 0, 0], emis: 1 }),
+    ball([0, 0, .09], [.07, .07, .1], '#ff2818', { emis: 1 }), box([0, 0, .1], [.12, .012, .07], '#ff5030', { emis: 1 }), box([0, 0, .1], [.012, .12, .07], '#ff5030', { emis: 1 }));
+  const rastro = poeCena(box(boca, [.01, .01, .01], '#ffd0c0', { emis: 1, alpha: .6 }));
+  SFX.shell(); SFX.thump(); hiss(.35, { type: 'highpass', f: 1800, v: .7 }); treme(45);
+  $('#fx').className = 'flash'; setTimeout(() => $('#fx').className = '', 70);
+  await tween(.6, k => { // câmera lenta
+    const u = Math.min(1, k * 1.05), pos = boca.map((v, i) => v + (pescoco[i] - v) * u);
+    dardo.p = pos; rastro.bone(boca.map((v, i) => v + (pos[i] - v) * Math.max(0, 1 - .35 / (u || .01))), pos, .014);
+    const coice = Math.sin(Math.min(1, k * 2.2) * Math.PI);
+    arma.p = [mira[0], mira[1] + coice * .06, mira[2] + coice * .14]; arma.r = [inc + coice * .35, yaw, 0];
+    clarao.visible = k < .22; clarao.s = [.17 * (1 - k * 3), .17 * (1 - k * 3), .17 * (1 - k * 3)];
+    fumaca.forEach((f, i) => { const t = .03 + k * (.09 + i * .02); f.p = [boca[0] + (i - 1.5) * k * .09, boca[1] + k * (.06 + i * .04), boca[2] + k * .05]; f.s = [t, t, t]; f.alpha = .5 * (1 - k); });
+  });
+  // ----- acertou: o dardo fica espetado -----
+  drop(rastro); drop(clarao); fumaca.forEach(drop); drop(dardo);
+  dardo.p = [.05, 1.5, .14]; dardo.r = [-.25, .3, 0]; p.body.add(dardo);
+  SFX.thump(); hiss(.08, { f: 2500, v: .4 }); treme(90);
+  say('Ai! Que que foi iss...', c.def.name); p.face({ open: true });
+  await tween(.25, k => { const s = Math.sin(k * Math.PI); p.body.r = [-.22 * s, 0, 0]; p.head.r = [-.35 * s, 0, .2 * s]; });
+  const maoNoPescoco = p.gesto = { k: 0, h: [-.06, 1.46, .2], e: [-.45, 1.18, .12] };
+  await tween(.45, k => { maoNoPescoco.k = suave(k); p.reach = 1 - k; p.pose(); arma.p = [mira[0] + .3 * k, mira[1] - .6 * k, mira[2]]; });
+  drop(arma);
+  await sleep(.35); p.face({ blink: true }); say('...que sono...', c.def.name); SFX.heart();
+  await tween(1.5, k => { p.head.r = [.4 * k, 0, Math.sin(k * 8) * .22]; p.body.r = [Math.sin(k * 10) * .05 * k, 0, Math.sin(k * 7) * .12]; maoNoPescoco.k = 1 - suave(k); p.pose(); });
+  p.gesto = null; p.pose(); say('');
+  // ----- desaba de costas -----
+  cam({ eye: [0, 2.75, 1.9], at: [-.1, .45, -1.3], fov: .98 });
+  p.sombra.visible = false;
+  await tween(.75, k => { const e = k * k; p.root.r = [-Math.PI / 2 * e, 0, 0]; p.root.p = [x0, .14 * e, z0 - .1 * e]; p.head.r = [.4 * (1 - e), 0, .2 * e]; });
+  SFX.thump(); treme(120); await sleep(.9);
+  // ----- a Carol entra, se abaixa, pega o corpo e arrasta até a porta -----
+  climaCarol(true);
+  const carol = figura(CAROL); cenaCarol.push(carol.root);
+  const comp = 1.36 * sc, ombroZ = z0 - .1 - comp, ALCANCE = .64 * carol.body.s[1];
+  await door(true); cantiga();
+  await walk(carol, [PATH[0], PATH[1], [x0, 0, ombroZ - ALCANCE]], 2);
+  await virar(carol, 0); carol.pose(); caraDeCarol(carol);
+  cam({ eye: [0, 2.3, 1.7], at: [x0, .8, ombroZ], fov: .82 });
+  await tween(1.1, k => carol.head.r = [.1 * k, 0, .42 * suave(k)]);
+  say('Olha só... dormindo tão bonitinho. Agora é meu.', 'Carol');
+  await sleep(2.4); say('');
+  await tween(1.2, k => agacha(carol, suave(k)));
+  SFX.pega(); await sleep(.35); SFX.thump();
+  // levanta os ombros do corpo e ajeita a pegada
+  await tween(.6, k => { p.root.r = [-Math.PI / 2 + .2 * suave(k), 0, 0]; agacha(carol, 1 - .2 * suave(k)); });
+  await sleep(.4);
+  let pes = [p.root.p[0], p.root.p[2]], rumo = 0, passo = 0, de = [carol.root.p[0], carol.root.p[2]];
+  const meio = [-1, -3.5];
+  for (const [n, ate] of [meio, [-1.9, -7.2], [-1.9, -10.6]].entries()) {
+    const d = Math.hypot(ate[0] - de[0], ate[1] - de[1]), ini = de, r0 = rumo, giro = angulo(r0, Math.atan2(ini[0] - ate[0], ini[1] - ate[1])), p0 = passo;
+    let ult = -1;
+    await tween(d / 1.05, k => {
+      // vai de ré, aos puxões
+      const u = k + Math.sin(k * Math.PI * 2 * Math.round(d * 1.6)) / (Math.PI * 2 * Math.round(d * 1.6)) * .7;
+      const pos = [ini[0] + (ate[0] - ini[0]) * u, ini[1] + (ate[1] - ini[1]) * u];
+      rumo = r0 + giro * suave(Math.min(1, k * 3)); passo = p0 + d * u * 7;
+      carol.root.p = [pos[0], 0, pos[1]]; carol.root.r = [0, rumo, 0]; agacha(carol, .8, passo);
+      const mao = [pos[0] + Math.sin(rumo) * ALCANCE, pos[1] + Math.cos(rumo) * ALCANCE], dx = pes[0] - mao[0], dz = pes[1] - mao[1], l = Math.hypot(dx, dz) || 1;
+      pes = [mao[0] + dx / l * comp, mao[1] + dz / l * comp];
+      p.root.p = [pes[0], .14, pes[1]]; p.root.r = [-Math.PI / 2 + .2, Math.atan2(dx, dz), 0];
+      cam({ eye: [pos[0] * .25, 2.45, 1.8], at: [pos[0] * .85, .55, Math.max(-7, pos[1] + .7)], fov: Math.max(.62, .85 + (pos[1] + 2) * .045) });
+      if (Math.floor(passo / Math.PI) != ult) { ult = Math.floor(passo / Math.PI); SFX.step(); hiss(.3, { f: 450, to: 200, v: .12 }); }
+    });
+    de = ate;
+    if (n == 0) { // para no meio do caminho e olha para ti
+      carol.head.r = [-.75, 0, .5]; say('Shhh. Tu não viu nada... né?', 'Carol'); SFX.heart();
+      await sleep(2.2); say(''); cantiga();
+    }
+  }
+  await door(false); some(carol, p); climaCarol(false);
+  if (S != jogo) return;
+  (S.banidos ||= []).push(j.def.id); S.xerife = { noite: S.night, nome: j.def.name }; S.carolJob = null;
+  S.money += 100; S.earned += 100; SFX.cash(); hud(); toast('💰 Carol deixou R$ 100.');
+  cenaCarol = []; removeCust(); say(''); cam(HOME()); ev = null; S.wait = 4;
+}
+const limpaCarol = cleanup; cleanup = () => { limpaCarol(); cenaCarol.forEach(drop); cenaCarol = []; climaCarol(false); };
+async function xerifes(x) {
+  S.xerife = null; ev = 'xerifes'; const jogo = S;
+  const a = figura(XERIFES[0]), b = figura(XERIFES[1]); cenaCarol.push(a.root, b.root);
+  [a, b].forEach(p => p.body.add(ball([-.13, 1.5, .23], [.09, .09, .03], '#ffd040', { emis: .9 })));
+  await door(true);
+  await walk(a, [PATH[0], PATH[1], [-.76, 0, .06]]);
+  await walk(b, [PATH[0], PATH[1], [.76, 0, -.06]]);
+  await door(false); [a, b].forEach(p => { p.root.r = [0, 0, 0]; p.pose(); });
+  SFX.sting();
+  say(`Boa noite. <b>${x.nome}</b> não voltou pra casa ontem, e o último lugar foi este balcão.`, XERIFES[0].name);
+  await pergunta([['Não sei de nada', 1, 'go']]);
+  say('A gente sabe que tu tá envolvido no sequestro. Ainda não dá pra provar. Mas vamos ficar de olho em ti.', XERIFES[1].name);
+  await pergunta([['...', 1, 'no']]);
+  say('');
+  for (const p of [b, a]) { await door(true); await walk(p, [PATH[1], PATH[0], [-1.75, 0, -9.3]], 2.2); some(p); }
+  await door(false);
+  if (S != jogo) return;
+  ev = null; S.wait = 3; toast('👁 Os xerifes estão de olho em ti.', true);
+}
+const fimCarol = endNight; endNight = () => { S.carolJob = null; S.carolForca = null; fimCarol(); };
 // ===== desenhos do jogo no lugar dos emojis =====
 { const O = '#e89830', V = '#4a9a4a', R = '#c83828', C = '#f4e6c4', A = '#5a8ac0', M = '#8a5226';
   const p = (d, f = 'none') => `<path d="${d}" fill="${f}"/>`, c = (x, y, r, f = 'none') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`, q = (x, y, w, h, f) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${f}"/>`;
