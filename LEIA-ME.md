@@ -54,3 +54,6 @@ Three.js 0.170.0 sob MIT, licença incluída. Recursos e lógica base provêm do
 ## Auditoria 2R
 - Os scripts tools/audit2r.mjs, audit-back2r.mjs, demo2r.mjs, grip2r.mjs e test2r.mjs reproduzem os ensaios; logs e capturas reais em docs/etapa2r.
 - Para voltar ao jogo aprovado, publique novamente os arquivos do ZIP anterior; nunca misture app.js ou assets de versões diferentes.
+
+## Etapa 2R.2 — publicação e teste
+Publique **o conteúdo inteiro** da pasta dist (ou extraia o ZIP GitHub Pages) na raiz do repositório, incluindo assets/ e .nojekyll. Não publique apenas index.html e app.js. Em Pages selecione Deploy from a branch, main, / (root). Aguarde o deploy. Para ensaio local com Node já instalado: npm ci; npm run build; npm run serve; abra http://localhost:8000. Não é necessário backend na publicação. O ZIP fonte contém os recursos, código, QA e evidências. A versão integrada é candidata a aprovação, ainda não validada em campanha e aparelhos físicos.
