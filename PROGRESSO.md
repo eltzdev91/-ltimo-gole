@@ -87,3 +87,22 @@ Base recuperada: CP3 1.3 previamente salvo na Biblioteca (SHA-256 9ab652c8639332
 - Relatório de testes e limitações em docs/etapa2/RELATORIO.md. Catálogo visual separado: 53 NPCs, 212 capturas (inclui 53 anteriores).
 - Pendências para aprovação: campanha completa nas cinco noites, testes físicos PC Windows 11/8 GB e celulares, todas as ramificações dos eventos/minijogos, qualidade artística e colisões durante todo o jogo. Rig de segmentos, não skinning contínuo; visemas por texto, sem novas vozes; nem toda animação original foi substituída. 
 - Estado: candidata à aprovação. Etapa 3 não iniciada e bloqueada até nova autorização.
+
+# Etapa 2R — revisão solicitada pelo jogador
+Base: checkpoint 2.3 Fonte recuperado da cópia local vinculada à Biblioteca, SHA-256 1d8b974cb08ae99d2bbfa475ea0b0ff82f13c93ee0f29949482875722cdbea30, CRC íntegro. PROGRESSO_Etapa_2.md e relatório consultados. GDD autônomo não encontrado na busca; os requisitos integrais de Etapa 2 e revisão presentes na conversa são a referência.
+## Checkpoint 2R-A — diagnóstico e implementação inicial
+- Auditoria de costas da base: 53/53 NPCs. Identificados blocos do capuz de Bridelas/Matheus, véu retangular da Noiva, corpo retangular da guitarra do Kleiton e lâmina da pá do Coveiro. Remodelados sem retirar os adereços.
+- Corrigida a emissão incorreta das criaturas, que tornava a silhueta branca. Sete variantes (0–5 e Pete) renderizadas com corpo negro e três máscaras de arte 2D inédita, com recorte transparente e tinta gráfica; veias de Pete mantidas em cinza contrastante, detalhes escarlates das criaturas preservados discretamente.
+- Boca: abertura alfa na textura efetiva do rosto, cavidade côncava recuada, arcadas curvas e geometria de dentes com articulação inferior. Duas iterações visuais de amostra, com ajustes para reduzir a aparência de peças sobre o rosto. Rig ainda segmentado.
+- Mão em primeira pessoa: reconstrução da pegada com falanges em torno do recipiente e pulso/antebraço/manga ancorados na projeção da câmera; teste de imagem ainda em andamento. Mãos durante caminhada passam a ter flexão relaxada e rotação do pulso.
+- Animações de vida: agendador real com 11 famílias de gestos; ensaio automático inicial viu 5 ações em 24 s de relógio controlado. Capturas de sequência e teste de regressão ainda em andamento.
+- CP de trabalho recuperável, não aprovação final. Etapa 3 bloqueada.
+
+## Checkpoint 2R-B — integração, auditoria e candidato final
+- Último checkpoint de implementação: 2R-B (candidato à aprovação). 2R-A já salvo na Biblioteca; 2R-B empacotado separadamente, preservando os checkpoints 2.3, 2R-A e as versões anteriores.
+- Arquivos: src/game.js, src/faces13.js, tools/audit-back2r.mjs, audit2r.mjs, demo2r.mjs, grip2r.mjs, test2r.mjs, report2r.py, documentação, package.json/lock.
+- Correções: sete criaturas predominantemente negras, três artes de máscara 2D montadas em geometria, remodelagem de capuzes/véu/guitarra/pá, abertura de boca real na textura com cavidade volumétrica, dentição curva, mandíbula, pegada de cinco dedos e braço conectado à câmera; mãos em caminhada e 11 famílias de movimentos de vida que são acionadas pelo loop normal.
+- Auditoria: 53×3 vistas (corpo, rosto e dentição), 53 costas antes/53 depois, sete criaturas. Testes reais de projeção PC/celular: 12 quadros por viewport com âncora fora da tela; manga visível até a borda inferior. Perspectiva móvel ainda alonga o braço. Onze sequências de gestos de oito quadros e uma sequência de caminhada; teste de agendamento espontâneo deu cinco ações, quatro tipos, em 24 s de relógio controlado.
+- Regressão: cinco noites, documento, clique direto, despejo, receita, coqueteleira, pagamento, reclamação, anomalia, inspeção, chegada com diálogo, estoque/loja, avanço, viewport móvel, 53 modelos. Blackjack, pênalti, jukebox e TV; roda punk 7+3 e poses animadas. Rotinas passaram sem erros JS/HTTP. Logs completos em docs/etapa2r. Campanha integral, todos os ramos e aparelhos físicos não testados.
+- GDD independente não localizado; utilizados requisitos integrais da conversa e o relatório/PROGRESSO da base. Rig segmentado, não skinning/IK completo. Visemas por texto; não novas vozes; mão direita, aproximações geométricas. Auditoria de imagens não substitui aprovação artística.
+- Próximo passo: publicar ZIP Pages em repositório de teste e executar checklist do relatório. Não iniciar Etapa 3.

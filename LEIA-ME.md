@@ -1,6 +1,6 @@
-# Último Gole — Etapa 2 | Anatomia, animação e imersão
+# Último Gole — Etapa 2R | Revisão artística e comportamental
 
-Versão derivada do checkpoint 3 da Etapa 1.3, com revisões de corpo, boca, movimento, roda punk e ambiente. A versão antiga não é substituída automaticamente. Etapa 3 não iniciada.
+Versão derivada diretamente do checkpoint 2.3 da Etapa 2. Monstros negros com máscaras gráficas, correções anatômicas e de acessórios, mãos de atendimento em primeira pessoa e vida espontânea dos NPCs. A versão antiga não é substituída automaticamente. Etapa 3 não iniciada.
 
 ## Publicar o ZIP GitHub Pages (sem instalar nada)
 1. Descompacte o ZIP de publicação. **Não publique o ZIP fechado.** A pasta extraída contém index.html, app.js, style.css, .nojekyll, assets e documentos.
@@ -50,3 +50,7 @@ Three.js 0.170.0 sob MIT, licença incluída. Recursos e lógica base provêm do
 - Áudio espacial Web Audio e nova ambiência rural original, carregada após a ativação de áudio pelo jogador. O arquivo WAV de origem fica somente no ZIP fonte.
 - Auditoria: tools/audit21.mjs, tools/audit22.mjs, tools/audit23.mjs; consulte docs/etapa2. Visemas estimados pelo texto; não há novas vozes gravadas nem campanha integral certificada.
 - A Etapa 3 permanece bloqueada até autorização.
+
+## Auditoria 2R
+- Os scripts tools/audit2r.mjs, audit-back2r.mjs, demo2r.mjs, grip2r.mjs e test2r.mjs reproduzem os ensaios; logs e capturas reais em docs/etapa2r.
+- Para voltar ao jogo aprovado, publique novamente os arquivos do ZIP anterior; nunca misture app.js ou assets de versões diferentes.
