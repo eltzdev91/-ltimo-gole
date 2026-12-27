@@ -1,13 +1,13 @@
-# Último Gole — Etapa 1.3 | Correção e padronização artística
+# Último Gole — Etapa 2 | Anatomia, animação e imersão
 
-Versão de revisão artística derivada do checkpoint 4 da 1.2B, com correção facial e ambiental. A versão antiga não é substituída automaticamente. Nenhuma etapa 2 foi iniciada.
+Versão derivada do checkpoint 3 da Etapa 1.3, com revisões de corpo, boca, movimento, roda punk e ambiente. A versão antiga não é substituída automaticamente. Etapa 3 não iniciada.
 
 ## Publicar o ZIP GitHub Pages (sem instalar nada)
 1. Descompacte o ZIP de publicação. **Não publique o ZIP fechado.** A pasta extraída contém index.html, app.js, style.css, .nojekyll, assets e documentos.
 2. Crie um repositório de teste separado do jogo atual. No GitHub, Add file > Upload files.
-3. Arraste a pasta **assets inteira** do Explorador de Arquivos, além de todos os arquivos na raiz. Em assets devem existir as subpastas models (8 GLB) e textures (56 imagens), além de portraits (atlas.png). Confira na lista Code antes de publicar. Se o navegador não enviar pastas, use GitHub Desktop ou Git; não coloque os recursos na raiz.
+3. Arraste a pasta **assets inteira** do Explorador de Arquivos, além de todos os arquivos na raiz. Em assets devem existir as subpastas models (8 GLB) e textures (56 imagens), além de portraits (atlas.png) e audio (noite-rural.mp3). Confira na lista Code antes de publicar. Se o navegador não enviar pastas, use GitHub Desktop ou Git; não coloque os recursos na raiz.
 4. Settings > Pages > Deploy from a branch > main > /(root). Salve e aguarde o link.
-5. Teste /assets/textures/oak.jpg no endereço publicado. Se der 404, a pasta não chegou ao repositório corretamente. Teste também /assets/portraits/atlas.png. A mensagem do jogo identifica o recurso com falha.
+5. Teste /assets/textures/oak.jpg no endereço publicado. Se der 404, a pasta não chegou ao repositório corretamente. Teste também /assets/portraits/atlas.png e /assets/audio/noite-rural.mp3. A mensagem do jogo identifica o recurso com falha.
 6. Abra o link do jogo, depois Ctrl+F5. Teste primeiro no computador. Evite abrir index.html com duplo clique (file:// bloqueia o carregamento de modelos).
 
 Nenhum servidor backend, CDN, API ou instalação é necessário no GitHub Pages. As dependências de execução foram empacotadas em app.js. É necessário WebGL 2.
@@ -32,7 +32,7 @@ Nenhum servidor backend, CDN, API ou instalação é necessário no GitHub Pages
 O motor mantém o sistema original de cenas e animações. A qualidade alta habilita sombras dinâmicas; use leve em dispositivos lentos. A estética original também usa textura, filtragem, opções de resolução e efeitos. A quantização/distorção de vértices do antigo shader não foi portada literalmente. O desempenho em aparelhos físicos precisa de validação.
 
 ## Créditos
-Three.js 0.170.0 sob MIT, licença incluída. Recursos e lógica base provêm do projeto fornecido pelo usuário e da demonstração aprovada, sem novas músicas. Esta versão mantém o áudio existente na fonte do usuário. 
+Three.js 0.170.0 sob MIT, licença incluída. Recursos e lógica base provêm do projeto fornecido pelo usuário e da demonstração aprovada, sem novas músicas. Esta versão mantém o áudio existente na fonte do usuário, com espacialização e ambiente rural original adicional. 
 
 ## Etapa 1.3 — retratos e exterior
 - `src/faces13.js`: criação de mapa individual a partir de atlas original, variação por ID, olhos e expressões dinâmicos.
@@ -40,4 +40,13 @@ Three.js 0.170.0 sob MIT, licença incluída. Recursos e lógica base provêm do
 - `docs/etapa13/elenco/`: capturas reais de rosto e corpo (106), além de metadados e registros de execução.
 - `node tools/audit13.mjs` e `node tools/test-env13.mjs`: auditoria renderizada em Chromium WebGL2. Executar após npm run build.
 - Vidro translúcido, terreno externo, porta com fundo visível, sombra de contato do gato, material facial suavizado e cabelo revisado. O efeito laranja do Boitatá é intencional.
-- Não houve remodelagem completa de todo o corpo ou animações da Etapa 2. Testar no PC e telefone reais antes de aprovar.
+- As alterações posteriores de anatomia e animação estão descritas abaixo. Testar no PC e telefone reais antes de aprovar.
+
+
+## Etapa 2
+- src/anatomy21.js: perfis anatômicos e variações determinísticas de proporções. A construção de malhas e a hierarquia articulada ficam em src/game.js.
+- Arcadas 3D e mandíbula articulada: boca procedural com variações e pistas sobrenaturais preservadas. Sem pesos contínuos de skinning.
+- Roda punk no show original do Kleiton, movimento individual e repulsão local.
+- Áudio espacial Web Audio e nova ambiência rural original, carregada após a ativação de áudio pelo jogador. O arquivo WAV de origem fica somente no ZIP fonte.
+- Auditoria: tools/audit21.mjs, tools/audit22.mjs, tools/audit23.mjs; consulte docs/etapa2. Visemas estimados pelo texto; não há novas vozes gravadas nem campanha integral certificada.
+- A Etapa 3 permanece bloqueada até autorização.

@@ -59,3 +59,31 @@ Base: ZIP fonte CP4 da 1.2B verificado pelo CRC/SHA-256 b31fde41c0ed00cf699130c3
 - Sintaxe validada no código fonte alterado e no bundle ES2020; distribuição com Three.js empacotado, .nojekyll, 8 GLBs, 56 texturas e atlas original 1.3, caminhos relativos. Os 53 mapas exportados e as imagens de auditoria ficam no ZIP fonte, não são transferidos ao navegador como parte do jogo.
 - Limitações: 16 bases faciais originais com variações parametrizadas por ID, não 53 esculturas inteiramente independentes; roupas e anatomia de base herdadas. Não foi realizada campanha completa em tempo real, cobertura total das ramificações, nem testes em computadores e celulares físicos. Exterior cenográfico, não novo mapa explorável.
 - Candidata à aprovação artística do usuário. Etapa 2 não iniciada.
+
+# Etapa 2 — Anatomia, animações e imersão (27/12/2026)
+Base recuperada: CP3 1.3 previamente salvo na Biblioteca (SHA-256 9ab652c863933202051149f8c5a097ff7b114e6627eb39031c12e5157feb2240, CRC íntegro); versão anterior intacta. Aprovada com ressalva de corpos quadrados e dentes.
+## Checkpoint 2.1 — anatomia/dentição
+- Perfis contínuos de torso, quadril, saias, coxas, panturrilhas, sapatos, mangas, pescoço e membros; variação determinística de ombro, cintura, quadril, espessura e biotipo por ID. Eliminados volumes excessivamente cúbicos e cilindros empilhados de Carol. Material de roupa com trama, pregas modeladas, gola, botões e cinto; acessórios originais mantidos.
+- Arcadas superiores e inferiores 3D, gengivas, cavidade, língua, dentes separados e mandíbula inferior articulada. Variações de tom/idade e ausência de dentes prevista na definição; presas e sangue nas anomalias mantidos. A primeira revisão mostrou duplicação de dentes pintados; corrigida a camada facial. A boca é um conjunto articulado sobre a malha da cabeça, não uma escultura intraoral completa nem deformação contínua da mandíbula da cabeça.
+- Hierarquia de articulações do motor preservada e referências explícitas de pescoço, cabeça, mandíbula, ombro, cotovelo, punho, dedos, quadril, joelho e tornozelo (rig procedural de peças, sem esqueleto SkinnedMesh com pesos contínuos).
+- Auditoria real em Chromium WebGL2: 53/53 NPCs, 159 capturas (rosto/corpo/dentição), caso anômalo adicional; revisão das folhas de contato de corpo e dentes. Zero erros JS/HTTP. Código original de mecânicas não modificado nesta subetapa.
+- Pendências: animação e imersão, testes integrados, avaliação do usuário em aparelhos físicos.
+
+## Checkpoint 2.2 — animação, expressões e roda punk
+- Caminhada personalizada por biotipo, articulação dos tornozelos, respiração, pequenos movimentos de dedos, piscadas e visemas estimados em função do texto do diálogo. Preservados os estados e poses de movimento/atendimento originais.
+- Mão do atendente acompanha a posição e inclinação da garrafa na animação original de despejo. As ações, receitas e objetos clicáveis continuam ligados às rotinas originais.
+- Roda punk durante o show existente: sete participantes com órbitas variáveis, repulsão, gestos e preservação das saídas para o balcão; três músicos originais. Não é simulação física de colisões.
+- Testes reg22.log e audit22.log: roteiro guiado integrado (5 noites inicializáveis, atendimento, loja, progressão, viewport móvel), poses renderizadas e evento real rockStart com quatro instantes da roda. Zero erros JS/HTTP nos roteiros. Capturas em docs/etapa2/animacoes.
+- Limitações: visemas aproximados por texto, não fonemas alinhados a vozes; rig de peças; várias animações originais preservadas, não substituídas individualmente. Campanha em tempo real e aparelhos físicos pendentes.
+
+## Checkpoint 2.3 — integração e imersão
+- Checkpoint 2.1 salvo na Biblioteca: Ultimo_Gole_Etapa_2_Checkpoint_2_1.zip (159 capturas).
+- Checkpoint 2.2 salvo na Biblioteca: Ultimo_Gole_Etapa_2_Checkpoint_2_2.zip (animações/roda e regressão).
+- Som espacial Web Audio (PannerNode) do balcão, portas, passos, TV, jukebox, show, intrusos. Loop rural original 17,5 s, áudio local; código preserva efeitos e músicas originais. A mídia ausente não trava o jogo. WAV fonte e licença/documentação no ZIP fonte.
+- Exterior: movimento discreto em 30 copas, gato com inclinação leve, microgestos de cabeça apenas em anomalias, correções artísticas 1.3 preservadas. 
+- Roteiro completo integrado reg23.log: cinco noites inicializáveis, 53 modelos, documento, clique na bebida, receita, estoque, despejo, UI de coqueteleira, entrega R$45→54, pedido errado, inspeção, chegada natural, loja, reposição, avanço noite 1→2, viewport móvel. DONE [] [].
+- audit23-r2.log: áudio decodificado, contexto running, cinco panners amostrados, quatro capturas de imersão; DONE [] []. Tentativa inicial expirou no clique do botão auxiliar de QA; repetição com autoplay permitido no Chromium de teste. mini2.log: Blackjack uma rodada, pênalti por arrasto, troca de faixa, silenciamento e TV habilitada; DONE [] [].
+- Arquivos: src/game.js, src/anatomy21.js, src/faces13.js, assets/audio/, assets/audio-source/, tools/audit21.mjs, audit22.mjs, audit23.mjs, test-mini2.mjs, build.mjs, README.md, package.json/lock, docs/etapa2. Fonte preserva as evidências e relatórios da Etapa 1.3.
+- Relatório de testes e limitações em docs/etapa2/RELATORIO.md. Catálogo visual separado: 53 NPCs, 212 capturas (inclui 53 anteriores).
+- Pendências para aprovação: campanha completa nas cinco noites, testes físicos PC Windows 11/8 GB e celulares, todas as ramificações dos eventos/minijogos, qualidade artística e colisões durante todo o jogo. Rig de segmentos, não skinning contínuo; visemas por texto, sem novas vozes; nem toda animação original foi substituída. 
+- Estado: candidata à aprovação. Etapa 3 não iniciada e bloqueada até nova autorização.
