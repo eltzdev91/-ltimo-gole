@@ -619,3 +619,22 @@ body.fx-economy3 #fxCor{animation:none;opacity:.13}body.fx-economy3 #fxAneis{ani
 /* The reveal is optically shaded, not a flashing red screen. No animation loop or blur. */
 #fx.scare3r{animation:none!important;transform:none!important;background:radial-gradient(ellipse at 50% 45%,#0000 25%,rgba(9,4,6,var(--scare3r,.6)) 90%)!important}
 @media(prefers-reduced-motion:reduce){#fx.scare3r{animation:none!important}}
+/* 4.0: secondary conversation without competing with the drink/inspection. */
+#actions button.story4-small{flex:0 1 auto;min-height:35px;font-size:13px;padding:5px 13px;color:#e5d9b9;border-color:#887453;background:linear-gradient(#3a4236,#202a23)}
+/* 4.0 narrative: paper, archive, phone; use the same worn boteco palette. */
+.story4-paper{width:min(550px,100%);padding:16px 18px;color:#322a20;background:linear-gradient(135deg,#f1e5c4,#d0b991);border:1px solid #8e7855;box-shadow:inset 0 0 28px #75532836;text-align:left;box-sizing:border-box}
+.story4-paper>small{display:block;font:600 12px monospace;text-transform:uppercase;color:#655240;letter-spacing:1px;border-bottom:1px solid #967b53;padding-bottom:9px}
+.story4-paper h2{font:700 27px Georgia,serif;color:#382b22;margin:13px 0 8px;letter-spacing:.2px;text-align:left}
+.story4-paper p{font:400 17px/1.5 Georgia,serif;margin:8px 0 14px;color:#352d22}
+.story4-paper p.mut{color:#655240;font-style:italic}
+.story4-options{display:grid;gap:7px;margin-top:14px}
+.story4-options button{background:#293629!important;border:1px solid #927c58!important;color:#fff0c8!important;padding:10px 12px;min-height:42px;text-align:left;font-size:15px}
+.story4-photo{display:block;width:min(260px,100%);margin:10px auto;border:6px solid #f7eed8;box-shadow:2px 3px 7px #32281d77;transform:rotate(-1deg)}
+.story4-log{max-height:48vh;overflow:auto;padding-right:8px}.story4-log article{border-bottom:1px solid #947b557a;padding:7px 0}.story4-log article small{font:11px monospace;color:#756347}
+#story4-notes{position:fixed;inset:0;pointer-events:none;z-index:4}#story4-notes .story4-pin{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;font:700 11px monospace;padding:4px 8px;background:#332d20d9;border:1px solid #dec28a;color:#f5e0b1;border-radius:2px;min-height:26px}
+#story4-notes .story4-pin[hidden]{display:none!important}
+@media(max-width:600px){.story4-paper{padding:12px}.story4-paper h2{font-size:23px}.story4-paper p{font-size:16px}.story4-photo{width:min(185px,100%)}.story4-options button{font-size:14px;min-height:44px}}
+.mirror4{height:108px;width:76px;margin:0 auto 14px;border:6px solid #5d4b38;border-radius:38% 38% 5px 5px;background:linear-gradient(113deg,transparent 39%,#2a2d2b 40%,#e0e2d7 41%,transparent 42%),linear-gradient(44deg,transparent 46%,#293432 47%,#a8c0ba 48%,transparent 49%),linear-gradient(155deg,#b2bbb0,#415451 50%,#8c9c8a);box-shadow:inset 0 0 12px #191b18,0 3px 8px #3a302c66}
+.mirror4{position:relative;overflow:hidden;width:101px;height:145px}
+.mirror4 img{width:100%;height:100%;object-fit:cover;opacity:.86}
+.mirror4:after{content:"";position:absolute;inset:0;background:linear-gradient(113deg,transparent 39%,#283638b8 40%,#f4ebdebd 41%,transparent 42%),linear-gradient(45deg,transparent 46%,#374444c0 47%,#dde5dacc 48%,transparent 49%);pointer-events:none}
