@@ -38,3 +38,24 @@
 - Reposição de Cachaça de 1 para 4 unidades cobrou R$ 9 (R$ 100 → R$ 91), inclusive por clique na loja. Corrigido contraste das etiquetas projetadas e capturado o resultado.
 - Teste de avanço por botão real "Abrir a próxima noite" (acionado pelo DOM): noite 1 → 2, fase play; zero erros JS/HTTP. Os primeiros ensaios da loja falharam por seletores do roteiro de QA que não correspondiam à interface 3D atual, não por uma exceção do jogo. Seletores corrigidos. Os registros brutos foram preservados.
 - Status: checkpoint 4 é a versão integrada candidata a teste e aprovação. Não afirmar paridade total sem campanha real e testes complementares.
+
+# Etapa 1.3 — 27/12/2026
+## Checkpoint 1: exterior, janela e gato
+Base: ZIP fonte CP4 da 1.2B verificado pelo CRC/SHA-256 b31fde41c0ed00cf699130c3a0396ade5d3477d08e8432b2802ded596e25623e. Extraído em pasta de trabalho separada; originais intactos.
+- Exterior contínuo atrás da porta e janela: terreno, estrada com textura, cercas com passagem, árvores, horizonte e rancho. Vidro com sujeira/reflexo translúcido discreto. Posições de eventos originais mantidas.
+- Material unlit para cores noturnas, sombra de contato do gato e íris/pupilas felinas. Corrigida a emissão branca indevida. Novo solo e vidro renderizados em Chromium WebGL2; capturas em docs/etapa13.
+- Pendentes no CP1: revisão facial/capilar e revalidação integrada (CP2 e CP3). Nenhuma alteração na lógica de atendimento.
+
+## Checkpoint 2: padronização dos 53 NPCs
+- Atlas facial original de 16 bases, remapeamento UV e paletas determinísticas por ID, 53 mapas individuais exportados em PNG (todos distintos por SHA-256). O jogo usa a fonte compartilhada para gerar mapas próprios e atualizar olhos/anomalias em tempo real.
+- Retrabalho dos cabelos procedurais com contorno contínuo e mechas; material facial com normal genérico desativado e resposta de sombra suavizada. Mantidos acessórios, morfologias, roupas e anomalias do elenco, incluindo malha GLB de Arlindo.
+- Revisadas duas iterações de renderização; corrigidos olhos duplicados e aberturas no couro cabeludo observados no primeiro ensaio.
+- Auditoria Chromium/WebGL: 53/53 personagens; 106 capturas reais de rosto e corpo, 53 PNGs neutros e uma captura de investigação anômala. Registro sem exceções JS ou HTTP. Capturas e metadados em docs/etapa13.
+- Pendência: regressão integrada e embalagem final do CP3. A Etapa 2 permanece bloqueada.
+
+## Checkpoint 3: revisão final, regressão e entrega
+- Revisão dos 53 retratos e corpos por folhas de contato. Encontrado efeito do Caminhoneiro do Farol Alto com emissão estourada, corrigido para íris laranja, centro âmbar e pupila escura, mantendo a anomalia original. Nova captura de rosto e corpo validada com zero erros JS/HTTP.
+- Regressão integrada (antes da alteração localizada do efeito laranja, que foi retestada separadamente): cinco noites inicializáveis, documento, interação direta com bebida, estoque e receita, despejo, coqueteleira, entrega e pagamento R$45→R$54, pedido errado, anomalia, chegada real de Arlindo, reposição, avanço noite 1→2, viewport móvel e 53 modelos. DONE [] [].
+- Sintaxe validada no código fonte alterado e no bundle ES2020; distribuição com Three.js empacotado, .nojekyll, 8 GLBs, 56 texturas e atlas original 1.3, caminhos relativos. Os 53 mapas exportados e as imagens de auditoria ficam no ZIP fonte, não são transferidos ao navegador como parte do jogo.
+- Limitações: 16 bases faciais originais com variações parametrizadas por ID, não 53 esculturas inteiramente independentes; roupas e anatomia de base herdadas. Não foi realizada campanha completa em tempo real, cobertura total das ramificações, nem testes em computadores e celulares físicos. Exterior cenográfico, não novo mapa explorável.
+- Candidata à aprovação artística do usuário. Etapa 2 não iniciada.
