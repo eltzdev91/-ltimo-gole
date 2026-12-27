@@ -1,6 +1,6 @@
-# Último Gole — Etapa 2R | Revisão artística e comportamental
+# Último Gole — 3.0 RC2 | Etapa 3R
 
-Versão derivada diretamente do checkpoint 2.3 da Etapa 2. Monstros negros com máscaras gráficas, correções anatômicas e de acessórios, mãos de atendimento em primeira pessoa e vida espontânea dos NPCs. A versão antiga não é substituída automaticamente. Etapa 3 não iniciada.
+Candidata corretiva da RC1 consolidada. Restauração das mãos dos NPCs a partir da 2R.3, preservação da mão do atendente e das animações aprovadas, Charadeiro humano inquietante, sete coreografias de jumpscare, visibilidade de sangue na boca e botão de ação. Mantém o jogo completo em Three.js. Não há distribuição comercial nem publicação automática. Teste no PC e celular reais antes da aprovação.
 
 ## Publicar o ZIP GitHub Pages (sem instalar nada)
 1. Descompacte o ZIP de publicação. **Não publique o ZIP fechado.** A pasta extraída contém index.html, app.js, style.css, .nojekyll, assets e documentos.
@@ -34,7 +34,7 @@ O motor mantém o sistema original de cenas e animações. A qualidade alta habi
 ## Créditos
 Three.js 0.170.0 sob MIT, licença incluída. Recursos e lógica base provêm do projeto fornecido pelo usuário e da demonstração aprovada, sem novas músicas. Esta versão mantém o áudio existente na fonte do usuário, com espacialização e ambiente rural original adicional. 
 
-## Etapa 1.3 — retratos e exterior
+## Histórico anterior — Etapa 1.3 — retratos e exterior
 - `src/faces13.js`: criação de mapa individual a partir de atlas original, variação por ID, olhos e expressões dinâmicos.
 - `assets/portraits/atlas.png`: fonte compartilhada de 16 bases. Os 53 PNGs exportados em `assets/portraits/individual/` são evidências de autoria e variantes editáveis para auditoria; não são necessários em dist, pois o motor gera seus equivalentes em tempo real.
 - `docs/etapa13/elenco/`: capturas reais de rosto e corpo (106), além de metadados e registros de execução.

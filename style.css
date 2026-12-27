@@ -601,3 +601,21 @@ body.fx-economy3 #fxCor{animation:none;opacity:.13}body.fx-economy3 #fxAneis{ani
 @media(min-width:850px){#toasts,body.pc #toasts{left:auto;right:14px;top:76px;transform:none;width:min(310px,38vw);align-items:flex-end}.toast{max-width:310px;text-align:left;font-size:15px!important}}
 @media(max-width:700px){.hud3{padding:5px 6px}.hud3-hand{flex-shrink:0}.hud3 .hud3-kicker{letter-spacing:.4px!important}#screen.ug-menu .mbtns button#play{font-size:20px!important}#say,body.pc #say{font-size:15px;line-height:1.23!important}}
 @media(prefers-reduced-motion:reduce){#screen.ug-menu button,#hud,#say{transition:none!important}}
+
+/* 3R: action target retains original randomized click, with clear warning hierarchy. */
+#actions button.tiro,body.pc #actions button.tiro{
+ display:flex!important;align-items:center;justify-content:center;gap:10px;min-height:58px;
+ padding:10px 13px!important;background:linear-gradient(180deg,#b92622,#7f1210)!important;
+ border:2px solid #fff3d6!important;outline:2px solid #2f0907;box-shadow:0 4px 0 #2b0808,0 0 0 5px #140706bb,0 8px 28px #000b!important;
+ color:#fff8e9!important;font:800 clamp(20px,4.5vw,26px)/1 GoleBold,Arial,sans-serif!important;
+ letter-spacing:1.15px;text-transform:uppercase;text-shadow:0 2px 2px #300705;touch-action:manipulation;zoom:1!important;
+}
+#actions button.tiro:hover,#actions button.tiro:focus-visible{background:#cd3930!important;outline:3px solid #fff9e5}
+#actions button.tiro:active{transform:translateY(2px);box-shadow:0 1px 0 #2b0808,0 0 0 4px #111a!important}
+.aim3r{position:relative;display:inline-block;width:24px;height:24px;border:2px solid currentColor;border-radius:50%;flex:none}
+.aim3r:before,.aim3r:after{content:'';position:absolute;background:currentColor;left:50%;top:50%;transform:translate(-50%,-50%)}
+.aim3r:before{width:30px;height:2px}.aim3r:after{width:2px;height:30px}
+
+/* The reveal is optically shaded, not a flashing red screen. No animation loop or blur. */
+#fx.scare3r{animation:none!important;transform:none!important;background:radial-gradient(ellipse at 50% 45%,#0000 25%,rgba(9,4,6,var(--scare3r,.6)) 90%)!important}
+@media(prefers-reduced-motion:reduce){#fx.scare3r{animation:none!important}}
