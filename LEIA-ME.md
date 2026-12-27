@@ -57,3 +57,9 @@ Three.js 0.170.0 sob MIT, licença incluída. Recursos e lógica base provêm do
 
 ## Etapa 2R.2 — publicação e teste
 Publique **o conteúdo inteiro** da pasta dist (ou extraia o ZIP GitHub Pages) na raiz do repositório, incluindo assets/ e .nojekyll. Não publique apenas index.html e app.js. Em Pages selecione Deploy from a branch, main, / (root). Aguarde o deploy. Para ensaio local com Node já instalado: npm ci; npm run build; npm run serve; abra http://localhost:8000. Não é necessário backend na publicação. O ZIP fonte contém os recursos, código, QA e evidências. A versão integrada é candidata a aprovação, ainda não validada em campanha e aparelhos físicos.
+
+## Etapa 2R.3 — revisão corretiva
+Publicação estática: extraia o ZIP Pages; envie todo o conteúdo incluindo assets/ e .nojekyll para a raiz do repositório de teste. Selecione main / (root) nas configurações do GitHub Pages. Não publique apenas index.html/app.js. Não substitua a versão aprovada antes do checklist. A distribuição não exige backend nem CDN. O código-fonte usa npm ci e npm run build; a pasta dist resultante é publicável. Abrir por servidor HTTP local ou GitHub Pages, não por file://.
+
+## Etapa 3 — versão candidata final
+A versão 3.0.0-rc.1 continua o jogo 2R.3C. Novas correções de pegadas, poses e arte do cenário, catálogo, efeitos e interface. Não substitui a validação física e campanha para distribuição comercial. Execute os ensaios após npm run build com node tools/audit3.mjs depois, node tools/extra3.mjs depois, node tools/hands3.mjs depois, node tools/reg3.mjs. As pastas de capturas são docs/3/antes e docs/3/depois. Para recriar os catálogos: python tools/catalog3.py (criar antes ../release3). 

@@ -561,3 +561,43 @@ button.big{font-size:21px;background:linear-gradient(180deg,#b78b52,#8b633a)!imp
 #hud .pinos i{border:1px solid #ad906e66;border-radius:2px;box-shadow:inset 0 0 0 1px #0003}
 #hud em{font-size:9px;letter-spacing:.2px}
 @media(max-width:620px){#hud,body.pc #hud{width:calc(100% - 57px);padding:4px 2px}#hud .st,body.pc #hud .st{padding:2px 4px;min-height:46px}#hud .st:first-child b{font-size:19px;letter-spacing:.4px}#hud .st:first-child small{font-size:8px;letter-spacing:0}#hud small{white-space:nowrap}}
+/* 2R.3: cheap bounded compositing; the UI remains outside effect layers. */
+#fps3{position:fixed;bottom:10px;left:10px;padding:4px 7px;color:#e6d1a5;background:#151a16cf;border:1px solid #826d44;font:11px GoleMono,monospace;z-index:12;pointer-events:none}#fps3[hidden]{display:none}
+body.fx-balanced3 #fxCor{inset:0;mix-blend-mode:normal;opacity:.20;background:conic-gradient(from 45deg at 50% 50%,#7632ae77,#a3460c33,#248a7c77,#7632ae77);animation:fxRespira 5s ease-in-out infinite}
+body.fx-balanced3 #fxAneis{mix-blend-mode:normal;background:repeating-radial-gradient(ellipse at 50% 45%,#0000 0 45px,#b26ca725 53px,#6ea5a72c 64px,#0000 78px);animation:fxRespira 3s ease-in-out infinite}
+body.fx-balanced3 #fxPaz{mix-blend-mode:normal;animation:fxRespira 6s ease-in-out infinite}
+body.fx-economy3 #fxCor{animation:none;opacity:.13}body.fx-economy3 #fxAneis{animation:none;opacity:.48}body.fx-economy3 #fxPaz{animation:none;opacity:.65}
+/* 2R.3 — compact printed-metal instrument strip, readable during hallucinations */
+#hud,body.pc #hud{width:max-content;max-width:calc(100vw - 62px);background:transparent;border:0;box-shadow:none;padding:0;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));}
+.hud3{display:flex;align-items:stretch;gap:0;border:1px solid #776649;border-left:3px solid #ab8c57;background:linear-gradient(110deg,#111a18f5,#1d1b13f4);box-shadow:0 6px 18px #0009;min-height:57px;padding:7px 10px;color:#ecd5a6;font-family:GoleMono,monospace;}
+.hud3-time,.hud3-cash{display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:110px;padding-right:13px}
+.hud3-cash{min-width:100px;padding-left:12px;border-left:1px solid #a28c5144;}
+#hud .hud3-kicker{font:9px/1.1 GoleMono,monospace;letter-spacing:1.3px;color:#baa785;white-space:nowrap}
+#hud .hud3-kicker span{color:#8d8874;letter-spacing:0}
+#hud .hud3-time b{font:bold 25px/.95 GoleMono,monospace;color:#efd19b;letter-spacing:1px}
+#hud .hud3-cash b{font:21px/1 GoleMono,monospace;color:#dae2b5}#hud .hud3-cash b small{font-size:11px;color:#bfae83}
+.hud3-timeline{height:3px;background:#ffffff18;overflow:hidden}.hud3-timeline i{display:block;height:100%;background:#bba062}
+.hud3-complaint,.hud3-life{display:flex;align-items:center;gap:3px;font:9px/1 GoleMono,monospace;color:#b9a782;letter-spacing:.3px}
+.hud3-complaint i,.hud3-life i{display:inline-block;width:12px;height:4px;background:#64564a;border-radius:0}.hud3-complaint i.lit{background:#d16d51}.hud3-life i.lit{background:#a5ba79}
+.hud3-health{display:flex;gap:7px;align-items:center;padding-left:11px;border-left:1px solid #a28c5144}.hud3-health>div{display:grid;gap:5px}.hud3-hand svg{width:24px;height:30px;opacity:.95}
+#hud .hud3-condition{font:11px/1 GoleMono,monospace;color:#b4c48b;letter-spacing:.4px}.hud3-health.urgent .hud3-condition,#hud .hud3-condition.altered{color:#e6a16b}
+.hud3-life span{color:#d1bd83;font-size:8px;margin-left:3px}
+@media(max-width:700px){#hud,body.pc #hud{left:max(5px,env(safe-area-inset-left));top:max(6px,env(safe-area-inset-top));max-width:calc(100vw - 48px)}.hud3{padding:6px 5px;min-height:43px}.hud3-time,.hud3-cash{min-width:0;padding-right:7px;gap:3px}.hud3-cash{padding-left:6px}.hud3-health{padding-left:6px;gap:3px}.hud3-hand svg{width:17px;height:23px}#hud .hud3-time b{font-size:19px}#hud .hud3-cash b{font-size:16px}#hud .hud3-kicker{font-size:8px;letter-spacing:0}#hud .hud3-condition{font-size:9px;letter-spacing:0}.hud3-complaint,.hud3-life{font-size:7px;gap:2px}.hud3-complaint i,.hud3-life i{width:7px}.hud3-kicker span{display:none}}
+
+/* Etapa 3: sistema tipográfico da caderneta e balcão; prioridade à leitura. */
+#screen.ug-menu .mbtns button{white-space:normal;line-height:1.1;min-width:0;align-items:center}
+#screen.ug-menu .mbtns button small{flex:0 1 95px;line-height:1.15;min-width:0}
+#screen.ug-menu .mbtns button#play{font-size:clamp(19px,2.5vw,23px)!important;letter-spacing:.2px}
+#screen.ug-menu .title h1{letter-spacing:-.035em;text-shadow:0 3px 0 #2e170d,0 7px 28px #000b}
+#screen.ug-menu .title p{letter-spacing:.08em}
+#screen.ug-menu .mbtns button:hover,#screen.ug-menu .mbtns button:focus-visible{outline:1px solid #e0bd7d;outline-offset:1px}
+.hud3{background:linear-gradient(112deg,#18211df5,#171511f7);border-radius:2px 2px 9px 2px;border-top-color:#ad9461;padding:7px 12px;box-shadow:0 4px 14px #0007,inset 0 -2px #bd985d29}
+.hud3 .hud3-time b{font-variant-numeric:tabular-nums}
+.hud3-timeline{height:4px}.hud3-condition{font-weight:700!important}
+#say,body.pc #say{border-left-width:4px!important;background:linear-gradient(110deg,#191b17f5,#272019ef)!important;font-size:clamp(15px,2vw,20px);line-height:1.3!important}
+#actions button:not(.tiro),body.pc #actions button:not(.tiro){border-radius:2px!important;letter-spacing:.15px}
+#modal .card:not(:has(.carta11)){border-top:3px solid #b59864!important;box-shadow:0 16px 50px #000a!important}
+#modal .card h2{letter-spacing:.035em}#modal .card button:focus-visible{outline:2px solid #ebcb94;outline-offset:2px}
+@media(min-width:850px){#toasts,body.pc #toasts{left:auto;right:14px;top:76px;transform:none;width:min(310px,38vw);align-items:flex-end}.toast{max-width:310px;text-align:left;font-size:15px!important}}
+@media(max-width:700px){.hud3{padding:5px 6px}.hud3-hand{flex-shrink:0}.hud3 .hud3-kicker{letter-spacing:.4px!important}#screen.ug-menu .mbtns button#play{font-size:20px!important}#say,body.pc #say{font-size:15px;line-height:1.23!important}}
+@media(prefers-reduced-motion:reduce){#screen.ug-menu button,#hud,#say{transition:none!important}}
