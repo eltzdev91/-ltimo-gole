@@ -681,3 +681,18 @@ body.centerF #bottom,body.pc.centerF #bottom{bottom:32vh!important}
 #say .who,body.pc #say .who{text-align:left!important}
 #actions button.decisionF,body.pc #actions button.decisionF{font:600 17px/1.25 Georgia,serif!important;min-height:46px!important;border:1px solid #a58b5e!important;border-left:4px solid #c5a775!important;background:linear-gradient(160deg,#35382c,#161b16)!important;color:#fff0ce!important;box-shadow:0 3px 0 #0c0e0b!important;padding:10px 15px!important;white-space:normal}
 #actions button.decisionF:hover,#actions button.decisionF:focus-visible{background:#52452d!important;outline:2px solid #ead2a1;outline-offset:2px}
+
+html body #bottom #say,html body.pc.bubbleF #bottom #say,html body #say#say#say {
+ max-height:none!important;height:auto!important;overflow:visible!important;pointer-events:auto!important;
+ font-size:clamp(15px,1.65vw,20px)!important;line-height:1.28!important;overflow-wrap:anywhere!important;white-space:normal!important;
+}
+html body.bubbleF #say#say#say{max-width:min(360px,35vw)!important;width:max-content!important}
+#pausa select{background:#26251e;color:#f6e8c8;border:1px solid #b0935f;padding:10px;font:inherit}
+html body #actions .replyRowR button.replyR{padding:10px 16px!important;border-radius:3px!important;letter-spacing:.015em;line-height:1.28!important}
+html body #actions .replyRowR button.replyR:before{content:"›  ";color:#deb87a}
+body.readingF #gl{filter:none!important;transform:none!important}
+body.readingF #hud{opacity:.08;pointer-events:none}
+body.readingF #actions{position:relative;z-index:5}
+body #actions .replyRowR button.replyR{animation:ugReplyIn .22s ease-out}
+@keyframes ugReplyIn{from{opacity:.15;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){body #actions .replyRowR button.replyR{animation:none}}

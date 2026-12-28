@@ -1,3 +1,6 @@
+# 4R-F integrada — teste local
+No Windows com Python instalado, extraia o ZIP, abra o terminal nessa pasta e rode py -m http.server 8000 --bind 127.0.0.1. Abra http://127.0.0.1:8000/ e use Ctrl+C para encerrar. Publicação opcional somente após avaliação.
+
 # Último Gole 4.0R — publicação manual
 1. Extraia o ZIP GitHub Pages. Envie index.html, app.js, style.css, .nojekyll, LICENSE-THREE.txt e a pasta assets inteira à raiz do repositório. Não envie o ZIP fechado.
 2. Use um repositório de teste ou mantenha uma cópia da versão anterior. Em Settings > Pages, escolha Deploy from a branch > main > /(root).
