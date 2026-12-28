@@ -652,3 +652,32 @@ body.talkR #toasts .toast:not(.bad),body.liveR #toasts .toast:not(.bad){display:
 body.talkR #actions, body.liveR #actions{max-height:35vh!important;overflow:auto;align-content:flex-start}
 body.talkR #actions .replyRowR button.replyR{height:auto!important;min-height:42px;line-height:1.2!important;opacity:1!important}
 body.pc.talkR #say,body.pc.liveR #say{position:static!important;transform:none!important;margin:0!important;align-self:center;zoom:1!important}
+
+/* 4R-F: one visual language for conversation and decisions. */
+#say,body.pc #say,body.liveR #say,body.talkR #say{
+ font:500 clamp(16px,1.65vw,22px)/1.32 Georgia,serif!important;background:#171812f5!important;color:#f3e5c7!important;
+ border:1px solid #aa9367!important;border-left:3px solid #d6b479!important;padding:11px 16px!important;box-shadow:0 5px 15px #000a!important;max-height:27vh!important;
+}
+#say .who,body.pc #say .who,body.liveR #say .who,body.talkR #say .who{
+ font:700 12px/1.35 GoleMono,monospace!important;color:#e7bd7c!important;letter-spacing:1.4px;text-transform:uppercase;border-bottom:1px solid #ab95674c;margin:0 0 5px;padding:0 0 4px;
+}
+body.bubbleF #say,body.pc.bubbleF #say{position:fixed!important;left:var(--bubble-x)!important;top:var(--bubble-y)!important;bottom:auto!important;transform:translate(-50%,-100%)!important;width:max-content!important;max-width:min(400px,52vw)!important;margin:0!important;max-height:22vh!important;overflow:auto!important}
+body.centerF #bottom{bottom:32vh!important;transition:bottom .24s ease} 
+body.centerF #say{max-width:min(640px,88vw)!important}
+#actions .replyRowR button.replyR,body.liveR #actions button:not(.tiro),body.pc.liveR #actions button:not(.tiro){
+ font:600 clamp(15px,1.4vw,18px)/1.25 Georgia,serif!important;background:linear-gradient(160deg,#35382c,#161b16)!important;
+ color:#fff0ce!important;border:1px solid #a58b5e!important;border-left:4px solid #c5a775!important;box-shadow:0 3px 0 #0b0d0a,0 6px 13px #0008!important;
+ min-height:46px!important;padding:9px 16px!important;white-space:normal;text-align:left;transition:background .12s,transform .12s,box-shadow .12s;touch-action:manipulation;
+}
+#actions .replyRowR button.replyR:hover,body.liveR #actions button:hover,#actions .replyR:focus-visible {background:#52452d!important;outline:2px solid #ead2a1;outline-offset:2px}
+#actions .replyRowR button.replyR:active,body.liveR #actions button:active{transform:translateY(3px);box-shadow:0 1px 0 #0b0d0a!important}
+@media(max-width:699px){body.centerF #bottom{bottom:24vh!important}#say,body.pc #say,body.liveR #say,body.talkR #say{font-size:16px!important;max-width:94vw!important}#actions .replyRowR button.replyR{font-size:14px!important;padding:8px!important;min-height:46px!important}}
+@media(prefers-reduced-motion:reduce){body.centerF #bottom,#actions button{transition:none!important}}
+body.bubbleF #say,body.pc.bubbleF #say{max-width:min(308px,34vw)!important;overflow-y:auto!important}
+body.bubbleF #say .who{border-bottom-color:#b7a37b70}
+body.centerF #bottom,body.pc.centerF #bottom{bottom:32vh!important}
+@media(max-width:699px){body.centerF #bottom,body.pc.centerF #bottom{bottom:24vh!important}}
+#say,body.pc #say,body.liveR #say,body.talkR #say{text-align:left!important}
+#say .who,body.pc #say .who{text-align:left!important}
+#actions button.decisionF,body.pc #actions button.decisionF{font:600 17px/1.25 Georgia,serif!important;min-height:46px!important;border:1px solid #a58b5e!important;border-left:4px solid #c5a775!important;background:linear-gradient(160deg,#35382c,#161b16)!important;color:#fff0ce!important;box-shadow:0 3px 0 #0c0e0b!important;padding:10px 15px!important;white-space:normal}
+#actions button.decisionF:hover,#actions button.decisionF:focus-visible{background:#52452d!important;outline:2px solid #ead2a1;outline-offset:2px}

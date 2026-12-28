@@ -5,3 +5,5 @@
 4. Confira se assets/textures/oak.jpg, assets/portraits/atlas.png e assets/audio/noite-rural.mp3 respondem sem 404. WebGL 2 é necessário.
 5. O progresso da versão 4.0R fica no armazenamento local do navegador. Retomar reinicia a noite salva. Limpar os dados do site apaga as campanhas locais. Noites 6 e 7 ainda não são jogáveis.
 Não há backend, CDN nem publicação automática.
+
+4R-F: use Ultimo_Gole_4R_F_GitHub_Pages.zip. Preserve uma cópia do site atual antes de substituir os arquivos. Nenhum deploy remoto foi realizado; a publicação depende do diretor.
