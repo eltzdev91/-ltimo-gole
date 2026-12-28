@@ -1,4 +1,4 @@
-# Último Gole 4.0R — 4R-G · teste local
+# Último Gole 4.0R — 4R-G.1 C8 · teste local
 * A edição HTML único pode ser aberta diretamente em Chrome/Edge. WebGL 2 obrigatório. Se o navegador bloquear algum recurso, use a edição GitHub Pages com servidor local.
 * Windows 11: extraia o ZIP GitHub Pages para uma pasta nova; com Python instalado, abra o terminal nessa pasta e rode `py -m http.server 8000 --bind 127.0.0.1`. Abra http://127.0.0.1:8000/; Ctrl+C encerra o servidor.
 * Para desenvolvimento: extraia o ZIP Fonte, instale Node.js, rode `npm ci`, `npm run build` e `npm run serve`.

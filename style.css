@@ -793,3 +793,38 @@ html body #bottom #say#say#say{position:relative!important;left:auto!important;t
 @keyframes replyC7{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media(max-width:550px){#ugReplyG{width:min(200px,48vw)!important}#ugReplyG button.replyR{font-size:14px!important;padding:8px 10px!important}}
 @media(max-height:510px) and (orientation:landscape){#ugReplyG{width:min(195px,37vw)!important;gap:3px}#ugReplyG button.replyR{font-size:13px!important;min-height:34px!important;padding:4px 9px!important}#ugReplyG .gSkip{min-height:24px;font-size:10px!important;padding:3px 7px!important}}
+
+/* C8: one warm-paper voice language. Compact, growing, never a fixed panel. */
+#ugSpeechG .gSpeech,#ugSpeechG .gSpeech.gAmbientG1,#ugSpeechG .gRadio{background:#faf5e9!important;color:#29251f!important;border-radius:11px!important;box-shadow:0 2px 6px #1a120b55!important;font:14px/1.30 Arial,sans-serif!important;letter-spacing:0;padding:6px 10px 8px;max-width:min(285px,44vw)!important}
+#ugSpeechG .gSpeech small{font:700 9px/1.2 Arial,sans-serif!important;color:#76654c!important;margin-bottom:3px}
+#ugSpeechG .gSpeech span{overflow-wrap:anywhere}
+#ugSpeechG .gSpeech::after{background:#faf5e9!important}
+@media(max-width:550px){#ugSpeechG .gSpeech,#ugSpeechG .gSpeech.gAmbientG1{max-width:min(235px,54vw)!important;font-size:14px!important}}
+@media(max-height:510px) and (orientation:landscape){#ugSpeechG .gSpeech,#ugSpeechG .gSpeech.gAmbientG1{max-width:min(220px,34vw)!important;font-size:13px!important}}
+
+/* C8.2 — spoken alternatives with a clear light/ink hierarchy; individual
+   controls, not another dialogue box. Shared by counter and telephone. */
+#ugReplyG.replyMenuC8,#phoneRepliesC8.replyMenuC8{position:fixed;z-index:15;width:min(310px,43vw)!important;max-width:none!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;display:flex;flex-direction:column;gap:6px;box-sizing:border-box}
+#phoneRepliesC8[hidden]{display:none!important}
+.replyMenuC8 small,#ugReplyG.replyMenuC8 small{align-self:flex-start;color:#f8e1ad;background:#262b24eF;border:1px solid #b69c6c;border-radius:4px;font:700 10px/1.3 Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:4px 8px}
+.replyMenuC8 button.replyR,#ugReplyG.replyMenuC8 button.replyR{display:block;width:100%;padding:10px 12px!important;min-height:44px!important;white-space:normal!important;text-align:left;font:600 16px/1.28 Georgia,serif!important;color:#2b281f!important;background:linear-gradient(115deg,#f8efdb,#dfcba4)!important;border:1px solid #bda26d!important;border-left:4px solid #a5804a!important;border-radius:7px!important;box-shadow:0 3px 0 #34271c,0 4px 10px #0007!important;text-shadow:none!important;transition:background .15s,transform .12s; margin:0!important}
+.replyMenuC8 button.replyR::before,#ugReplyG.replyMenuC8 button.replyR::before{content:'“';color:#8c6634;margin-right:3px}
+.replyMenuC8 button.replyR::after,#ugReplyG.replyMenuC8 button.replyR::after{content:'”';color:#8c6634;margin-left:2px}
+.replyMenuC8 button.replyR:hover,.replyMenuC8 button.replyR:focus-visible,#ugReplyG.replyMenuC8 button.replyR:hover,#ugReplyG.replyMenuC8 button.replyR:focus-visible{background:#fff6dc!important;outline:2px solid #dabb76;outline-offset:2px}
+.replyMenuC8 button.replyR:active,#ugReplyG.replyMenuC8 button.replyR:active{transform:translateY(2px);background:#d2b47d!important;box-shadow:0 1px 0 #39291b!important}
+.replyMenuC8 .gSkip,#ugReplyG.replyMenuC8 .gSkip{align-self:flex-start;background:#252821ec!important;border:1px solid #8b7957!important;border-radius:5px!important;color:#efe4cd!important;font:500 12px/1.2 Arial,sans-serif!important;min-height:32px;margin:0!important;padding:6px 9px!important;text-shadow:none!important}
+#phoneContextG1{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;gap:5px}
+#phoneContextG1 button{background:#fff2d8!important;color:#33281c!important;border:1px solid #a68d60!important;border-radius:7px!important;font:600 13px/1.2 Arial,sans-serif!important;box-shadow:0 2px 5px #0008!important;min-height:36px}
+#phoneContextG1 button:hover,#phoneContextG1 button:focus-visible{background:#e5c794!important;outline:2px solid #f7e8bf}
+@media(max-width:550px){#ugReplyG.replyMenuC8,#phoneRepliesC8.replyMenuC8{width:min(215px,49vw)!important}.replyMenuC8 button.replyR,#ugReplyG.replyMenuC8 button.replyR{font-size:14px!important;padding:8px 10px!important}}
+@media(max-height:510px) and (orientation:landscape){#ugReplyG.replyMenuC8,#phoneRepliesC8.replyMenuC8{width:min(205px,38vw)!important;gap:3px}.replyMenuC8 button.replyR,#ugReplyG.replyMenuC8 button.replyR{font-size:13px!important;min-height:34px!important;padding:4px 8px!important}.replyMenuC8 .gSkip,#ugReplyG.replyMenuC8 .gSkip{min-height:25px;padding:3px 5px!important}}
+/* Keep the pause control clear of the existing lower service buttons on short landscape screens. */
+@media(max-height:510px) and (orientation:landscape){#btPausa{top:max(7px,env(safe-area-inset-top))!important;right:8px!important;width:40px!important;height:40px!important}}
+/* C8.4 — conversa em papel bege, voz do jogador em oliva */
+#ugSpeechG .gSpeech,#ugSpeechG .gSpeech.gAmbientG1,#ugSpeechG .gRadio,#ugSpeechG .gSpeech::after{background:#e2d4b5!important;color:#302b22!important}
+#ugSpeechG .gSpeech small{color:#46513a!important}
+body .replyMenuC8 button.replyR,body #ugReplyG.replyMenuC8 button.replyR,#ugReplyG.spokenC7 span{background:linear-gradient(115deg,#303b2b,#212b20)!important;color:#f2dc9f!important;border-color:#94865a!important;box-shadow:0 2px 5px #100e09aa!important}
+body .replyMenuC8 button.replyR:is(:hover,:focus-visible),body #ugReplyG.replyMenuC8 button.replyR:is(:hover,:focus-visible){background:#465439!important;color:#fff0bd!important;outline:2px solid #dbc286}
+body .replyMenuC8 button.replyR:active,body #ugReplyG.replyMenuC8 button.replyR:active{background:#192318!important}
+body .replyMenuC8 button.replyR::before,body .replyMenuC8 button.replyR::after,body #ugReplyG.replyMenuC8 button.replyR::before,body #ugReplyG.replyMenuC8 button.replyR::after{color:#c6ab70}
+body #phoneContextG1 button{background:#e2d4b5!important;color:#302b22!important}
