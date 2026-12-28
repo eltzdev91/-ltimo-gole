@@ -1,12 +1,8 @@
-# 4R-F integrada — teste local
-No Windows com Python instalado, extraia o ZIP, abra o terminal nessa pasta e rode py -m http.server 8000 --bind 127.0.0.1. Abra http://127.0.0.1:8000/ e use Ctrl+C para encerrar. Publicação opcional somente após avaliação.
-
-# Último Gole 4.0R — publicação manual
-1. Extraia o ZIP GitHub Pages. Envie index.html, app.js, style.css, .nojekyll, LICENSE-THREE.txt e a pasta assets inteira à raiz do repositório. Não envie o ZIP fechado.
-2. Use um repositório de teste ou mantenha uma cópia da versão anterior. Em Settings > Pages, escolha Deploy from a branch > main > /(root).
-3. Abra o link publicado e atualize com Ctrl+F5. Não abra por duplo clique: file:// pode impedir o carregamento dos modelos.
-4. Confira se assets/textures/oak.jpg, assets/portraits/atlas.png e assets/audio/noite-rural.mp3 respondem sem 404. WebGL 2 é necessário.
-5. O progresso da versão 4.0R fica no armazenamento local do navegador. Retomar reinicia a noite salva. Limpar os dados do site apaga as campanhas locais. Noites 6 e 7 ainda não são jogáveis.
-Não há backend, CDN nem publicação automática.
-
-4R-F: use Ultimo_Gole_4R_F_GitHub_Pages.zip. Preserve uma cópia do site atual antes de substituir os arquivos. Nenhum deploy remoto foi realizado; a publicação depende do diretor.
+# Último Gole 4.0R — 4R-G · teste local
+* A edição HTML único pode ser aberta diretamente em Chrome/Edge. WebGL 2 obrigatório. Se o navegador bloquear algum recurso, use a edição GitHub Pages com servidor local.
+* Windows 11: extraia o ZIP GitHub Pages para uma pasta nova; com Python instalado, abra o terminal nessa pasta e rode `py -m http.server 8000 --bind 127.0.0.1`. Abra http://127.0.0.1:8000/; Ctrl+C encerra o servidor.
+* Para desenvolvimento: extraia o ZIP Fonte, instale Node.js, rode `npm ci`, `npm run build` e `npm run serve`.
+* Debug no menu inicial: ensaios separados dos saves. Veja docs/4rg/DEBUG.md no pacote de documentação.
+* Não apague os dados do site nem sobrescreva sua versão aprovada antes de avaliar. O save do jogo reinicia no início da noite. Um save anterior não contém os novos vínculos já realizados e não é uma campanha nova.
+* GitHub Pages: após aprovação, envie o conteúdo do ZIP Pages (index.html, app.js, style.css, assets, .nojekyll e licença), não o ZIP fechado, à raiz do repositório escolhido. Nenhuma alteração remota foi feita.
+* A versão 4R-G mantém apenas as cinco noites existentes. Noites 6/7 e roda punk futura não foram produzidas nesta etapa.
