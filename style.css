@@ -852,3 +852,7 @@ body #phoneContextG1 button:hover{outline:2px solid #ffdd91}
 #n6touch button{padding:8px;font:18px monospace;touch-action:none}#n6touch button:first-child{grid-column:2}#n6touch button:nth-child(2){grid-column:1}#n6use{grid-column:3}
 @media(pointer:coarse),(max-width:650px){#n6touch{display:grid}#n6bottom{bottom:14px}#n6choice{bottom:210px}#night6 button{font-size:14px;padding:9px}#n6touch button{padding:8px}#n6bubble{font-size:14px}}
 @media(pointer:coarse),(max-width:650px){#n6touch{bottom:180px}#n6choice{bottom:285px}#n6bottom{width:98vw}#n6hint:not(:empty){max-width:95vw;font-size:13px}}
+/* 6.1.1: explicit pointer-lock recovery without a drag loop. */
+#n6cursor{position:absolute;left:50%;top:66px;transform:translateX(-50%);font-size:13px!important;opacity:.94}
+#n6cursor[hidden]{display:none}
+#night6.n6-locked #n6buttonrow{opacity:.78}
