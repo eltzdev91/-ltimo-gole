@@ -828,3 +828,6 @@ body .replyMenuC8 button.replyR:is(:hover,:focus-visible),body #ugReplyG.replyMe
 body .replyMenuC8 button.replyR:active,body #ugReplyG.replyMenuC8 button.replyR:active{background:#192318!important}
 body .replyMenuC8 button.replyR::before,body .replyMenuC8 button.replyR::after,body #ugReplyG.replyMenuC8 button.replyR::before,body #ugReplyG.replyMenuC8 button.replyR::after{color:#c6ab70}
 body #phoneContextG1 button{background:#e2d4b5!important;color:#302b22!important}
+#ugSpeechG .gSpeech.call9,#ugSpeechG .gSpeech.call9:after,body #phoneContextG1 button,body #phoneContextG1 button:hover{background:#202e22!important;color:#f6dc99!important;border-color:#baa26e!important}
+#ugSpeechG .call9 small{color:#dcc28a!important}
+body #phoneContextG1 button:hover{outline:2px solid #ffdd91}
