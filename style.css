@@ -867,3 +867,7 @@ body #phoneContextG1 button:hover{outline:2px solid #ffdd91}
 #n6status{position:absolute;right:18px;top:18px;max-width:260px;color:#eadbb5;font:14px/1.35 Georgia,serif;text-align:right;background:#18241ce0;padding:7px 10px;border-left:2px solid #ad9960;border-radius:4px}
 #n6context:empty,#n6status:empty{display:none}
 #night6 #n6bubble{pointer-events:none}
+/* Noite 6 — disappearance; the world fades only at the actual narrative ending. */
+#n6ending{position:absolute;inset:0;background:#090807;display:grid;place-items:center;z-index:30;color:#e7dbb8;pointer-events:none;opacity:0}
+#n6ending[hidden]{display:none}
+#n6ending .n6panel{text-align:center;line-height:1.6}

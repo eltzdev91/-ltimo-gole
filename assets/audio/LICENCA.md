@@ -3,3 +3,5 @@
 - Não contém gravações musicais buscadas de terceiros. A trilha procedural preexistente e os efeitos legados do projeto do usuário foram preservados.
 - Os termos aplicáveis à ferramenta de geração e ao projeto do usuário regem a utilização do resultado. Nenhuma licença de terceiros adicional foi atribuída.
 - Three.js: MIT, LICENSE-THREE.txt.
+
+`bagual-show.mp3` — instrumental original gerado para o show fictício de Bagual Satânico, sem referência a composição existente. Mix e loop para uso diegético.
