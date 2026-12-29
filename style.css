@@ -856,3 +856,6 @@ body #phoneContextG1 button:hover{outline:2px solid #ffdd91}
 #n6cursor{position:absolute;left:50%;top:66px;transform:translateX(-50%);font-size:13px!important;opacity:.94}
 #n6cursor[hidden]{display:none}
 #night6.n6-locked #n6buttonrow{opacity:.78}
+/* 6.1.2: keyboard choices stay visible while Pointer Lock remains active. */
+#n6choice button{border-radius:7px;font:15px/1.35 Georgia,serif;text-align:left;padding:10px 14px;max-width:100%;box-shadow:0 2px 8px #0008}
+#night6.n6-locked #n6choice{pointer-events:none}
