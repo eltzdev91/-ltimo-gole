@@ -1,5 +1,5 @@
 <!doctype html>
-<title>Último Gole — C11 + Noite 6 · 6.2.2</title>
+<title>Último Gole — C11 + Noite 6 · 6.2.3.1</title>
 <meta name="claude:search" content="Jogo de terror 3D retrô inspirado em PS2, em português. Você atende um boteco no interior do Rio Grande do Sul em 2003, prepara drinques e tenta descobrir quais clientes são intrusos.">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 
@@ -7,6 +7,27 @@
 <link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css">
 <canvas id="gl"></canvas><div id="fx"></div><div id="bench"><div id="benchTop"></div><div id="tags"></div></div>
 <div id="hud"></div><div id="bottom"><div id="say"></div><div id="actions"></div></div><div id="screen"></div><div id="modal"></div><div id="toasts"></div>
-<div id="ug-loading" style="position:fixed;inset:0;display:grid;place-items:center;background:#15251e;color:#f4ddab;font:600 20px Georgia;z-index:99999;padding:2rem;text-align:center">Carregando Último Gole…</div><script type="module" src="./app.js"></script>
+<div id="ug-loading" style="position:fixed;inset:0;display:grid;place-items:center;background:#15251e;color:#f4ddab;font:600 20px Georgia;z-index:99999;padding:2rem;text-align:center"><div><div id="ug-status" role="status" aria-live="polite">Carregando Último Gole…</div><p id="ug-help" style="font:400 15px Arial;max-width:32rem;line-height:1.5"></p><button id="ug-retry" hidden style="padding:.65rem 1rem;background:#303d30;color:#f4ddab;border:1px solid #9d875c;border-radius:4px;font:600 15px Arial;cursor:pointer">Tentar novamente</button></div></div>
+<script>
+(function(){
+ var overlay=document.getElementById('ug-loading'),status=document.getElementById('ug-status'),help=document.getElementById('ug-help'),retry=document.getElementById('ug-retry'),stage='carregando o código',timer;
+ function ready(){return document.documentElement.dataset.ready==='true'}
+ function fail(error){
+  if(ready())return;
+  clearTimeout(timer);
+  var message=String(error&&error.message||error||'Erro desconhecido');
+  status.textContent='Não foi possível iniciar o Último Gole.';
+  overlay.dataset.error='true';
+  help.textContent=/webgl|contexto gráfico/i.test(message)?'O navegador não conseguiu criar o contexto gráfico WebGL 2. Tente Chrome ou Edge com aceleração gráfica ativada e reinicie o navegador. Se persistir, verifique o driver de vídeo.':message+' — Confira se todos os arquivos do pacote estão publicados e tente novamente.';
+  retry.hidden=false;
+ }
+ function timeout(){if(!ready()&&overlay.dataset.error!=='true')fail('Tempo de carregamento excedido: '+stage+'.')}
+ window.ugBoot={stage:function(s){if(ready()||overlay.dataset.error==='true')return;stage=s;status.textContent='Último Gole — '+s+'…';clearTimeout(timer);timer=setTimeout(timeout,60000)},fail:fail,done:function(){clearTimeout(timer);overlay.remove()}};
+ retry.onclick=function(){var u=new URL(location.href);u.searchParams.set('retry',Date.now());location.replace(u.href)};
+ window.addEventListener('error',function(e){if(ready())return;if(e.target&&e.target.tagName==='SCRIPT')fail('Não foi possível carregar o código do jogo (app.js)');else if(e.target===window)fail(e.message)},true);
+ window.addEventListener('unhandledrejection',function(e){if(!ready())fail(e.reason)});
+ window.ugBoot.stage(stage);
+})();
+</script><script type="module" src="./app.js?v=57525fac08c0"></script>
 
 
