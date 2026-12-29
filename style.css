@@ -871,3 +871,6 @@ body #phoneContextG1 button:hover{outline:2px solid #ffdd91}
 #n6ending{position:absolute;inset:0;background:#090807;display:grid;place-items:center;z-index:30;color:#e7dbb8;pointer-events:none;opacity:0}
 #n6ending[hidden]{display:none}
 #n6ending .n6panel{text-align:center;line-height:1.6}
+.n6debug{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;max-height:280px;overflow:auto}
+.n6debug button{font-size:12px!important;padding:5px!important}
+#night6.n6-final-fade #n6cross,#night6.n6-final-fade #n6context,#night6.n6-final-fade #n6controls{visibility:hidden}
