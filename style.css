@@ -878,3 +878,6 @@ body #phoneContextG1 button:hover{outline:2px solid #ffdd91}
 #n6doc{position:absolute;z-index:24;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-.5deg);width:min(480px,72vw);padding:32px;color:#32291f;font-family:Georgia,serif;box-shadow:0 8px 30px #000b,inset 0 0 40px #68502d44;border:1px solid #806443;line-height:1.65;pointer-events:none}
 #n6doc[hidden]{display:none}#n6doc h2{font:700 23px Georgia;margin:12px 0;border-bottom:1px solid #866d48;padding-bottom:8px}#n6doc small{font-size:12px;color:#61503b}#n6doc p{font-size:17px}
 #n6debugHint{position:absolute;top:46px;right:12px;font:12px monospace;color:#d8cca4;background:#29271edd;padding:7px 10px;border:1px solid #a08b59;z-index:15;pointer-events:none}
+/* 6.3.2: distinct non-flashing subjective vignette for the bathroom encounter. */
+#n6vision.n6-nandi{background:radial-gradient(ellipse at 50% 47%,transparent 36%,rgba(96,30,50,.12) 62%,rgba(20,12,28,.72) 100%);mix-blend-mode:normal;animation:n6-nandi-pulse 2.8s ease-in-out infinite;}
+@keyframes n6-nandi-pulse{0%,100%{filter:saturate(.84);transform:scale(1)}50%{filter:saturate(1.22);transform:scale(1.025)}}
