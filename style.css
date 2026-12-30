@@ -874,3 +874,7 @@ body #phoneContextG1 button:hover{outline:2px solid #ffdd91}
 .n6debug{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;max-height:280px;overflow:auto}
 .n6debug button{font-size:12px!important;padding:5px!important}
 #night6.n6-final-fade #n6cross,#night6.n6-final-fade #n6context,#night6.n6-final-fade #n6controls{visibility:hidden}
+#n6vision{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 48% 50%,transparent 35%,#bd389044 67%,#2639bc88 100%);mix-blend-mode:screen;z-index:1}
+#n6doc{position:absolute;z-index:24;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-.5deg);width:min(480px,72vw);padding:32px;color:#32291f;font-family:Georgia,serif;box-shadow:0 8px 30px #000b,inset 0 0 40px #68502d44;border:1px solid #806443;line-height:1.65;pointer-events:none}
+#n6doc[hidden]{display:none}#n6doc h2{font:700 23px Georgia;margin:12px 0;border-bottom:1px solid #866d48;padding-bottom:8px}#n6doc small{font-size:12px;color:#61503b}#n6doc p{font-size:17px}
+#n6debugHint{position:absolute;top:46px;right:12px;font:12px monospace;color:#d8cca4;background:#29271edd;padding:7px 10px;border:1px solid #a08b59;z-index:15;pointer-events:none}
