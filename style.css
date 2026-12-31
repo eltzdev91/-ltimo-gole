@@ -906,3 +906,15 @@ body #ugReplyG.replyMenuC8 {
  body #ugReplyG.replyMenuC8 small,body #ugReplyG.replyMenuC8 .replyR,body #ugReplyG.replyMenuC8 span{grid-column:1/-1}
  body #ugReplyG.replyMenuC8 .gSkip{font-size:10px!important;min-height:24px!important;white-space:normal!important}
 }
+
+/* Noite 6: paranoia legível sem flashes, independente do brilho do ambiente. */
+#n6vision.n6-nandi{background:radial-gradient(ellipse at 50% 45%,transparent 28%,rgba(111,40,33,.26) 59%,rgba(9,5,14,.94) 97%);mix-blend-mode:normal;backdrop-filter:saturate(.48) contrast(1.28);animation:none;overflow:hidden}
+#n6vision.n6-nandi:before,#n6vision.n6-nandi:after{content:"";position:absolute;inset:-8%;pointer-events:none;opacity:.48;background:radial-gradient(ellipse at 4% 48%,#08060b 0%,transparent 37%),radial-gradient(ellipse at 96% 69%,#13050b 0%,transparent 34%);animation:n634-shadow 6s ease-in-out infinite alternate}
+#n6vision.n6-nandi:after{opacity:.32;animation-delay:-3s;transform:scaleX(-1)}
+@keyframes n634-shadow{from{transform:translateX(-4%) scale(1.04)}to{transform:translateX(4%) scale(1.14)}}
+@media(prefers-reduced-motion:reduce){#n6vision.n6-nandi:before,#n6vision.n6-nandi:after{animation:none}}
+#n6vision.n6-reduced:before,#n6vision.n6-reduced:after{animation:none!important;transform:none!important}
+
+/* 6.3.4.1 — percepção do Haxixe Angolano: só o mundo 3D, não o HUD. */
+#gl.n6-hax{filter:blur(var(--n6-hax-blur,0px)) saturate(var(--n6-hax-sat,1))}
+#n6vision.n6-hax{background:radial-gradient(ellipse at 50% 49%,transparent 30%,#d71a8166 76%,#4b36bfaa 100%);mix-blend-mode:screen;animation:none}

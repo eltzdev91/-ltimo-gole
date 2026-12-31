@@ -8,3 +8,6 @@
 
 ## Noite 6 — 6.3
 Arquivos em audio/n63: onze criações originais renderizadas com Sound para o jogo (abertura, três instrumentais novos do show, porão, impacto da duplicação, ritual, fuga, apagão, incêndio e estalo). Conversão MP3 local. A segunda música do repertório permanece o instrumental original bagual-show.mp3 de 6.2, pois a geração da nova faixa não foi concluída pelo serviço. Não foram usadas músicas protegidas nem gravações coletadas de terceiros. Vozes inteligíveis e validação auditiva humana pendentes.
+
+## Noite 6 — 6.3.4
+- `audio/n63/fuga-634.ogg`: trilha instrumental original de horror e fuga gerada com Sound em 30/12/2026. 48 s de origem, edição com sobreposição de 1,2 s na emenda, Vorbis 46,8 s. Sem gravações de terceiros. A faixa de fuga anterior permanece no fonte como referência.
