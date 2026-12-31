@@ -881,3 +881,28 @@ body #phoneContextG1 button:hover{outline:2px solid #ffdd91}
 /* 6.3.2: distinct non-flashing subjective vignette for the bathroom encounter. */
 #n6vision.n6-nandi{background:radial-gradient(ellipse at 50% 47%,transparent 36%,rgba(96,30,50,.12) 62%,rgba(20,12,28,.72) 100%);mix-blend-mode:normal;animation:n6-nandi-pulse 2.8s ease-in-out infinite;}
 @keyframes n6-nandi-pulse{0%,100%{filter:saturate(.84);transform:scale(1)}50%{filter:saturate(1.22);transform:scale(1.025)}}
+
+/* Base nights: stable response lane. NPC bubbles avoid this rectangle, never
+   the other way around. Telephone keeps its existing independently placed UI. */
+body #ugReplyG.replyMenuC8 {
+  left:auto!important;right:max(10px,env(safe-area-inset-right))!important;
+  top:max(116px,26vh)!important;bottom:auto!important;
+  width:min(310px,36vw)!important;max-width:none!important;
+  max-height:49vh;overflow-y:auto;overscroll-behavior:contain;
+  transform:none!important;animation:none!important;
+}
+@media(max-width:550px) and (orientation:portrait){
+ body #ugReplyG.replyMenuC8{top:40vh!important;width:min(245px,55vw)!important;max-height:35vh}
+}
+@media(max-height:510px) and (orientation:landscape){
+ body #ugReplyG.replyMenuC8{top:max(70px,22vh)!important;width:min(230px,36vw)!important;max-height:53vh;gap:3px}
+}
+@media(max-height:510px) and (orientation:landscape){
+ body #ugReplyG.replyMenuC8{
+  left:max(10px,env(safe-area-inset-left))!important;right:auto!important;
+  top:max(80px,22vh)!important;max-height:39vh;
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+ }
+ body #ugReplyG.replyMenuC8 small,body #ugReplyG.replyMenuC8 .replyR,body #ugReplyG.replyMenuC8 span{grid-column:1/-1}
+ body #ugReplyG.replyMenuC8 .gSkip{font-size:10px!important;min-height:24px!important;white-space:normal!important}
+}
