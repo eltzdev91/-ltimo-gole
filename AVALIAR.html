@@ -1,0 +1,35 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Último Gole • Plantão dos Desaparecidos</title><link rel="icon" href="data:,">
+<style>
+body{margin:0;background:#0a141c;color:#e0dac9;font:16px/1.6 Georgia;overflow:hidden}canvas,#fx,#start{position:fixed;inset:0}#fx{background:radial-gradient(ellipse,transparent 40%,#06121e70);pointer-events:none}#start{background:linear-gradient(90deg,#09151efc,#0b1823c9 37%,transparent 91%);padding:4vh 7vw;overflow:auto}section{width:min(520px,80vw);margin-top:1vh}b,button,a,#hint,#info,#mode{font:600 14px/1.6 Consolas,monospace}b{color:#d3ad76;letter-spacing:.18em}h1{font:normal clamp(36px,5vw,72px)/1.05 Georgia;margin:23px 0}button{cursor:pointer;margin:16px 20px 16px 0;background:#d5c8aa;color:#142633;padding:13px 28px;border:0}button:hover{background:white}a{color:inherit}#help{color:#b5c8d1;font:13px/1.62 Consolas,monospace;border-top:1px solid #8ba1ac66;padding-top:13px}#dot,#hint,#info,#mode{position:fixed;white-space:pre;text-shadow:0 1px 4px black,1px 1px 4px black}#dot{left:50%;top:50%;width:3px;height:3px;background:#fff9;border-radius:50%;box-shadow:0 0 3px black}#hint{left:50%;bottom:9%;transform:translateX(-50%)}#info{left:2%;top:3%}#mode{right:2%;top:3%}
+#start{z-index:5}#hint{font-size:clamp(10px,1.2vw,15px)}button{margin:5px 10px 5px 0;padding:10px 15px}section{margin-top:0}#livro{position:fixed;z-index:3;top:10vh;left:50%;transform:translateX(-50%);width:min(74vw,710px);max-height:70vh;overflow:auto;background:repeating-linear-gradient(#ded2b7 0 23px,#bcb39e 23px 24px);color:#2f3433;white-space:pre-wrap;font:15px/24px Consolas,monospace;padding:24px 32px;border-left:8px solid #783e31;box-shadow:0 14px 36px #0009}#dialogo,#escolhas,#aviso{position:fixed;z-index:2;box-sizing:border-box;pointer-events:none;font-family:Georgia,serif}
+:root{--letra:1;--gelo:#e9f5fc;--neve:#eff8ff;--oceano:#172e40;--azul:#25485e}
+#dialogo{width:max-content;max-width:min(calc(320px * var(--letra)),69vw);padding:9px 13px 10px;border-radius:9px;background:var(--gelo);color:#182d3d;box-shadow:0 3px 12px #0007;font-size:calc(clamp(16px,1.32vw,21px)*var(--letra));line-height:1.3;overflow-wrap:anywhere}
+#dialogo small{display:block;font:600 max(11px,.63em) Consolas,monospace;letter-spacing:.1em;color:#416379;margin-bottom:4px}
+#dialogo:after{content:'';position:absolute;bottom:-7px;left:var(--ponta,50%);transform:translateX(-50%);border:7px solid transparent;border-top-color:var(--gelo);border-bottom:0}
+#dialogo.lado:after{left:-7px;top:var(--altura,50%);bottom:auto;transform:translateY(-50%);border:7px solid transparent;border-right-color:var(--gelo);border-left:0}
+#dialogo.esq:after{left:auto;right:-7px;border:7px solid transparent;border-right:0;border-left-color:var(--gelo)}
+#dialogo.distante:after{display:none}
+#escolhas{bottom:5.6vh;left:50%;transform:translateX(-50%);width:min(88vw,calc(480px * var(--letra)));font-size:calc(clamp(16px,1.3vw,21px)*var(--letra));line-height:1.29;color:var(--neve)}
+#escolhas button{width:100%;display:flex;align-items:center;text-align:left;gap:12px;background:#142d40f5;color:inherit;border:1px solid #789ab359;border-radius:6px;font:inherit;padding:9px 13px;margin:5px 0;box-shadow:0 2px 7px #0005;transition:background .14s}
+#escolhas button.sel,#escolhas button:hover{background:#2b526cf7;border-color:#afd6ea;box-shadow:inset 3px 0 #b9e1f4}
+#escolhas kbd,#aviso kbd{font:600 .82em Consolas,monospace;color:#e6f5ff;background:#37586d;border:1px solid #91b3c985;border-radius:4px;padding:2px 7px}
+#aux,#aviso{font:14px/1.5 'Segoe UI',sans-serif;color:#ecf7ff;text-align:center;padding:5px 10px;background:#0b1b27db;border-radius:5px;width:fit-content;margin:8px auto 0}
+#aux{font-size:.82em}#aviso{bottom:16%;left:50%;transform:translateX(-50%)}
+#escolhas:not([hidden]),#escolhas button{pointer-events:auto}
+#dialogo:not([hidden]),#escolhas:not([hidden]){animation:entra .16s ease-out}
+@keyframes entra{from{opacity:0}to{opacity:1}}
+body.emfala #hint,body.emfala #dot,body.emfala #note,body:has(#start:not([hidden])) :is(#dialogo,#escolhas,#aviso,#hint,#note,#dot){visibility:hidden}
+#start b{color:#b7d7eb}#start button{border-radius:5px;background:#dceef8;color:#173348}#start button:hover{background:white}#start #campaign,#start #go{background:#244358;color:#e4f4fe}#start #go:disabled{opacity:.45}
+#start select{background:#1a374b;color:#edf7ff;padding:5px;border:1px solid #7c99ab;border-radius:4px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style><div id="livro" hidden></div><div id="dialogo" hidden><small id="fonte"></small><span id="fala"></span></div>
+<div id="escolhas" hidden><button tabindex="-1"><kbd>1</kbd><span></span></button><button tabindex="-1"><kbd>2</kbd><span></span></button><button tabindex="-1" hidden><kbd>3</kbd><span></span></button><div id="aux"><kbd>Q</kbd> Pausar conversa</div></div><div id="aviso" hidden></div><div id="note" style="position:fixed;top:9%;width:100%;text-align:center;text-shadow:1px 2px 3px black"></div><div id="fx"></div><div id="dot"></div><div id="hint"></div><div id="info"></div><div id="mode"></div>
+<div id="start"><section><b>ÚLTIMO GOLE　 /　 NOITE 07</b><h1>Plantão dos<br>Desaparecidos</h1>
+<p>Rio Grande do Sul · Abril de 2003</p>
+<p>Responda com <b>1</b>, <b>2</b> ou <b>3</b>. Se preferir, use a roda do mouse e clique para confirmar. <b>Q</b> pausa a conversa. <b>N</b> abre o bloco de bolso. <b>M</b> abre o menu.</p>
+<label>Ritmo <select id="speed"><option value="20">Calmo</option><option value="34" selected>Normal</option><option value="55">Rápido</option><option value="0">Instantâneo</option></select></label> · <label>Texto　<select id="escala"><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option></select></label>
+<button id="campaign" hidden>Jogar história</button><button id="resume73" hidden>Continuar história</button><button id="go" disabled>Entrar na delegacia</button><a href="./index.html">Menu do jogo</a>
+<p>WASD andar · E interagir · Espaço levantar · R tranca ou vira documento · F lanterna · Y erguer ou guardar rádio · Enter completar texto · Q silenciar toque · Z cigarro · Tab livro · F8 salvar · F9 recuperar</p><p id="help" hidden>AVALIAÇÃO 7.4　 /　 1–0 vistas • F1 alçapão • F2 corredor<br>F3 arsenal • F4 telefone • T ligar • U receber rádio<br>Olhe para a pessoa. H acolhe, J senta ou levanta, K leva à entrevista, Backspace orienta a saída. Abra as portas.<br>Somente na avaliação livre · C algema ou solta • X seguir ou parar • , e . celas 1 e 2<br>F5 recusa água • F6 reinicia • F7 estande • F8 / F9 guardar e recuperar nesta sessão • O câmera lenta<br>V ocupação • B colisões • \ posições • I desempenho<br>L emergência • P vinheta • R destranca as celas</p></section></div>
+<script src="./plantao.js"></script></html>
+
+
